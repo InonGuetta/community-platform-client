@@ -1,5 +1,5 @@
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
-import ArchiveOutlinedIcon from "@mui/icons-material/ArchiveOutlined";
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import QuestionAnswerOutlinedIcon from "@mui/icons-material/QuestionAnswerOutlined";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
@@ -34,7 +34,7 @@ import { ArchiveDockIcon, AskDockIcon, CoursesDockIcon, NotebookDockIcon } from 
 // The five places everyone browses (component 1). Order is the header's, the
 // drawer's, and the dock's for the three that are in it.
 export const PRIMARY_LINKS = [
-  { id: "archive", labelKey: "links.archive", to: "/archive", Icon: ArchiveOutlinedIcon, alsoOn: ["/media"] },
+  { id: "archive", labelKey: "links.archive", to: "/archive", Icon: HomeOutlinedIcon, alsoOn: ["/media"] },
   { id: "ask", labelKey: "links.ask", to: "/ask", Icon: QuestionAnswerOutlinedIcon },
   // Also lit on one course's page (/my-courses/:id, decision 4) — but never
   // on /courses, the management page, where nothing is lit.

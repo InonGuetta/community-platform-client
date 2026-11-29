@@ -178,7 +178,7 @@ describe("which tabs a media type offers", () => {
 describe("the lesson header", () => {
   test("leads back to the archive and names the kind of lesson", () => {
     renderPage({ media: { ...audio, creator_name: "הרב כהן" } });
-    expect(screen.getByRole("link", { name: /הארכיון/ })).toHaveAttribute("href", "/archive");
+    expect(screen.getByRole("link", { name: /דף הבית/ })).toHaveAttribute("href", "/archive");
     expect(screen.getByText("שיעור שמע")).toBeInTheDocument();
     expect(screen.getByText(/מרצה:/)).toHaveTextContent("מרצה: הרב כהן");
   });

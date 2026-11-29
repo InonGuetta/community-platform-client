@@ -34,7 +34,7 @@
     "title": "Un problème est survenu",
     "body": "Une erreur inattendue s'est produite au chargement de la page. Recharger la page règle généralement le problème.",
     "reload": "Recharger la page",
-    "toArchive": "Retour aux archives"
+    "toArchive": "Retour à l'accueil"
   },
   "numberField": {
     "between": "La valeur doit être comprise entre {{min}} et {{max}}",

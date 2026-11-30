@@ -45,12 +45,16 @@ const MediaTileSkeleton = () => (
 // `emptyMessage` defaults to the archive's wording, which is what every existing
 // caller relies on; the likes page overrides it because "no media found" reads
 // as a fault there rather than as an empty personal list.
+// `problem` is a sentence to show INSTEAD of the tiles — the archive's filter
+// that cannot be asked (a reversed date range): the tiles of the last request
+// would read as its answer. A failed load with nothing to show says so rather
+// than "no results" (QA 2026-11-29 §3).
 // Paging (PRD ARCH-1) is optional: `hasMore`, `loadingMore` and `onLoadMore`
 // come from the archive, which loads 24 at a time. The likes page passes none
 // of them and gets the whole list it already had.
 const MediaGrid = ({
   items, status, user, onDelete, onTogglePublish, onEditTags, onEditDetails, onOpenCreator,
-  emptyActionLabel, onEmptyAction, filtered = false, emptyMessage,
+  emptyActionLabel, onEmptyAction, filtered = false, emptyMessage, problem,
   hasMore = false, loadingMore = false, onLoadMore,
 }) => {
   const { t } = useTranslation("media");
@@ -64,6 +68,8 @@ const MediaGrid = ({
   // mutations like upload (uploadMedia.pending → loading), so gating on an empty
   // list keeps the existing grid visible during an upload instead of flashing
   // skeletons over it.
+  if (problem) return <NoDataDialog message={problem} />;
+
   if (status === statuses.loading && !items.length) {
     return (
       <Box sx={gridSx}>
@@ -73,6 +79,8 @@ const MediaGrid = ({
       </Box>
     );
   }
+
+  if (status === statuses.failed && !items.length) return <NoDataDialog message={t("grid.loadFailed")} />;
 
   if (!items.length) {
     // A filter/search that matches nothing is a different case from an empty

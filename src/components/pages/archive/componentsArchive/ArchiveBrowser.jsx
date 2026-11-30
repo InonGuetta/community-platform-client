@@ -66,6 +66,7 @@ const ArchiveBrowser = ({ archive: a, user, canUpload, onOpenUpload, chooseCreat
             uploadedAfter={a.dates.uploadedAfter}
             uploadedBefore={a.dates.uploadedBefore}
             onDateFilter={a.handleDateFilter}
+            dateRangeError={a.dateRangeError}
             onClearAll={a.handleClearFilters}
           />
         }
@@ -79,7 +80,7 @@ const ArchiveBrowser = ({ archive: a, user, canUpload, onOpenUpload, chooseCreat
         <Typography variant="display" component="h2" sx={{ fontSize: 28 }}>
           {t("allItems")}
         </Typography>
-        {a.total > 0 && (
+        {a.total > 0 && !a.dateRangeError && (
           <Typography sx={{ fontSize: 14, fontWeight: 500, color: "text.secondary" }} aria-live="polite">
             {t("results", { count: a.total, formatted: formatNumber(a.total) })}
             {a.filteredMedia.length < a.total && t("showing", { n: a.filteredMedia.length })}
@@ -98,6 +99,7 @@ const ArchiveBrowser = ({ archive: a, user, canUpload, onOpenUpload, chooseCreat
         emptyActionLabel={canUpload && onOpenUpload ? t("upload") : undefined}
         onEmptyAction={onOpenUpload}
         filtered={a.hasActiveFilter}
+        problem={a.dateRangeError ? t("filter.dateOrder") : undefined}
         hasMore={a.hasMore}
         loadingMore={a.loadingMore}
         onLoadMore={a.handleLoadMore}

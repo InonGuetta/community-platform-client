@@ -56,6 +56,7 @@ const FilterBar = ({
   uploadedAfter = "",
   uploadedBefore = "",
   onDateFilter,
+  dateRangeError = false,
   onClearAll,
 }) => {
   "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
@@ -122,6 +123,10 @@ const FilterBar = ({
             value={uploadedAfter}
             inputProps={{ max: uploadedBefore || today }}
             onChange={(e) => onDateFilter("uploadedAfter", e.target.value)}
+            // A typed date can still turn the range inside out (QA §3): both
+            // fields go red, and the sentence sits under the first.
+            error={dateRangeError}
+            helperText={dateRangeError ? t("filter.dateOrder") : undefined}
             slotProps={{ inputLabel: { shrink: true } }}
           />
           <TextField
@@ -131,6 +136,7 @@ const FilterBar = ({
             value={uploadedBefore}
             inputProps={{ min: uploadedAfter || undefined, max: today }}
             onChange={(e) => onDateFilter("uploadedBefore", e.target.value)}
+            error={dateRangeError}
             slotProps={{ inputLabel: { shrink: true } }}
           />
 

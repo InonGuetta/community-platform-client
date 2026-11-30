@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFilters, writeFilters, EMPTY_FILTERS } from "./archiveFilterParams";
+import { readFilters, writeFilters, EMPTY_FILTERS, datesReversed } from "./archiveFilterParams";
 
 // A URL is typed, edited, truncated and forwarded by people and by chat clients,
 // so every value here arrives from outside the application. The rule this file
@@ -146,5 +146,16 @@ describe("the length range in the address", () => {
   it("is written only when one is chosen", () => {
     expect(write({ ...EMPTY_FILTERS })).toBe("");
     expect(write({ ...EMPTY_FILTERS, durationRange: "xlong" })).toBe("len=xlong");
+  });
+});
+
+// QA 2026-11-29 §3: typing a date gets past the fields' min/max.
+describe("datesReversed", () => {
+  it("is true only when both ends are set and from is after until", () => {
+    expect(datesReversed({ uploadedAfter: "2026-12-31", uploadedBefore: "2026-01-01" })).toBe(true);
+    expect(datesReversed({ uploadedAfter: "2026-01-01", uploadedBefore: "2026-12-31" })).toBe(false);
+    expect(datesReversed({ uploadedAfter: "2026-05-05", uploadedBefore: "2026-05-05" })).toBe(false);
+    expect(datesReversed({ uploadedAfter: "2026-12-31", uploadedBefore: "" })).toBe(false);
+    expect(datesReversed()).toBe(false);
   });
 });

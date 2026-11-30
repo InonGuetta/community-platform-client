@@ -71,6 +71,7 @@
     "PHONE_SEND_LIMIT": "Too many codes were sent. Try again in {{minutes}} minutes.",
     "PHONE_NOT_VERIFIED": "Add and verify a phone number before turning on SMS notifications",
     "SMS_FAILED": "An SMS cannot be sent right now. Try again in a moment.",
-    "SMS_BUDGET_EXCEEDED": "The monthly SMS cost cap has been reached. Sending will be possible again next month."
+    "SMS_BUDGET_EXCEEDED": "The monthly SMS cost cap has been reached. Sending will be possible again next month.",
+    "INVALID_DATE_RANGE": "The start date is later than the end date"
   }
 }

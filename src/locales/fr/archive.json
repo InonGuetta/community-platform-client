@@ -41,7 +41,8 @@
     "length": "Durée du cours",
     "from": "Téléversé à partir du",
     "to": "Téléversé jusqu'au",
-    "clearAll": "Tout effacer"
+    "clearAll": "Tout effacer",
+    "dateOrder": "La date de début est postérieure à la date de fin"
   },
   "selected": {
     "chosenGroup": "Étiquettes choisies pour le filtre",

@@ -41,7 +41,8 @@
     "length": "Duración de la clase",
     "from": "Subido desde",
     "to": "Subido hasta",
-    "clearAll": "Borrar todo"
+    "clearAll": "Borrar todo",
+    "dateOrder": "La fecha de inicio es posterior a la fecha de fin"
   },
   "selected": {
     "chosenGroup": "Etiquetas elegidas para el filtro",

@@ -19,7 +19,8 @@
     "empty": "No media found",
     "noMatches": "No matching results",
     "loadingMore": "Loading...",
-    "loadMore": "Load more"
+    "loadMore": "Load more",
+    "loadFailed": "We could not load the results. Try again, or change the filter."
   },
   "download": {
     "audio": "Download audio",

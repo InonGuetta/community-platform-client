@@ -383,3 +383,27 @@ describe("a refused edit says why, as text", () => {
     expect(lastToast()).toEqual({ message: messageForError({ code: ERROR_CODES.FORBIDDEN }), severity: "error" });
   });
 });
+
+// QA 2026-11-29 §3: a reversed range went to the server, came back 400, and
+// left the previous list on screen. Now it is not asked at all.
+describe("a date range turned inside out", () => {
+  const listRequests = () => dispatch.mock.calls.map(([a]) => a).filter((a) => a?.type === "media/fetchAll");
+
+  it("is not sent, and says why", async () => {
+    await open("/archive");
+    dispatch.mockClear();
+    await act(async () => api.handleDateFilter("uploadedAfter", "2026-12-31"));
+    await act(async () => api.handleDateFilter("uploadedBefore", "2026-01-01"));
+    expect(api.dateRangeError).toBe(true);
+    expect(listRequests().some((a) => a.meta.arg.uploadedBefore === "2026-01-01")).toBe(false);
+  });
+
+  it("goes out again once it is put right", async () => {
+    await open("/archive?from=2026-12-31&to=2026-01-01");
+    expect(api.dateRangeError).toBe(true);
+    dispatch.mockClear();
+    await act(async () => api.handleDateFilter("uploadedBefore", "2026-12-31"));
+    expect(api.dateRangeError).toBe(false);
+    expect(listRequests().at(-1).meta.arg).toMatchObject({ uploadedAfter: "2026-12-31", uploadedBefore: "2026-12-31" });
+  });
+});

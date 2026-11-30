@@ -19,7 +19,8 @@
     "empty": "No se encontró contenido",
     "noMatches": "No hay resultados que coincidan",
     "loadingMore": "Cargando...",
-    "loadMore": "Cargar más"
+    "loadMore": "Cargar más",
+    "loadFailed": "No pudimos cargar los resultados. Inténtalo de nuevo o cambia el filtro."
   },
   "download": {
     "audio": "Descargar audio",

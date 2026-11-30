@@ -29,6 +29,8 @@ export const ERROR_CODES = {
   // An /api path no route answers — the server's catch-all.
   ROUTE_NOT_FOUND: "ROUTE_NOT_FOUND",
   BAD_REQUEST: "BAD_REQUEST",
+  // The archive's "uploaded from" is later than its "until".
+  INVALID_DATE_RANGE: "INVALID_DATE_RANGE",
   UNAUTHORIZED: "UNAUTHORIZED",
   FORBIDDEN: "FORBIDDEN",
   CONFLICT: "CONFLICT",

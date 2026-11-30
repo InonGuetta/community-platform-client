@@ -41,7 +41,8 @@
     "length": "Lesson length",
     "from": "Uploaded from",
     "to": "Uploaded until",
-    "clearAll": "Clear all"
+    "clearAll": "Clear all",
+    "dateOrder": "The start date is later than the end date"
   },
   "selected": {
     "chosenGroup": "Tags chosen for the filter",

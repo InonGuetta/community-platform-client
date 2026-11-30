@@ -73,6 +73,13 @@ const readDate = (value) => (ISO_DATE.test(value || "") ? value : "");
  * truncated by people and by chat clients. An unusable value becomes "no
  * filter", never an error and never a request the server has to refuse.
  */
+// "Uploaded from" later than "until" (QA 2026-11-29 §3). The fields' min/max
+// stop the picker from choosing it, but typing a date does not, and the server
+// refuses the pair — so the archive asks nothing and says why under the fields.
+// YYYY-MM-DD strings compare as the dates they are.
+export const datesReversed = ({ uploadedAfter = "", uploadedBefore = "" } = {}) =>
+  Boolean(uploadedAfter && uploadedBefore && uploadedAfter > uploadedBefore);
+
 export const readFilters = (searchParams) => {
   const get = (key) => searchParams?.get(FILTER_PARAMS[key]) ?? "";
   return {

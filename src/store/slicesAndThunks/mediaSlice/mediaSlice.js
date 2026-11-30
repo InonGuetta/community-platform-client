@@ -70,6 +70,12 @@ const mediaSlice = createSlice({
         if (action.meta.requestId !== state.listRequestId) return;
         state.status = statuses.failed;
         state.error = action.payload?.message;
+        // The list on screen belonged to the PREVIOUS filter: left there it
+        // read as this one's answer (QA 2026-11-29 §3). The grid says the load
+        // failed instead.
+        state.items = [];
+        state.nextCursor = null;
+        state.total = null;
       })
 
       .addCase(fetchMoreMedia.pending, (state) => { state.loadingMore = true; })

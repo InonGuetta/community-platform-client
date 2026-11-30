@@ -15,7 +15,7 @@ import { useDebounced } from "../../../utilities/useDebounced";
 import { openUpload } from "../../../store/slicesAndThunks/uiSlice";
 import { notify } from "../../../store/slicesAndThunks/snackbarSlice";
 import { mediaApi } from "../../../api/mediaApi";
-import { readFilters, writeFilters } from "./archiveFilterParams";
+import { readFilters, writeFilters, datesReversed } from "./archiveFilterParams";
 import { creatorPath } from "../../../utilities/creatorPage";
 import { toggleType, pressAllTypes } from "./componentsArchive/typeSelection";
 import { readSort, DEFAULT_SORT } from "./componentsArchive/sortOptions";
@@ -220,7 +220,11 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
     [lengthOffered, durationRange]
   );
 
+  // A reversed range is not sent: the fields say what is wrong instead.
+  const dateRangeError = datesReversed(dates);
+
   useEffect(() => {
+    if (dateRangeError) return;
     dispatch(
       fetchAllMedia({
         // Omitted rather than sent empty: an absent parameter is "no filter",
@@ -248,7 +252,7 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
         ...(length.maxDuration !== undefined && { maxDuration: length.maxDuration }),
       })
     );
-  }, [dispatch, selectedTypes, debouncedSearch, creatorFilter, tagIds, excludedTagIds, dates, sortOrder, length]);
+  }, [dispatch, selectedTypes, debouncedSearch, creatorFilter, tagIds, excludedTagIds, dates, dateRangeError, sortOrder, length]);
 
   // The next page of the list on screen (ARCH-1). The thunk reads the filter and
   // the cursor from the store and does nothing at the end of the list or while
@@ -432,7 +436,7 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
     durationRange, handleDurationFilter, lengthOffered,
     creatorFilter, knownCreators, handleCreatorFilter,
     tagIds, excludedTagIds, tagTree, handleCycleTag, handleRemoveTag, handleClearTags,
-    dates, handleDateFilter, handleClearFilters,
+    dates, dateRangeError, handleDateFilter, handleClearFilters,
     handleToggleType, handlePressAllTypes, handleSearch, handleOpenMedia, handleOpenUpload, handleOpenResult,
     handleOpenCreator,
     deleteTargetId, handleDeleteRequest, handleDeleteCancel, handleDeleteConfirm,

@@ -16,6 +16,25 @@ export const DOCK_CLEARANCE = 160;
 // far above the bottom a toast or a floating input has to start to clear it.
 export const DOCK_OFFSET = { xs: 96, md: 112 };
 
+// The phone's own bottom inset (a home indicator), added to everything that
+// stands on the foot of the screen.
+export const SAFE_BOTTOM = "env(safe-area-inset-bottom, 0px)";
+
+// The page-wide CSS for the foot of the screen (QA 2026-11-29 §10): the dock
+// floats over the page, so whatever the browser scrolls into view by itself —
+// the field Tab moves to, an anchor, scrollIntoView — must stop above it, and
+// below the sticky header. `--bottom-chrome` is the dock and the bottom player
+// together, for any style that needs to clear them. `offset` is bottomChromeFor's
+// dockOffset, or null where no dock is shown.
+export const bottomChromeStyles = (offset, theme) => {
+  const at = (px) => `calc(${px}px + ${SAFE_BOTTOM})`;
+  return {
+    ":root": { "--bottom-chrome": offset ? at(offset.xs) : "0px" },
+    [theme.breakpoints.up("md")]: { ":root": { "--bottom-chrome": offset ? at(offset.md) : "0px" } },
+    html: { scrollPaddingTop: `${HEADER_HEIGHT + 8}px`, scrollPaddingBottom: "var(--bottom-chrome)" },
+  };
+};
+
 export const viewportBelowHeader = `calc(100vh - ${HEADER_HEIGHT}px)`;
 
 // The dock's gap from the screen's edge (Dock's own `bottom`).

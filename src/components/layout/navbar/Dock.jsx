@@ -4,7 +4,7 @@ import Box from "@mui/material/Box";
 import { DOCK, MOTION } from "../../../theme/tokens";
 import { DOCK_ITEMS, isActive } from "../navConfig";
 import { useDockVisibility } from "./useDockVisibility";
-import { DOCK_GAP } from "../shellGeometry";
+import { DOCK_GAP, SAFE_BOTTOM } from "../shellGeometry";
 
 // The dock (design/REDESIGN_V4.md, component 4): a floating glass bar at the
 // bottom centre with the three places a reader goes most — the archive,
@@ -31,7 +31,8 @@ const Dock = ({ bottom = DOCK_GAP }) => {
         const mode = theme.palette.mode;
         return {
           position: "fixed",
-          bottom: { xs: `${bottom.xs}px`, md: `${bottom.md}px` },
+          // Above a phone's home indicator too.
+          bottom: { xs: `calc(${bottom.xs}px + ${SAFE_BOTTOM})`, md: `calc(${bottom.md}px + ${SAFE_BOTTOM})` },
           // Centred with logical insets: the dock is as wide as its icons and
           // sits between equal margins on both sides.
           insetInline: 0,

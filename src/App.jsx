@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { ThemeProvider, CssBaseline, Box } from "@mui/material";
+import { ThemeProvider, CssBaseline, Box, GlobalStyles } from "@mui/material";
 import { buildTheme } from "./theme/theme";
 import { useLanguage } from "./i18n/useLanguage";
 import { useAccountLanguageSync } from "./components/layout/useAccountLanguage";
@@ -11,6 +11,7 @@ import Dock from "./components/layout/navbar/Dock";
 import PageContainer from "./components/layout/PageContainer";
 import NowPlayingBar from "./components/features/NowPlaying/NowPlayingBar";
 import { useBottomChrome } from "./components/layout/useBottomChrome";
+import { bottomChromeStyles } from "./components/layout/shellGeometry";
 import { pageWidthFor } from "./components/layout/pageWidth";
 import { AdminViewContext, readAdminView, saveAdminView } from "./components/layout/adminView";
 import PendingRoleBanner from "./components/layout/navbar/PendingRoleBanner";
@@ -194,6 +195,10 @@ const App = () => {
       <AdminViewContext.Provider value={adminView}>
       <ThemeProvider theme={theme}>
         <CssBaseline />
+        {/* What the foot of the screen covers, as --bottom-chrome, and the
+            scroll padding that keeps a focused field or a jumped-to place
+            above the dock (QA 2026-11-29 §10). */}
+        <GlobalStyles styles={bottomChromeStyles(withDock ? chrome.dockOffset : null, theme)} />
         {/* The banner sits directly under the header, on every signed-in page,
             and outside the page-transition wrapper so it does not slide in and
             out on every navigation — it is a standing state, not page content. */}

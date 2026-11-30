@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import { maxWidthOf } from "./pageWidth";
-import { DOCK_CLEARANCE } from "./shellGeometry";
+import { DOCK_CLEARANCE, SAFE_BOTTOM } from "./shellGeometry";
 
 // The page's column (part B, "Layout"): centred, at most 1180 ("wide") or 1080
 // ("narrow") wide, 16/24 at the sides, 32/48 above, and 160 below — room for the
@@ -26,8 +26,8 @@ const PageContainer = ({ width = "wide", dockClearance = true, clearance = null,
         paddingBottom: !dockClearance
           ? { xs: 4, md: 6 }
           : clearance
-            ? { xs: `${clearance.xs}px`, md: `${clearance.md}px` }
-            : `${DOCK_CLEARANCE}px`,
+            ? { xs: `calc(${clearance.xs}px + ${SAFE_BOTTOM})`, md: `calc(${clearance.md}px + ${SAFE_BOTTOM})` }
+            : `calc(${DOCK_CLEARANCE}px + ${SAFE_BOTTOM})`,
         boxSizing: "border-box",
       }}
     >

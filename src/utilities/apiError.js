@@ -26,6 +26,8 @@ import i18n from "../i18n/i18n";
 export const ERROR_CODES = {
   // Generic — the default on every AppError the server throws.
   NOT_FOUND: "NOT_FOUND",
+  // An /api path no route answers — the server's catch-all.
+  ROUTE_NOT_FOUND: "ROUTE_NOT_FOUND",
   BAD_REQUEST: "BAD_REQUEST",
   UNAUTHORIZED: "UNAUTHORIZED",
   FORBIDDEN: "FORBIDDEN",

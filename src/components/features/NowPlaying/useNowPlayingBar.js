@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
-import { selectNowPlayingItem } from "../../../store/selectors/nowPlayingSelectors";
+import { selectNowPlayingItem, selectNowPlayingStart } from "../../../store/selectors/nowPlayingSelectors";
 import { closeBar, handOverToPage } from "../../../store/slicesAndThunks/nowPlayingSlice/nowPlayingSlice";
 import { markContinueWatchingStale } from "../../../store/slicesAndThunks/mediaSlice/mediaSlice";
 import { mediaApi } from "../../../api/mediaApi";
@@ -31,6 +31,11 @@ const useNowPlayingBar = ({ closeHere = false } = {}) => {
 
   const { resumePosition, resumeSettled, reportProgress, saveNow } = usePlaybackProgress(id);
 
+  // Came from its own page, still playing: on from that second, at that speed,
+  // at once — not from the last saved position, which is up to ten seconds old.
+  const start = useSelector(selectNowPlayingStart);
+  const fromPage = start && id != null && String(start.id) === String(id) ? start : null;
+
   const handleEnded = useCallback(() => {
     saveNow(Number(item?.duration_seconds) || 0);
   }, [saveNow, item?.duration_seconds]);
@@ -38,10 +43,11 @@ const useNowPlayingBar = ({ closeHere = false } = {}) => {
   const playback = usePlayback({
     url: id != null ? mediaApi.streamUrl(id) : null,
     media: item,
-    seekOnReady: resumePosition,
+    seekOnReady: fromPage ? fromPage.position : resumePosition,
     // Not before the saved position is in: starting from 0 and then jumping
     // to minute forty would be a moment of the wrong lecture.
-    playOnReady: resumeSettled,
+    playOnReady: fromPage ? true : resumeSettled,
+    initialRate: fromPage ? fromPage.rate : null,
     onProgress: reportProgress,
     onEnded: handleEnded,
   });

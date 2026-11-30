@@ -286,3 +286,22 @@ describe("captions", () => {
     expect(screen.getByText("הורדת כתוביות (VTT)")).toBeInTheDocument();
   });
 });
+
+// Leaving the lesson's page while it plays hands it to the bottom player; the
+// player tells its page where it was and at what speed.
+describe("unmounted while playing", () => {
+  test("reports where it was and its speed", () => {
+    const onLeaveWhilePlaying = vi.fn();
+    const { unmount } = renderPlayer("audio", { onLeaveWhilePlaying });
+    fireEvent.click(screen.getByRole("button", { name: "נגינה" }));
+    unmount();
+    expect(onLeaveWhilePlaying).toHaveBeenCalledWith({ position: 0, rate: 1 });
+  });
+
+  test("says nothing when it was paused", () => {
+    const onLeaveWhilePlaying = vi.fn();
+    const { unmount } = renderPlayer("video", { onLeaveWhilePlaying });
+    unmount();
+    expect(onLeaveWhilePlaying).not.toHaveBeenCalled();
+  });
+});

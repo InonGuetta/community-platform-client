@@ -6,6 +6,7 @@ import { fetchOneMedia } from "../../../store/slicesAndThunks/mediaSlice/mediaGe
 import { fetchBookmarks } from "../../../store/slicesAndThunks/bookmarksSlice/bookmarksGet";
 import { createBookmark } from "../../../store/slicesAndThunks/bookmarksSlice/bookmarksPost";
 import { clearSelectedItem, markHistoryStale } from "../../../store/slicesAndThunks/mediaSlice/mediaSlice";
+import { playInBar } from "../../../store/slicesAndThunks/nowPlayingSlice/nowPlayingSlice";
 import { mediaApi } from "../../../api/mediaApi";
 import { selectSelectedMedia } from "../../../store/selectors/mediaSelectors";
 import { selectBookmarksByMediaId } from "../../../store/selectors/bookmarksSelectors";
@@ -182,6 +183,16 @@ const useMediaViewPageController = () => {
     courseTrack.handleEnded();
   }, [saveNow, media?.duration_seconds, courseTrack]);
 
+  // The reader left this page while the lesson played: it goes on in the
+  // bottom player, from this second and at this speed (the reverse of
+  // useTakeOver). Not when the page they went to is another lesson's — that
+  // one plays on its own page, and two at once is what the bar exists to avoid.
+  // The address is already the destination when the player unmounts.
+  const handleLeaveWhilePlaying = (start) => {
+    if (!media || window.location.pathname.startsWith("/media/")) return;
+    dispatch(playInBar({ ...media, start }));
+  };
+
   // ── Likes ──────────────────────────────────────────────────────────────────
 
   // Each in a hook of its own because the actions bar they feed is also rendered
@@ -215,7 +226,7 @@ const useMediaViewPageController = () => {
     handleCreateTextBookmark, readerTarget, jumpToBookmark,
     readerPage, handleReaderPageChange: setReaderPage,
     seekOnReady, playOnReady, initialRate, currentTime, handlePlayerProgress,
-    handlePlayerEnded, courseTrack, refreshMedia,
+    handlePlayerEnded, handleLeaveWhilePlaying, courseTrack, refreshMedia,
     handleCreateBookmark,
     isLiked, toggleLike,
     isSaved, toggleSave,

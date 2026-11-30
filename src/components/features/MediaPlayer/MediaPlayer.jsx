@@ -37,7 +37,7 @@ const saveCaptionsOn = (on) => {
 // `captions` is { cues, precise } from utilities/transcriptTiming (PRD MOB-5),
 // or null when the lesson has nothing to caption.
 const MediaPlayer = forwardRef((
-  { url, media, transcript, captions = null, onProgress, onEnded, seekOnReady = 0, playOnReady = false, initialRate = null },
+  { url, media, transcript, captions = null, onProgress, onEnded, seekOnReady = 0, playOnReady = false, initialRate = null, onLeaveWhilePlaying },
   ref
 ) => {
   const mediaType = media?.media_type;
@@ -54,6 +54,18 @@ const MediaPlayer = forwardRef((
   } = usePlayback({ url, media, seekOnReady, playOnReady, initialRate, onProgress, onEnded });
 
   useImperativeHandle(ref, () => ({ seekTo }), [seekTo]);
+
+  // Unmounted while it plays — the reader left the lesson's page — the caller
+  // may carry the lesson on elsewhere (the bottom player), from this second and
+  // at this speed. Read from a ref the cleanup sees at the moment it runs.
+  const leaving = useRef({ playing: false, position: 0, rate: 1, onLeave: null });
+  useEffect(() => {
+    leaving.current = { playing, position: played, rate: playbackRate, onLeave: onLeaveWhilePlaying };
+  });
+  useEffect(() => () => {
+    const { playing: wasPlaying, position, rate, onLeave } = leaving.current;
+    if (wasPlaying && onLeave) onLeave({ position, rate });
+  }, []);
 
   // ── The bar getting out of the way ─────────────────────────────────────────
   //

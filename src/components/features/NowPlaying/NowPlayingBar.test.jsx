@@ -167,3 +167,22 @@ test("opening the lesson's page hands it over: the bar steps aside, the page tak
   // Taken once: the store no longer holds it, so a later visit resumes from the server.
   expect(store.getState().nowPlaying.handover).toBeNull();
 });
+
+// Leaving a lesson's page while it plays (the reverse of the handover): the bar
+// goes on from that second and at that speed, at once — not from the saved
+// position, which can be ten seconds behind.
+test("a lesson arriving from its page plays on from where the page was, at its speed", async () => {
+  const store = renderShell();
+  act(() => { store.dispatch(playInBar({ ...audio, start: { position: 367, rate: 1.5 } })); });
+  await waitFor(() => expect(screen.getByTestId("bar-player").dataset.playing).toBe("true"));
+  expect(seekTo).toHaveBeenCalledWith(367, "seconds");
+  expect(seekTo).not.toHaveBeenCalledWith(120, "seconds");
+  expect(screen.getByRole("button", { name: "מהירות: 1.5X" })).toBeTruthy();
+});
+
+test("the download button carries the lesson page's own icon", () => {
+  const store = renderShell();
+  act(() => { store.dispatch(playInBar(audio)); });
+  const button = screen.getByRole("button", { name: "הורדה" });
+  expect(button.querySelector("svg").getAttribute("data-testid")).toBe("FileDownloadOutlinedIcon");
+});

@@ -12,7 +12,7 @@ const book = { id: 9, media_type: "text", title: "ספר" };
 const initial = reducer(undefined, { type: "@@init" });
 
 test("starts closed", () => {
-  expect(initial).toEqual({ item: null, handover: null });
+  expect(initial).toEqual({ item: null, handover: null, start: null });
 });
 
 test("opens with the fields the bar shows, not the whole row", () => {
@@ -67,4 +67,14 @@ test("the foot of the screen grows by the bar, and the dock stands on it", () =>
 
   // Beside a docked video window, a page's foot clears the window too.
   expect(bottomChromeFor("video").clearance.md).toBeGreaterThan(open.clearance.md);
+});
+
+// From the lesson's page, still playing: the bar goes on from that point.
+test("a lesson from its page keeps where it was and its speed; anything else clears it", () => {
+  const fromPage = reducer(initial, playInBar({ ...audio, start: { position: 367.4, rate: 1.5 } }));
+  expect(fromPage.start).toEqual({ id: 7, position: 367.4, rate: 1.5 });
+  expect(fromPage.item.start).toBeUndefined();
+  expect(reducer(fromPage, playInBar(video)).start).toBeNull();
+  expect(reducer(fromPage, closeBar()).start).toBeNull();
+  expect(reducer(fromPage, handOverToPage({ position: 400 })).start).toBeNull();
 });

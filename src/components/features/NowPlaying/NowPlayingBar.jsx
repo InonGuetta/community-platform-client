@@ -23,7 +23,8 @@ import OpenInFullRoundedIcon from "@mui/icons-material/OpenInFullRounded";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import MoreVertRoundedIcon from "@mui/icons-material/MoreVertRounded";
 import CheckIcon from "@mui/icons-material/Check";
-import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
+// The lesson page's own download icon, so the two say the same thing.
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import DownloadMenu from "../DownloadMenu/DownloadMenu";
 import { useTranslation } from "react-i18next";
 import CoverArt from "../MediaTile/CoverArt";
@@ -335,7 +336,7 @@ const BarBody = ({
               aria-haspopup="menu"
               sx={iconSx}
             >
-              <DownloadRoundedIcon />
+              <FileDownloadOutlinedIcon />
             </IconButton>
             <Button
               size="small"
@@ -413,7 +414,7 @@ const BarBody = ({
         {speedItems}
         <Divider />
         <MenuItem onClick={() => { setDownloadAnchor(moreAnchor); setMoreAnchor(null); }} sx={{ textAlign: "start" }}>
-          <ListItemIcon><DownloadRoundedIcon fontSize="small" /></ListItemIcon>
+          <ListItemIcon><FileDownloadOutlinedIcon fontSize="small" /></ListItemIcon>
           <ListItemText primary={t("bar.download")} />
         </MenuItem>
         <MenuItem onClick={() => { setMoreAnchor(null); expand(); }} sx={{ textAlign: "start" }}>

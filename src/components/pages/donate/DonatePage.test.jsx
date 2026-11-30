@@ -106,10 +106,29 @@ describe("giving a donation", () => {
     const user = userEvent.setup();
     await user.type(screen.getByLabelText("סכום מותאם"), "5");
     expect(screen.getByRole("button", { name: "הזינו סכום" })).toBeDisabled();
-    expect(screen.getByText("הערך חייב להיות בין 10 ל־100000")).toBeInTheDocument();
+    expect(screen.getByText("הערך חייב להיות בין 10 ל־100,000")).toBeInTheDocument();
   });
 
-  it("will not take a negative amount, typed or pasted, and puts a stray one back in range", async () => {
+  // QA 2026-11-29 §11: 999999 used to become 100000 on leaving the field.
+  it("keeps an amount above the maximum as typed, says why, and will not go on", async () => {
+    renderPage();
+    const user = userEvent.setup();
+    const field = screen.getByLabelText("סכום מותאם");
+    await user.type(field, "999999");
+    await user.tab();
+    expect(field.value).toBe("999999");
+    expect(screen.getByText("הערך חייב להיות בין 10 ל־100,000")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "הזינו סכום" })).toBeDisabled();
+  });
+
+  it("writes amounts the way Hebrew groups them", async () => {
+    renderPage();
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText("סכום מותאם"), "25000");
+    expect(screen.getByRole("button", { name: "המשך לתשלום ₪25,000" })).toBeEnabled();
+  });
+
+  it("will not take a negative amount, typed or pasted, and leaves a low one as typed", async () => {
     renderPage();
     const user = userEvent.setup();
     const field = screen.getByLabelText("סכום מותאם");
@@ -118,8 +137,8 @@ describe("giving a donation", () => {
     await user.clear(field);
     await user.type(field, "3");
     await user.tab();
-    expect(field.value).toBe("10");
-    expect(screen.getByRole("button", { name: /המשך לתשלום ₪10/ })).toBeEnabled();
+    expect(field.value).toBe("3");
+    expect(screen.getByRole("button", { name: "הזינו סכום" })).toBeDisabled();
   });
 });
 

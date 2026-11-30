@@ -9,6 +9,7 @@ import Alert from "@mui/material/Alert";
 import SegmentedControl from "../../features/SegmentedControl/SegmentedControl";
 import { RADIUS } from "../../../theme/tokens";
 import { useTranslation } from "react-i18next";
+import { formatNumber } from "../../../utilities/formatDate";
 
 const PRESET_AMOUNTS = [50, 100, 250, 500];
 // At least ₪10, the smallest gift worth Stripe's fixed fee, and a ceiling so a
@@ -20,6 +21,7 @@ const MAX_AMOUNT = 100000;
 // The first step of a donation (PRD PAY-1): how much. The card comes next, in
 // Stripe's own fields — see PaymentStep. `onContinue({ amountCents, type })`.
 const DonateForm = ({ onContinue, starting = false, error = null }) => {
+  "use no memo"; // amounts are formatted through i18next (formatNumber) while rendering: compiled, they would keep the old language
   const { t } = useTranslation("donate");
   const [amount, setAmount] = useState(100);
   const [customAmount, setCustomAmount] = useState("");
@@ -68,7 +70,7 @@ const DonateForm = ({ onContinue, starting = false, error = null }) => {
                   "&:hover": { borderColor: selected ? "primary.main" : "surface.lineStrong" },
                 }}
               >
-                ₪{a}
+                ₪{formatNumber(a)}
               </ButtonBase>
             );
           })}
@@ -79,6 +81,9 @@ const DonateForm = ({ onContinue, starting = false, error = null }) => {
           onChange={(n) => { setCustomAmount(n === "" ? "" : String(n)); setAmount(0); }}
           min={MIN_AMOUNT}
           max={MAX_AMOUNT}
+          // What was typed stays: 999999 is not quietly turned into 100,000.
+          // The range shows under it and the button stays off (QA §11).
+          clampOnBlur={false}
           allowEmpty
           helperText=" "
           fullWidth
@@ -93,7 +98,7 @@ const DonateForm = ({ onContinue, starting = false, error = null }) => {
         onClick={() => onContinue({ amountCents: Math.round(finalAmount * 100), type })}
         disabled={starting || !valid}
       >
-        {starting ? t("form.preparing") : valid ? t("form.continue", { amount: finalAmount }) : t("form.enterAmount")}
+        {starting ? t("form.preparing") : valid ? t("form.continue", { amount: formatNumber(finalAmount) }) : t("form.enterAmount")}
       </Button>
 
       <Typography variant="caption" color="text.secondary" sx={{ textAlign: "center" }}>

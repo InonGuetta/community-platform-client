@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import TextField from "@mui/material/TextField";
 import { useTranslation } from "react-i18next";
+import { formatNumber } from "../../../utilities/formatDate";
 
 // A numeric field that cannot be pushed outside its range (UI_UX_FIXES 1.3).
 //
@@ -13,6 +14,11 @@ import { useTranslation } from "react-i18next";
 //
 // The key block sits in the capture phase on the field's root, so a caller's own
 // onKeyDownCapture runs first and cannot make it skip.
+//
+// `clampOnBlur={false}` keeps what was typed when it is out of range, with the
+// range said under the field — for an amount of money, where silently turning
+// 999999 into 100000 would be a charge nobody typed (QA 2026-11-29 §11). The
+// caller then refuses to go on while the value is outside the range.
 //
 // `value` is a number, or "" while the field is empty; `onChange` is given the
 // same. The text being typed lives here, because "" is a state a number cannot be.
@@ -35,6 +41,7 @@ const NumberField = ({
   integer = true,
   defaultValue,
   allowEmpty = false,
+  clampOnBlur = true,
   rangeText,
   helperText,
   inputProps,
@@ -43,6 +50,7 @@ const NumberField = ({
   onPaste,
   ...rest
 }) => {
+  "use no memo"; // the range's numbers are formatted through i18next (formatNumber) while rendering: compiled, they would keep the old language
   const { t } = useTranslation("common");
   const [text, setText] = useState(value === null || value === undefined ? "" : String(value));
 
@@ -60,9 +68,11 @@ const NumberField = ({
 
   let range = rangeText;
   if (range === undefined) {
-    if (min !== undefined && max !== undefined) range = t("numberField.between", { min, max });
-    else if (min !== undefined) range = t("numberField.atLeast", { min });
-    else if (max !== undefined) range = t("numberField.atMost", { max });
+    // Grouped as the language writes numbers: 100,000, not 100000.
+    const [lo, hi] = [min, max].map((n) => (n === undefined ? n : formatNumber(n)));
+    if (min !== undefined && max !== undefined) range = t("numberField.between", { min: lo, max: hi });
+    else if (min !== undefined) range = t("numberField.atLeast", { min: lo });
+    else if (max !== undefined) range = t("numberField.atMost", { max: hi });
   }
 
   const emit = (next) => {
@@ -111,7 +121,8 @@ const NumberField = ({
           if (defaultValue !== undefined) return emit(defaultValue);
           return emit(min ?? "");
         }
-        const fixed = clamp(integer ? Math.round(n) : n, min, max);
+        const rounded = integer ? Math.round(n) : n;
+        const fixed = clampOnBlur ? clamp(rounded, min, max) : rounded;
         if (fixed !== n || String(fixed) !== text) emit(fixed);
       }}
       error={Boolean(rest.error) || outOfRange}

@@ -6,7 +6,8 @@ import { fetchOneMedia } from "../../../store/slicesAndThunks/mediaSlice/mediaGe
 import { fetchBookmarks } from "../../../store/slicesAndThunks/bookmarksSlice/bookmarksGet";
 import { createBookmark } from "../../../store/slicesAndThunks/bookmarksSlice/bookmarksPost";
 import { clearSelectedItem, markHistoryStale } from "../../../store/slicesAndThunks/mediaSlice/mediaSlice";
-import { playInBar } from "../../../store/slicesAndThunks/nowPlayingSlice/nowPlayingSlice";
+import { playInBar, closeBar, barHoldsAnother } from "../../../store/slicesAndThunks/nowPlayingSlice/nowPlayingSlice";
+import { selectNowPlayingItem } from "../../../store/selectors/nowPlayingSelectors";
 import { mediaApi } from "../../../api/mediaApi";
 import { selectSelectedMedia } from "../../../store/selectors/mediaSelectors";
 import { selectBookmarksByMediaId } from "../../../store/selectors/bookmarksSelectors";
@@ -193,6 +194,14 @@ const useMediaViewPageController = () => {
     dispatch(playInBar({ ...media, start }));
   };
 
+  // This lesson started playing while the bottom player holds another one:
+  // that one is done with, so the bar closes (and saves where it was). Only on
+  // playing — opening a lesson's page to read about it leaves the bar playing.
+  const barItem = useSelector(selectNowPlayingItem);
+  const handleStartPlaying = () => {
+    if (barHoldsAnother(barItem, id)) dispatch(closeBar());
+  };
+
   // ── Likes ──────────────────────────────────────────────────────────────────
 
   // Each in a hook of its own because the actions bar they feed is also rendered
@@ -226,7 +235,7 @@ const useMediaViewPageController = () => {
     handleCreateTextBookmark, readerTarget, jumpToBookmark,
     readerPage, handleReaderPageChange: setReaderPage,
     seekOnReady, playOnReady, initialRate, currentTime, handlePlayerProgress,
-    handlePlayerEnded, handleLeaveWhilePlaying, courseTrack, refreshMedia,
+    handlePlayerEnded, handleLeaveWhilePlaying, handleStartPlaying, courseTrack, refreshMedia,
     handleCreateBookmark,
     isLiked, toggleLike,
     isSaved, toggleSave,

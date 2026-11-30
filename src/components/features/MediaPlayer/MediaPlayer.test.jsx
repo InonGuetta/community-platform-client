@@ -305,3 +305,12 @@ describe("unmounted while playing", () => {
     expect(onLeaveWhilePlaying).not.toHaveBeenCalled();
   });
 });
+
+// The page closes a bottom player holding another lesson when this one starts.
+test("says when it starts playing, and not before", () => {
+  const onStartPlaying = vi.fn();
+  renderPlayer("audio", { onStartPlaying });
+  expect(onStartPlaying).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "נגינה" }));
+  expect(onStartPlaying).toHaveBeenCalledTimes(1);
+});

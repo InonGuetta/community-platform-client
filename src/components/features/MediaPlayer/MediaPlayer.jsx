@@ -1,4 +1,4 @@
-import { forwardRef, useImperativeHandle, useRef, useState, useCallback, useEffect } from "react";
+import { forwardRef, useImperativeHandle, useRef, useState, useCallback, useEffect, useEffectEvent } from "react";
 import usePlayback from "./usePlayback";
 import ReactPlayer from "react-player";
 import Box from "@mui/material/Box";
@@ -37,7 +37,7 @@ const saveCaptionsOn = (on) => {
 // `captions` is { cues, precise } from utilities/transcriptTiming (PRD MOB-5),
 // or null when the lesson has nothing to caption.
 const MediaPlayer = forwardRef((
-  { url, media, transcript, captions = null, onProgress, onEnded, seekOnReady = 0, playOnReady = false, initialRate = null, onLeaveWhilePlaying },
+  { url, media, transcript, captions = null, onProgress, onEnded, seekOnReady = 0, playOnReady = false, initialRate = null, onLeaveWhilePlaying, onStartPlaying },
   ref
 ) => {
   const mediaType = media?.media_type;
@@ -66,6 +66,13 @@ const MediaPlayer = forwardRef((
     const { playing: wasPlaying, position, rate, onLeave } = leaving.current;
     if (wasPlaying && onLeave) onLeave({ position, rate });
   }, []);
+
+  // Each time it starts playing — so the page can close a bottom player that
+  // holds another lesson: two lessons sounding at once is never what was meant.
+  const startedPlaying = useEffectEvent(() => onStartPlaying?.());
+  useEffect(() => {
+    if (playing) startedPlaying();
+  }, [playing]);
 
   // ── The bar getting out of the way ─────────────────────────────────────────
   //

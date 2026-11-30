@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import reducer, { playInBar, closeBar, handOverToPage, clearHandover, isPlayableInBar } from "./nowPlayingSlice";
+import reducer, { playInBar, closeBar, handOverToPage, clearHandover, isPlayableInBar, barHoldsAnother } from "./nowPlayingSlice";
 import { bottomChromeFor, DOCK_CLEARANCE, DOCK_OFFSET, NOW_PLAYING_HEIGHT } from "../../../components/layout/shellGeometry";
 
 // The bottom player's state (D-145): what is in the bar, and what it left for
@@ -77,4 +77,15 @@ test("a lesson from its page keeps where it was and its speed; anything else cle
   expect(reducer(fromPage, playInBar(video)).start).toBeNull();
   expect(reducer(fromPage, closeBar()).start).toBeNull();
   expect(reducer(fromPage, handOverToPage({ position: 400 })).start).toBeNull();
+});
+
+// Another lesson started on its own page while the bar played one: the bar's
+// closes. The same lesson, or an empty bar, leaves things as they are.
+test("barHoldsAnother: only a different lesson in the bar", () => {
+  const playing = reducer(initial, playInBar(audio)).item;
+  expect(barHoldsAnother(playing, 8)).toBe(true);
+  expect(barHoldsAnother(playing, "8")).toBe(true);
+  expect(barHoldsAnother(playing, 7)).toBe(false);
+  expect(barHoldsAnother(playing, "7")).toBe(false);
+  expect(barHoldsAnother(null, 8)).toBe(false);
 });

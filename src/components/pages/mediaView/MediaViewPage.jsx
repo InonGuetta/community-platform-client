@@ -68,7 +68,7 @@ const MediaViewPage = () => {
     isSaved, toggleSave,
     isText,
     captions,
-    handlePlayerEnded, handleLeaveWhilePlaying, courseTrack, refreshMedia,
+    handlePlayerEnded, handleLeaveWhilePlaying, handleStartPlaying, courseTrack, refreshMedia,
     canEditTranscript,
   } = controller;
 
@@ -152,6 +152,8 @@ const MediaViewPage = () => {
         initialRate={initialRate}
         // Leaving the page while it plays: it goes on in the bottom player.
         onLeaveWhilePlaying={handleLeaveWhilePlaying}
+        // Playing here closes a bottom player that holds another lesson.
+        onStartPlaying={handleStartPlaying}
       />
     </TypeAccent>
   );

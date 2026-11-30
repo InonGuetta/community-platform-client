@@ -24,6 +24,10 @@ const PLAYABLE = new Set([mediaTypes.audio, mediaTypes.video]);
 // Text and books are read, not played — the hero opens their page instead.
 export const isPlayableInBar = (item) => Boolean(item) && PLAYABLE.has(item.media_type);
 
+// Whether the bar holds a lesson other than `id` — the one a lesson page has
+// just started playing, so the bar's is done with and closes.
+export const barHoldsAnother = (barItem, id) => Boolean(barItem) && String(barItem.id) !== String(id);
+
 const barItemOf = (item) => ({
   id: item.id,
   media_type: item.media_type,

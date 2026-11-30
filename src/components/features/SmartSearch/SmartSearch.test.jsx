@@ -71,3 +71,18 @@ test("one search button, and an example runs its own search", async () => {
   await waitFor(() => expect(search).toHaveBeenCalledWith({ q: "מה נאמר על כוונה בתפילה", mode: "hybrid" }));
   expect(box()).toHaveValue("מה נאמר על כוונה בתפילה");
 });
+
+// QA 2026-11-29 §2: a lesson found by its title, description or tags has no
+// passage, no moment and no score.
+test("a lesson found by its details opens at its start and shows no percentage", async () => {
+  search.mockResolvedValue([{
+    media_id: 245, chunk_index: null, start_time: null, end_time: null, similarity: null,
+    media_title: "שבתאי צבי חזר בגלגול", content: "גלגולי נשמות ותיקונים", headline: "גלגולי נשמות ותיקונים",
+  }]);
+  const { onOpenResult } = renderSearch();
+  fireEvent.change(box(), { target: { value: "שבתאי צבי" } });
+  fireEvent.keyDown(box(), { key: "Enter" });
+  fireEvent.click(await screen.findByText("שבתאי צבי חזר בגלגול"));
+  expect(onOpenResult).toHaveBeenCalledWith(245, null);
+  expect(screen.queryByText(/%$/)).not.toBeInTheDocument();
+});

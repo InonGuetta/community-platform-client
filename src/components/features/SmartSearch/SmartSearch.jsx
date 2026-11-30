@@ -155,7 +155,10 @@ const SmartSearch = ({ onOpenResult }) => {
                   {/* TEMP (calibration): the rerank relevance score, shown so we
                       can verify the colour thresholds against real values. Decide
                       whether to keep as a "match %" feature or remove. */}
-                  {Number.isFinite(Number(r.similarity)) && (
+                  {/* null for a lesson found by its title, description or
+                      tags (QA §2): Number(null) is 0, and "0%" would say the
+                      match was worthless. */}
+                  {r.similarity != null && Number.isFinite(Number(r.similarity)) && (
                     <Typography variant="caption" color="text.secondary">
                       {Math.round(Number(r.similarity) * 100)}%
                     </Typography>

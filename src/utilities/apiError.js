@@ -138,10 +138,14 @@ export const ERROR_CODES = {
 // middleware translates, `params` the facts its sentence needs ({ max: 20 }),
 // `message` the English fallback for the cases with no code (a thunk's own
 // default, an unrecognised failure) and what the slices store in `state.error`.
+// `status` and `requestId` ride along when there was a response, for the log
+// line (store/middleware/loggerMiddleware.js) — never shown to the reader.
 export const rejectionOf = (err, fallback) => ({
   message: err?.response?.data?.message || fallback,
   code: err?.response?.data?.code,
   ...(err?.response?.data?.params && { params: err.response.data.params }),
+  ...(err?.response?.status && { status: err.response.status }),
+  ...(err?.response?.headers?.["x-request-id"] && { requestId: err.response.headers["x-request-id"] }),
 });
 
 // ── The words ───────────────────────────────────────────────────────────────

@@ -55,7 +55,7 @@ describe("createApiThunk", () => {
   test("a server error rejects with its message and code", async () => {
     const { result } = await dispatchOf(createApiThunk("likes/add", "Failed to like", async () => { throw serverError; }), 7);
     expect(result.type).toBe("likes/add/rejected");
-    expect(result.payload).toEqual({ message: "Already liked", code: "CONFLICT" });
+    expect(result.payload).toEqual({ message: "Already liked", code: "CONFLICT", status: 409 });
     expect(result.meta.rejectedWithValue).toBe(true);
   });
 
@@ -66,7 +66,7 @@ describe("createApiThunk", () => {
 
   test("a payload creator that throws before it awaits is caught the same way", async () => {
     const { result } = await dispatchOf(createApiThunk("likes/add", "Failed to like", () => { throw serverError; }), 7);
-    expect(result.payload).toEqual({ message: "Already liked", code: "CONFLICT" });
+    expect(result.payload).toEqual({ message: "Already liked", code: "CONFLICT", status: 409 });
   });
 
   test("createAsyncThunk's options reach it", async () => {

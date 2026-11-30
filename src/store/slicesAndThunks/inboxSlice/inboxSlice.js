@@ -12,22 +12,26 @@ import { statuses } from "../../../utilities/constant";
 // "not yours to know".
 const inboxSlice = createSlice({
   name: "inbox",
-  initialState: { items: [], unread: 0, pendingRoleRequests: null, status: statuses.idle },
+  // `inFlight`: a fetch is on its way, so fetchInbox's condition sends no other.
+  initialState: { items: [], unread: 0, pendingRoleRequests: null, status: statuses.idle, inFlight: false },
   reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(fetchInbox.pending, (state) => {
+        state.inFlight = true;
         // Only the first load shows as loading; a poll replaces the list in place
         // rather than blanking an open menu every minute.
         if (state.status === statuses.idle) state.status = statuses.loading;
       })
       .addCase(fetchInbox.fulfilled, (state, action) => {
+        state.inFlight = false;
         state.status = statuses.succeeded;
         state.items = action.payload.items ?? [];
         state.unread = action.payload.unread ?? 0;
         state.pendingRoleRequests = action.payload.pendingRoleRequests ?? null;
       })
       .addCase(fetchInbox.rejected, (state) => {
+        state.inFlight = false;
         // Keep what was there: a failed poll is not news that the inbox emptied.
         if (state.status === statuses.loading) state.status = statuses.failed;
       })

@@ -33,16 +33,23 @@ export const useNotesPanel = ({ currentTime = 0, onCreateBookmark }) => {
   const commit = (bookmark) => {
     // Nothing changed — do not spend a request, and do not make the row flicker.
     if (draft.trim() === (bookmark.note ?? "").trim()) return stopEditing();
+    // A moment in a recording keeps words (QA 2026-11-29 §4): emptying them is
+    // taken as changing your mind, and the server refuses it as well.
+    if (!draft.trim() && bookmark.timestamp_seconds != null) return stopEditing();
     dispatch(updateBookmark({ id: bookmark.id, note: draft.trim() }));
     stopEditing();
   };
 
+  // A bookmark at a moment says what is there (QA 2026-11-29 §4): no words, no
+  // bookmark — the button is off, Enter does nothing, and the server agrees.
+  const canCreate = note.trim() !== "";
   const handleCreate = () => {
-    onCreateBookmark(Math.floor(currentTime), note);
+    if (!canCreate) return;
+    onCreateBookmark(Math.floor(currentTime), note.trim());
     setNote("");
   };
 
   const removeBookmark = (id) => dispatch(deleteBookmark(id));
 
-  return { note, setNote, editingId, draft, setDraft, startEditing, stopEditing, commit, handleCreate, removeBookmark };
+  return { note, setNote, canCreate, editingId, draft, setDraft, startEditing, stopEditing, commit, handleCreate, removeBookmark };
 };

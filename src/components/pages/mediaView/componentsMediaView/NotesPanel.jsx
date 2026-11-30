@@ -54,7 +54,7 @@ const NotesPanel = ({
   "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation("lesson");
   const {
-    note, setNote, editingId, draft, setDraft, startEditing, stopEditing, commit, handleCreate, removeBookmark,
+    note, setNote, canCreate, editingId, draft, setDraft, startEditing, stopEditing, commit, handleCreate, removeBookmark,
   } = useNotesPanel({ currentTime, onCreateBookmark });
 
   // bookmarks arrive in reading order — see utilities/bookmarks.js.
@@ -96,8 +96,11 @@ const NotesPanel = ({
             size="small"
             fullWidth
             placeholder={t("notes.atTime", { time: formatTime(Math.floor(currentTime)) })}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") { e.preventDefault(); handleCreate(); }
+            }}
           />
-          <Button variant="contained" onClick={handleCreate} sx={{ flexShrink: 0 }}>
+          <Button variant="contained" onClick={handleCreate} disabled={!canCreate} sx={{ flexShrink: 0 }}>
             {t("notes.save")}
           </Button>
         </Box>

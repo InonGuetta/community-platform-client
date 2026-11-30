@@ -122,9 +122,12 @@ const MediaViewPage = () => {
   // The upload's date — media_items keeps no separate publication date. A draft
   // says so rather than claiming to be published, since the people who can see
   // one are exactly the people who know it is not. It sits in the lesson's
-  // header, on the line of the lecturer (UI_UX_FIXES 3.7).
+  // header, on the line of the lecturer (UI_UX_FIXES 3.7). "טיוטה" is said
+  // once (QA 2026-11-29 §13): by the badge when the badge is shown, and on this
+  // line only when it is not — an owner without "תצוגת מנהל" still learns it.
   const date = formatDate(media.created_at);
-  const dateText = date ? `${media.is_published === false ? t("draftUploaded") : t("published")}${date}` : null;
+  const draftPrefix = media.is_published === false ? (showStatusBadge ? t("uploaded") : t("draftUploaded")) : t("published");
+  const dateText = date ? `${draftPrefix}${date}` : null;
 
   // The player and the tabs card are drawn in the lesson's own accent — a
   // video orange, a recording the site's blue, a book purple (D-146). The

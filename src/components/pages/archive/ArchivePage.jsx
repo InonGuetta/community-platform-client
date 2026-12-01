@@ -41,7 +41,7 @@ const ArchivePage = () => {
     <Box>
       <PageHeader
         size="archive"
-        kicker={<ArchiveGreeting name={user?.display_name?.trim()} />}
+        lead={<ArchiveGreeting name={user?.display_name?.trim()} />}
         title={t("title")}
         subtitle={t("subtitle")}
         actions={

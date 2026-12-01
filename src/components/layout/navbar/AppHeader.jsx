@@ -23,8 +23,9 @@ import useAppShell from "./useAppShell";
 import { avatarInitial } from "./useAccount";
 import { BrandWaveIcon } from "./dockIcons";
 
-// The top header (design/REDESIGN_V4.md, component 1): sticky, glass, 60px
-// (it was 48 — widened at the owner's request). At the start the brand; in the
+// The top header (design/REDESIGN_V4.md, component 1): sticky, glass, 72px
+// (48 in the design; 60, then 72 with everything in it a fifth larger, at the
+// owner's request). At the start the brand; in the
 // middle of the bar the places everyone browses, "ארכיון" to "תרומה", centred
 // on the bar itself rather than pushed against the brand; at the end the full
 // screen button, the bell and the avatar, which opens the avatar menu. Below md the five links
@@ -90,7 +91,7 @@ const Brand = () => {
         color: "text.primary",
         textDecoration: "none",
         fontWeight: 800,
-        fontSize: 17,
+        fontSize: 20,
         letterSpacing: "-0.01em",
       }}
     >
@@ -98,10 +99,10 @@ const Brand = () => {
         component="span"
         aria-hidden
         sx={{
-          width: 24,
-          height: 24,
+          width: 29,
+          height: 29,
           flexShrink: 0,
-          borderRadius: "7px",
+          borderRadius: "8px",
           bgcolor: "text.primary",
           color: "background.paper",
           display: "flex",
@@ -109,7 +110,7 @@ const Brand = () => {
           justifyContent: "center",
         }}
       >
-        <BrandWaveIcon sx={{ fontSize: 14 }} />
+        <BrandWaveIcon sx={{ fontSize: 17 }} />
       </Box>
       <Box component="span" sx={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
         {t("appName")}
@@ -134,8 +135,8 @@ const PendingHeader = () => (
   <Frame>
     <Brand />
     <Box aria-hidden sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-      <Skeleton variant="circular" width={28} height={28} />
-      <Skeleton variant="circular" width={28} height={28} />
+      <Skeleton variant="circular" width={34} height={34} />
+      <Skeleton variant="circular" width={34} height={34} />
     </Box>
   </Frame>
 );
@@ -153,7 +154,7 @@ const PrimaryLinks = ({ links, pathname }) => {
             to={link.to}
             aria-current={active ? "page" : undefined}
             sx={{
-              fontSize: 15,
+              fontSize: 18,
               whiteSpace: "nowrap",
               textDecoration: "none",
               color: active ? "text.primary" : "surface.ink2",
@@ -200,7 +201,7 @@ const AvatarButton = ({ shell }) => {
         <Avatar
           src={user?.avatar_url || undefined}
           alt=""
-          sx={{ width: 28, height: 28, bgcolor: "primary.main", color: "primary.contrastText", fontSize: 12, fontWeight: 700 }}
+          sx={{ width: 34, height: 34, bgcolor: "primary.main", color: "primary.contrastText", fontSize: 14, fontWeight: 700 }}
         >
           {avatarInitial(user)}
         </Avatar>
@@ -222,7 +223,7 @@ const AvatarButton = ({ shell }) => {
           />
         )}
       </Box>
-      <KeyboardArrowDownIcon sx={{ fontSize: 14 }} />
+      <KeyboardArrowDownIcon sx={{ fontSize: 17 }} />
     </ButtonBase>
   );
 };
@@ -242,7 +243,7 @@ const FullscreenButton = () => {
         aria-pressed={active}
         sx={{ display: { xs: "none", md: "inline-flex" }, color: "surface.ink2", "&:hover": { color: "text.primary" } }}
       >
-        {active ? <FullscreenExitRoundedIcon sx={{ fontSize: 22 }} /> : <FullscreenRoundedIcon sx={{ fontSize: 22 }} />}
+        {active ? <FullscreenExitRoundedIcon sx={{ fontSize: 26 }} /> : <FullscreenRoundedIcon sx={{ fontSize: 26 }} />}
       </IconButton>
     </Tooltip>
   );
@@ -269,7 +270,7 @@ const SignedInHeader = () => {
             aria-expanded={drawerOpen}
             sx={{ display: { xs: "inline-flex", md: "none" }, color: "text.primary", marginInlineStart: -1 }}
           >
-            <MenuIcon sx={{ fontSize: 20 }} />
+            <MenuIcon sx={{ fontSize: 24 }} />
           </IconButton>
           <Brand />
         </Box>

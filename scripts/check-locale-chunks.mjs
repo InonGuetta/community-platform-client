@@ -9,7 +9,7 @@
 // Each language is recognised by its own words for "change language"
 // (common:language.change) — a phrase every language words differently. It
 // used to be the app's name, until the brand became one name in several
-// languages ("קול תבונה" in Hebrew and Yiddish, "Kol Tevuna" in the three
+// languages ("קול הישיבה" in Hebrew and Yiddish, "Kol HaYeshiva" in the three
 // others), which cannot tell them apart (D-26).
 
 import { readdirSync, readFileSync } from "node:fs";

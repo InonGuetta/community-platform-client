@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
@@ -33,7 +33,11 @@ const split = (value) => {
 const DateTimeField = ({ label, value = "", onChange, min = "", error = false, helperText }) => {
   "use no memo"; // the date is worded by Intl in i18next's language (calendar.js) while rendering: compiled, it would keep the old one
   const { t } = useTranslation("common");
-  const { start } = useDirection();
+  const { end } = useDirection();
+  // The whole field is the anchor, whichever part of it was pressed, and the
+  // calendars open under it flush with its END edge (the owner asked for
+  // them level with where the field ends, not hanging past it).
+  const fieldRef = useRef(null);
   const [anchor, setAnchor] = useState(null);
   const { date, hour, minute } = split(value);
   const minDate = split(min).date || todayIso();
@@ -43,7 +47,7 @@ const DateTimeField = ({ label, value = "", onChange, min = "", error = false, h
   const open = (event) => {
     const shown = parseIso(date) || parseIso(minDate);
     setView({ year: shown.year, month: shown.month });
-    setAnchor(event.currentTarget);
+    setAnchor(fieldRef.current ?? event.currentTarget);
   };
   const write = (next) => {
     const merged = { date, hour: hour || "18", minute: minute || "00", ...next };
@@ -55,6 +59,7 @@ const DateTimeField = ({ label, value = "", onChange, min = "", error = false, h
   return (
     <>
       <TextField
+        ref={fieldRef}
         label={label}
         value={date ? `${shortDateLabel(date)}, ${hour}:${minute}` : ""}
         placeholder={t("datePicker.choose")}
@@ -81,8 +86,8 @@ const DateTimeField = ({ label, value = "", onChange, min = "", error = false, h
         open={Boolean(anchor)}
         anchorEl={anchor}
         onClose={() => setAnchor(null)}
-        anchorOrigin={{ vertical: "bottom", horizontal: start }}
-        transformOrigin={{ vertical: "top", horizontal: start }}
+        anchorOrigin={{ vertical: "bottom", horizontal: end }}
+        transformOrigin={{ vertical: "top", horizontal: end }}
         slotProps={{ paper: { role: "dialog", "aria-label": label, sx: { mt: 1, p: { xs: 2, sm: 3 }, borderRadius: `${RADIUS.card}px`, width: 340, maxWidth: "calc(100vw - 32px)" } } }}
       >
         <MonthCalendar

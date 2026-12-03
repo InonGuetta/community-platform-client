@@ -42,7 +42,8 @@
     "from": "Subido desde",
     "to": "Subido hasta",
     "clearAll": "Borrar todo",
-    "dateOrder": "La fecha de inicio es posterior a la fecha de fin"
+    "dateOrder": "La fecha de inicio es posterior a la fecha de fin",
+    "dates": "Elegir fechas"
   },
   "selected": {
     "chosenGroup": "Etiquetas elegidas para el filtro",

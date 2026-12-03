@@ -12,6 +12,8 @@ import { creatorDisplayName } from "../../../../utilities/creatorPage";
 import { activeFilterCount } from "./filterCount";
 import { HEADER_HEIGHT } from "../../../layout/shellGeometry";
 import { useTranslation } from "react-i18next";
+import DateRangeField from "../../../features/DatePicker/DateRangeField";
+import { todayIso } from "../../../../utilities/calendar";
 
 // The archive's filter panel (mockup 29): a card under the toolbar, opened by
 // its "סינון" chip (ArchiveToolbar), which also shows how many filters it holds.
@@ -32,12 +34,6 @@ const fieldsSx = {
   alignItems: "end",
 };
 
-// Today as a date input writes it: local, YYYY-MM-DD (not toISOString, which is UTC).
-const todayInput = () => {
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-};
 
 const FilterBar = ({
   open = false,
@@ -67,7 +63,7 @@ const FilterBar = ({
 
   // The range cannot be turned inside out (UI_UX_FIXES 1.3): "from" ends at
   // "to" (or today), "to" starts at "from" and ends today.
-  const today = todayInput();
+  const today = todayIso();
 
   return (
     <Collapse in={open} unmountOnExit={false}>
@@ -111,34 +107,26 @@ const FilterBar = ({
             </TextField>
           )}
 
-          {/* Native date inputs rather than a picker component: they are one
-              element, they are localised by the browser, and they are keyboard
-              and screen-reader accessible without any work. shrink is forced
-              because a date input always renders its own placeholder, which
-              would otherwise sit under a floating label. */}
-          <TextField
-            type="date"
-            size="small"
-            label={t("filter.from")}
-            value={uploadedAfter}
-            inputProps={{ max: uploadedBefore || today }}
-            onChange={(e) => onDateFilter("uploadedAfter", e.target.value)}
-            // A typed date can still turn the range inside out (QA §3): both
-            // fields go red, and the sentence sits under the first.
-            error={dateRangeError}
-            helperText={dateRangeError ? t("filter.dateOrder") : undefined}
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
-          <TextField
-            type="date"
-            size="small"
-            label={t("filter.to")}
-            value={uploadedBefore}
-            inputProps={{ min: uploadedAfter || undefined, max: today }}
-            onChange={(e) => onDateFilter("uploadedBefore", e.target.value)}
-            error={dateRangeError}
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
+          {/* "בחירת תאריכים": one field that opens two calendars, "ממתי" and
+              "עד מתי" (features/DatePicker; the owner's design, 2026-12-03).
+              It replaced two browser date inputs. A range can no longer be
+              chosen inside out, and a reversed one in the address still
+              shows red here (QA §3). */}
+          <Box sx={{ gridColumn: { md: "span 2" } }}>
+            <DateRangeField
+              size="small"
+              label={t("filter.dates")}
+              from={uploadedAfter}
+              to={uploadedBefore}
+              max={today}
+              onChange={(from, to) => {
+                onDateFilter("uploadedAfter", from);
+                onDateFilter("uploadedBefore", to);
+              }}
+              error={dateRangeError}
+              helperText={dateRangeError ? t("filter.dateOrder") : undefined}
+            />
+          </Box>
 
         </Box>
 

@@ -42,7 +42,8 @@
     "from": "Téléversé à partir du",
     "to": "Téléversé jusqu'au",
     "clearAll": "Tout effacer",
-    "dateOrder": "La date de début est postérieure à la date de fin"
+    "dateOrder": "La date de début est postérieure à la date de fin",
+    "dates": "Choisir des dates"
   },
   "selected": {
     "chosenGroup": "Étiquettes choisies pour le filtre",

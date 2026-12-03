@@ -1,0 +1,109 @@
+import Box from "@mui/material/Box";
+import ButtonBase from "@mui/material/ButtonBase";
+import IconButton from "@mui/material/IconButton";
+import Typography from "@mui/material/Typography";
+import { useTranslation } from "react-i18next";
+import DirectionalIcon from "../DirectionalIcon/DirectionalIcon";
+import { addMonths, monthGrid, monthName, weekdayLetters, weekStartFor, todayIso, shortDateLabel } from "../../../utilities/calendar";
+
+// One month of the site's date picker (the owner's design, 2026-12-03): a
+// title ("ממתי"), the year and the month each with its own arrows, the
+// weekdays' letters, and six rows of days — the chosen one in a dark circle,
+// the days of the neighbouring months faint, a day that may not be chosen
+// fainter still and not a button. Between `rangeFrom` and `rangeTo` the days
+// are tinted, so the two calendars of a range show the stretch between them.
+//
+// Layout only: `view` ({ year, month }) and `value` belong to the caller, who
+// moves the view with `onView` and takes a day with `onSelect`.
+
+const Stepper = ({ label, onPrev, onNext, prevLabel, nextLabel }) => (
+  <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
+    <IconButton size="small" onClick={onPrev} aria-label={prevLabel} sx={{ color: "text.secondary" }}>
+      <DirectionalIcon toward="back" shape="chevron" fontSize="small" />
+    </IconButton>
+    <Typography component="span" sx={{ fontSize: 16, fontWeight: 700, minWidth: 56, textAlign: "center" }} aria-live="polite">
+      {label}
+    </Typography>
+    <IconButton size="small" onClick={onNext} aria-label={nextLabel} sx={{ color: "text.secondary" }}>
+      <DirectionalIcon toward="forward" shape="chevron" fontSize="small" />
+    </IconButton>
+  </Box>
+);
+
+const MonthCalendar = ({ title, view, onView, value = "", onSelect, isDisabled = () => false, rangeFrom = "", rangeTo = "" }) => {
+  "use no memo"; // month and weekday names come from Intl in i18next's language (calendar.js) while rendering: compiled, they would keep the old one
+  const { t, i18n } = useTranslation("common");
+  const weekStart = weekStartFor(i18n.language);
+  const cells = monthGrid(view.year, view.month, weekStart);
+  const today = todayIso();
+  const inRange = (iso) => Boolean(rangeFrom && rangeTo && iso > rangeFrom && iso < rangeTo);
+
+  return (
+    <Box sx={{ minWidth: 0 }}>
+      {title && (
+        <Typography component="h3" sx={{ fontSize: 20, fontWeight: 800, textAlign: "center", mb: 1.5 }}>
+          {title}
+        </Typography>
+      )}
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, mb: 1.5 }}>
+        <Stepper
+          label={view.year}
+          onPrev={() => onView(addMonths(view, -12))}
+          onNext={() => onView(addMonths(view, 12))}
+          prevLabel={t("datePicker.prevYear")}
+          nextLabel={t("datePicker.nextYear")}
+        />
+        <Stepper
+          label={monthName(view.month)}
+          onPrev={() => onView(addMonths(view, -1))}
+          onNext={() => onView(addMonths(view, 1))}
+          prevLabel={t("datePicker.prevMonth")}
+          nextLabel={t("datePicker.nextMonth")}
+        />
+      </Box>
+
+      <Box role="grid" aria-label={`${monthName(view.month)} ${view.year}`} sx={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", rowGap: 0.75 }}>
+        {weekdayLetters(weekStart).map((letter, i) => (
+          <Typography key={i} component="span" role="columnheader" sx={{ textAlign: "center", fontSize: 13, fontWeight: 600, color: "text.secondary", pb: 0.5 }}>
+            {letter}
+          </Typography>
+        ))}
+        {cells.map((cell) => {
+          const selected = cell.iso === value;
+          const disabled = isDisabled(cell.iso);
+          const tinted = !selected && inRange(cell.iso);
+          return (
+            <Box key={cell.iso} role="gridcell" sx={{ display: "flex", justifyContent: "center", bgcolor: tinted ? "surface.accentSoft" : "transparent" }}>
+              <ButtonBase
+                onClick={() => onSelect(cell.iso)}
+                disabled={disabled}
+                aria-pressed={selected}
+                aria-current={cell.iso === today ? "date" : undefined}
+                aria-label={shortDateLabel(cell.iso)}
+                sx={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: "50%",
+                  fontSize: 15,
+                  fontWeight: selected || cell.inMonth ? 600 : 400,
+                  color: selected ? "background.paper" : cell.inMonth ? "text.primary" : "text.disabled",
+                  bgcolor: selected ? "text.primary" : "transparent",
+                  // Today, when it is not the chosen day: a ring, so it can be found.
+                  boxShadow: cell.iso === today && !selected ? (theme) => `inset 0 0 0 1.5px ${theme.palette.divider}` : "none",
+                  opacity: disabled ? 0.3 : 1,
+                  transition: "background-color .15s, color .15s",
+                  "&:hover": { bgcolor: selected ? "text.primary" : "surface.fill" },
+                  "&.Mui-focusVisible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: "1px" },
+                }}
+              >
+                {cell.day}
+              </ButtonBase>
+            </Box>
+          );
+        })}
+      </Box>
+    </Box>
+  );
+};
+
+export default MonthCalendar;

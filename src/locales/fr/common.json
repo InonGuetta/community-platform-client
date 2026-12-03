@@ -40,5 +40,21 @@
     "between": "La valeur doit être comprise entre {{min}} et {{max}}",
     "atLeast": "Le minimum est {{min}}",
     "atMost": "Le maximum est {{max}}"
+  },
+  "datePicker": {
+    "from": "Du",
+    "to": "Au",
+    "clear": "Effacer",
+    "done": "Terminé",
+    "any": "Toutes les dates",
+    "choose": "Choisir une date",
+    "prevYear": "Année précédente",
+    "nextYear": "Année suivante",
+    "prevMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "time": "Heure",
+    "hour": "Heures",
+    "minute": "Minutes",
+    "open": "Ouvrir le calendrier"
   }
 }

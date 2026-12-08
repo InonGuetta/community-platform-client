@@ -62,7 +62,7 @@
     "step3": "3. Touchez « Ajouter ». L'application apparaîtra sur l'écran d'accueil et s'ouvrira sans barre d'adresse.",
     "browser": {
       "title": "Installer l'application",
-      "installed": "Si l'application est déjà installée sur cet appareil : cliquez sur « Ouvrir dans l'application » dans la barre d'adresse, ou ouvrez-la depuis la liste de vos applications.",
+      "installed": "Si l'application est déjà installée sur cet appareil : cliquez sur « Ouvrir dans l'application » dans la barre d'adresse, ou ouvrez-la depuis la liste de vos applications. Pour la réinstaller, désinstallez-la d'abord depuis le menu ⋮ de sa fenêtre.",
       "notYet": "Sinon : ouvrez le menu du navigateur et choisissez d'installer le site en tant qu'application, ou « Ajouter à l'écran d'accueil ». Si cette option n'existe pas, essayez avec Chrome ou Edge."
     }
   },

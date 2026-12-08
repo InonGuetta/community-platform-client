@@ -62,7 +62,7 @@
     "step3": "3. Toca «Añadir». La aplicación aparecerá en la pantalla de inicio y se abrirá sin la barra de direcciones.",
     "browser": {
       "title": "Instalar la aplicación",
-      "installed": "Si la aplicación ya está instalada en este dispositivo: pulsa «Abrir en la aplicación» en la barra de direcciones, o ábrela desde tu lista de aplicaciones.",
+      "installed": "Si la aplicación ya está instalada en este dispositivo: pulsa «Abrir en la aplicación» en la barra de direcciones, o ábrela desde tu lista de aplicaciones. Para volver a instalarla, desinstálala antes desde el menú ⋮ de su ventana.",
       "notYet": "Si todavía no: abre el menú del navegador y elige instalar el sitio como aplicación, o «Añadir a pantalla de inicio». Si no aparece esa opción, prueba con Chrome o Edge."
     }
   },

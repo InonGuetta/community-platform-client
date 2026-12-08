@@ -7,8 +7,9 @@ import { configureStore } from "@reduxjs/toolkit";
 import { MemoryRouter, Routes, Route, Link, useParams } from "react-router-dom";
 import { ThemeProvider } from "@mui/material/styles";
 import { buildTheme } from "../../../theme/theme";
-import nowPlayingReducer, { playInBar } from "../../../store/slicesAndThunks/nowPlayingSlice/nowPlayingSlice";
+import nowPlayingReducer, { playInBar, closeBar } from "../../../store/slicesAndThunks/nowPlayingSlice/nowPlayingSlice";
 import mediaReducer from "../../../store/slicesAndThunks/mediaSlice/mediaSlice";
+import offlineReducer from "../../../store/slicesAndThunks/offlineSlice/offlineSlice";
 
 // The bottom player (D-145): mounted once beside the routes, it plays on across
 // navigation, closes saving where it was, and hands the lesson over to its own
@@ -21,14 +22,14 @@ const seekTo = vi.hoisted(() => vi.fn());
 vi.mock("react-player", async () => {
   const { forwardRef, useEffect, useImperativeHandle } = await import("react");
   return {
-    default: forwardRef(({ onReady, playing }, ref) => {
+    default: forwardRef(({ onReady, playing, volume, muted }, ref) => {
       useImperativeHandle(ref, () => ({ seekTo }));
       // Later, as a real file loads — never in the commit that mounts it.
       useEffect(() => {
         const timer = setTimeout(() => onReady?.(), 0);
         return () => clearTimeout(timer);
       }, [onReady]);
-      return <audio data-testid="bar-player" data-playing={String(Boolean(playing))} />;
+      return <audio data-testid="bar-player" data-playing={String(Boolean(playing))} data-volume={volume} data-muted={String(muted)} />;
     }),
   };
 });
@@ -39,10 +40,12 @@ const api = vi.hoisted(() => ({
   continueWatching: vi.fn(),
 }));
 vi.mock("../../../api/mediaApi", () => ({
-  mediaApi: { ...api, streamUrl: (id) => `/api/media/${id}/stream` },
+  mediaApi: { ...api, streamUrl: (id) => `/api/media/${id}/stream`, downloadUrl: (id) => `/api/media/${id}/download`, downloadAudioUrl: (id) => `/api/media/${id}/audio` },
 }));
 
 import NowPlayingBar from "./NowPlayingBar";
+import MediaPlayer from "../MediaPlayer/MediaPlayer";
+import { changeVolume, toggleMute } from "../../../utilities/playerVolume";
 import useTakeOver from "./useTakeOver";
 
 const audio = { id: 7, media_type: "audio", title: "שיעור בהלכות שבת", creator_name: "הרב כהן", duration_seconds: 3600 };
@@ -185,4 +188,36 @@ test("the download button carries the lesson page's own icon", () => {
   act(() => { store.dispatch(playInBar(audio)); });
   const button = screen.getByRole("button", { name: "הורדה" });
   expect(button.querySelector("svg").getAttribute("data-testid")).toBe("FileDownloadOutlinedIcon");
+});
+
+// Each player used to keep a volume of its own, starting at full: a lesson
+// turned down on its page was at full again once the reader left the page. The
+// bar is mounted all along, so taking the level when it mounts is not enough.
+test("the volume set on the lesson's page is the bar's, and the other way round", () => {
+  const store = configureStore({ reducer: { nowPlaying: nowPlayingReducer, media: mediaReducer, offline: offlineReducer } });
+  const shell = (onPage) => (
+    <Provider store={store}>
+      <ThemeProvider theme={buildTheme("light")}>
+        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          {onPage && <MediaPlayer url="/api/media/7/stream" media={audio} />}
+          <NowPlayingBar />
+        </MemoryRouter>
+      </ThemeProvider>
+    </Provider>
+  );
+  const player = () => screen.getByTestId("bar-player").dataset;
+  const { rerender } = render(shell(true));
+  act(() => changeVolume(0.3));
+  expect(player().volume).toBe("0.3");
+
+  rerender(shell(false));
+  act(() => { store.dispatch(playInBar({ ...audio, start: { position: 60, rate: 1 } })); });
+  expect(player().volume).toBe("0.3");
+
+  // Muted in the bar, and still muted — with its level kept — on the page.
+  fireEvent.click(screen.getByRole("button", { name: "השתקה" }));
+  act(() => { store.dispatch(closeBar()); });
+  rerender(shell(true));
+  expect(player()).toMatchObject({ volume: "0.3", muted: "true" });
+  act(() => { toggleMute(); changeVolume(1); });
 });

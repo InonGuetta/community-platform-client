@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import useMediaSession, { SKIP_SECONDS } from "./useMediaSession";
+import { usePlayerVolume, changeVolume, toggleMute } from "../../../utilities/playerVolume";
 
 // The state of one playing lesson — what MediaPlayer had inside it, taken out
 // so the bottom player (features/NowPlaying, D-145) drives a media element with
@@ -36,33 +37,9 @@ const usePlayback = ({ url, media, seekOnReady = 0, playOnReady = false, initial
   const [playing, setPlaying] = useState(false);
   const [played, setPlayed] = useState(0);
 
-  // Volume and mute are kept apart on purpose. Muting does not touch `volume`,
-  // so unmuting restores exactly the level that was set before — which is what
-  // "click again and the sound comes back as it was" means. A user who instead
-  // drags the slider to zero has genuinely chosen silence, so the speaker
-  // button lifts them back to the last audible level rather than to 0.
-  const [volume, setVolume] = useState(1);
-  const [muted, setMuted] = useState(false);
-  const lastAudibleVolumeRef = useRef(1);
-
-  const handleVolumeChange = useCallback((next) => {
-    setVolume(next);
-    if (next > 0) {
-      lastAudibleVolumeRef.current = next;
-      // Dragging the slider up is itself a request to hear something.
-      setMuted(false);
-    }
-  }, []);
-
-  const handleToggleMute = useCallback(() => {
-    if (muted || volume === 0) {
-      setMuted(false);
-      if (volume === 0) setVolume(lastAudibleVolumeRef.current || 1);
-      return;
-    }
-    lastAudibleVolumeRef.current = volume;
-    setMuted(true);
-  }, [muted, volume]);
+  // One volume for every player, so a lesson passing between its page and the
+  // bottom player keeps the level it was set to — see playerVolume.
+  const { volume, muted } = usePlayerVolume();
 
   // The file's real length, once the player knows it. The `duration` prop comes
   // from the database and can be missing or slightly off; this is the value the
@@ -186,8 +163,8 @@ const usePlayback = ({ url, media, seekOnReady = 0, playOnReady = false, initial
     duration: effectiveDuration,
     volume,
     muted,
-    handleVolumeChange,
-    handleToggleMute,
+    handleVolumeChange: changeVolume,
+    handleToggleMute: toggleMute,
     playbackRate,
     setPlaybackRate,
     seekTo,

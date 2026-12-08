@@ -66,6 +66,7 @@
     "more": "More options",
     "speedValue": "Speed: {{rate}}X",
     "video": "Lesson video",
-    "download": "Download"
+    "download": "Download",
+    "toPlayer": "Back to the player"
   }
 }

@@ -7,20 +7,31 @@ import Typography from "@mui/material/Typography";
 import IosShareIcon from "@mui/icons-material/IosShare";
 import { useTranslation, Trans } from "react-i18next";
 
-// Installing on an iPhone or iPad (PRD MOB-1). iOS gives a page no way to open
-// an install dialog — only Safari's own Share menu can add it to the home
-// screen — so the most the app can do is say where that is.
-const InstallHelpDialog = ({ open, onClose }) => {
+// Installing by hand (PRD MOB-1), when the browser gives the page no dialog to
+// open — so the most the app can do is say where installing is. On an iPhone or
+// iPad that is Safari's Share menu, always. Anywhere else the app is either
+// installed already or installed from the browser's own menu; a page cannot
+// tell which, so both are said.
+const InstallHelpDialog = ({ open, ios, onClose }) => {
   const { t } = useTranslation(["nav", "common"]);
   return (
   <Dialog open={open} onClose={onClose} maxWidth="xs" fullWidth>
-    <DialogTitle sx={{ textAlign: "start" }}>{t("installHelp.title")}</DialogTitle>
+    <DialogTitle sx={{ textAlign: "start" }}>{t(ios ? "installHelp.title" : "installHelp.browser.title")}</DialogTitle>
     <DialogContent sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-      <Typography>
-        <Trans t={t} i18nKey="installHelp.step1" components={{ icon: <IosShareIcon fontSize="small" sx={{ verticalAlign: "middle" }} /> }} />
-      </Typography>
-      <Typography>{t("installHelp.step2")}</Typography>
-      <Typography>{t("installHelp.step3")}</Typography>
+      {ios ? (
+        <>
+          <Typography>
+            <Trans t={t} i18nKey="installHelp.step1" components={{ icon: <IosShareIcon fontSize="small" sx={{ verticalAlign: "middle" }} /> }} />
+          </Typography>
+          <Typography>{t("installHelp.step2")}</Typography>
+          <Typography>{t("installHelp.step3")}</Typography>
+        </>
+      ) : (
+        <>
+          <Typography>{t("installHelp.browser.installed")}</Typography>
+          <Typography>{t("installHelp.browser.notYet")}</Typography>
+        </>
+      )}
     </DialogContent>
     <DialogActions>
       <Button onClick={onClose} variant="contained">{t("common:actions.gotIt")}</Button>

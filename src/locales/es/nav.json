@@ -59,7 +59,12 @@
     "title": "Instalación en iPhone o iPad",
     "step1": "1. En Safari, toca el botón de compartir <icon/> en la parte inferior de la pantalla.",
     "step2": "2. Elige «Añadir a pantalla de inicio».",
-    "step3": "3. Toca «Añadir». La aplicación aparecerá en la pantalla de inicio y se abrirá sin la barra de direcciones."
+    "step3": "3. Toca «Añadir». La aplicación aparecerá en la pantalla de inicio y se abrirá sin la barra de direcciones.",
+    "browser": {
+      "title": "Instalar la aplicación",
+      "installed": "Si la aplicación ya está instalada en este dispositivo: pulsa «Abrir en la aplicación» en la barra de direcciones, o ábrela desde tu lista de aplicaciones.",
+      "notYet": "Si todavía no: abre el menú del navegador y elige instalar el sitio como aplicación, o «Añadir a pantalla de inicio». Si no aparece esa opción, prueba con Chrome o Edge."
+    }
   },
   "mainNav": "Navegación principal",
   "adminView": "Vista de administrador",

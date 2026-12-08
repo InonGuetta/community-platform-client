@@ -59,7 +59,12 @@
     "title": "Installing on iPhone or iPad",
     "step1": "1. In Safari, tap the share button <icon/> at the bottom of the screen.",
     "step2": "2. Choose \"Add to Home Screen\".",
-    "step3": "3. Tap \"Add\". The app will appear on your home screen and open without the address bar."
+    "step3": "3. Tap \"Add\". The app will appear on your home screen and open without the address bar.",
+    "browser": {
+      "title": "Installing the app",
+      "installed": "If the app is already installed on this device: press \"Open in app\" in the address bar, or open it from your list of apps.",
+      "notYet": "If not yet: open the browser's menu and choose to install the site as an app, or \"Add to Home screen\". If there is no such option, try Chrome or Edge."
+    }
   },
   "mainNav": "Main navigation",
   "adminView": "Admin view",

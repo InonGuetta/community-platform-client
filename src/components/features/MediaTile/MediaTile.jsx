@@ -32,7 +32,7 @@ import { RADIUS, SHADOW, MOTION, TILE, WHITE } from "../../../theme/tokens";
 //     lecturer's name sit above that layer (position: relative, z-index 1),
 //     so each stays clickable on its own. No <a> inside an <a>.
 //   * ▶ is a picture of what the tile does, not a second control (D-02: there
-//     is no playing from the grid).
+//     is no playing from the grid). Not on a book: a book is read.
 //   * ♥ is the like (D-18), from the grid's useTileLikes.
 //   * ⋯ is download for everyone and the management actions for managers with
 //     "תצוגת מנהל" on (D-14, D-15) — see tileActions.js.
@@ -80,8 +80,9 @@ const MediaTile = ({
   const { videoRef, previewing, start: startPreview, stop: stopPreview } = useVideoPreview(isVideo);
   const [popping, setPopping] = useState(false);
 
+  const isBook = item.media_type === "text";
   // A book has no length, whatever the row holds.
-  const length = item.media_type === "text" ? null : lengthLabel(item.duration_seconds);
+  const length = isBook ? null : lengthLabel(item.duration_seconds);
   const typeLabel = mediaTypeLabels[item.media_type] || item.media_type;
   const kicker = length ? t("card.kicker", { type: typeLabel, length }) : typeLabel;
   const creator = item.creator_name ? creatorDisplayName(item.creator_name) : "";
@@ -201,19 +202,21 @@ const MediaTile = ({
             </ButtonBase>
           )}
 
-          <Box
-            className="MediaTile-play"
-            aria-hidden="true"
-            sx={{
-              position: "absolute", bottom: 10, insetInlineEnd: 10,
-              width: 42, height: 42, borderRadius: "50%",
-              bgcolor: "primary.main", color: "primary.contrastText", boxShadow: SHADOW.play,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              transition: "transform .2s",
-            }}
-          >
-            <PlayArrowRoundedIcon sx={{ fontSize: 24 }} />
-          </Box>
+          {!isBook && (
+            <Box
+              className="MediaTile-play"
+              aria-hidden="true"
+              sx={{
+                position: "absolute", bottom: 10, insetInlineEnd: 10,
+                width: 42, height: 42, borderRadius: "50%",
+                bgcolor: "primary.main", color: "primary.contrastText", boxShadow: SHADOW.play,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                transition: "transform .2s",
+              }}
+            >
+              <PlayArrowRoundedIcon sx={{ fontSize: 24 }} />
+            </Box>
+          )}
         </Box>
 
         <Box sx={{ pt: 1.5, textAlign: "start" }}>

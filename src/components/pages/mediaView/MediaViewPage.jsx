@@ -154,6 +154,9 @@ const MediaViewPage = () => {
         onLeaveWhilePlaying={handleLeaveWhilePlaying}
         // Playing here closes a bottom player that holds another lesson.
         onStartPlaying={handleStartPlaying}
+        // Scrolled away while it plays, it comes up small at the foot of the
+        // screen (D-149); its "back to the player" is this.
+        onBackToPlayer={revealMedia}
       />
     </TypeAccent>
   );

@@ -4,7 +4,7 @@ import Box from "@mui/material/Box";
 import { DOCK, MOTION } from "../../../theme/tokens";
 import { DOCK_ITEMS, isActive } from "../navConfig";
 import { useDockVisibility } from "./useDockVisibility";
-import { DOCK_GAP, SAFE_BOTTOM } from "../shellGeometry";
+import { DOCK_GAP, PAGE_PLAYER_ROW, SAFE_BOTTOM } from "../shellGeometry";
 
 // The dock (design/REDESIGN_V4.md, component 4): a floating glass bar at the
 // bottom centre with the three places a reader goes most — the archive,
@@ -18,6 +18,11 @@ import { DOCK_GAP, SAFE_BOTTOM } from "../shellGeometry";
 // lesson or a live session — D-24). PageContainer's bottom padding is the room
 // it needs. `bottom` is App's too: while the bottom player is open the dock
 // stands on it (D-145), and slides there.
+
+// Wholly under the screen's edge, from wherever it stands: its own height, what
+// is below it, and 14 for its shadow. Short of that it stayed behind the bottom
+// player, and its colours showed through the bar's glass.
+const away = (below) => `translateY(calc(100% + ${below + 14}px + ${PAGE_PLAYER_ROW} + ${SAFE_BOTTOM}))`;
 
 const Dock = ({ bottom = DOCK_GAP }) => {
   const { t } = useTranslation("nav");
@@ -53,8 +58,12 @@ const Dock = ({ bottom = DOCK_GAP }) => {
           // UI_UX_FIXES 2.2: slides down out of the way while scrolling down.
           // It stays up while focus is inside it, so a keyboard user's Tab
           // never lands on something that is off the screen.
-          transform: visible ? "none" : "translateY(calc(100% + 32px))",
+          transform: visible ? "none" : { xs: away(bottom.xs), md: away(bottom.md) },
           transition: "transform .25s ease, bottom .25s ease",
+          // On the lesson page it stands on the small player as that comes up
+          // (D-149). `translate`, apart from the transform above, so it follows
+          // the scroll exactly instead of trailing it by the transition.
+          translate: `0 calc(-1 * ${PAGE_PLAYER_ROW})`,
           "&:focus-within": { transform: "none" },
           "@media (prefers-reduced-motion: reduce)": { transition: "none" },
         };

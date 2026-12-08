@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 import { useTranslation } from "react-i18next";
 import { mediaTypeLabels } from "../../../../utilities/constant";
 import { isPlayableInBar } from "../../../../store/slicesAndThunks/nowPlayingSlice/nowPlayingSlice";
@@ -16,7 +17,7 @@ import { RADIUS, HERO, WHITE, TILE } from "../../../../theme/tokens";
 // The play button, worded by type — האזנה, צפייה, קריאה — plays a recording
 // or a video in the bottom player and stays on the archive (D-145; it used to
 // open the lesson page, D-02). A book is read, not played, so for one it still
-// opens the page. "פרטי השיעור" opens the lesson page, and so does the whole
+// opens the page, and its icon is a book rather than ▶. "פרטי השיעור" opens the lesson page, and so does the whole
 // banner, for a pointer; the buttons are the way in for a keyboard.
 const ACTION_KEY = { audio: "hero.listen", video: "hero.watch", text: "hero.read" };
 // Resuming says so: the media page restores the saved position by itself.
@@ -100,7 +101,7 @@ const ArchiveHero = ({ item, onOpen, onPlay, resuming = false }) => {
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
           <Button
             onClick={pressPlay}
-            startIcon={<PlayArrowRoundedIcon />}
+            startIcon={item.media_type === "text" ? <MenuBookRoundedIcon /> : <PlayArrowRoundedIcon />}
             sx={{ bgcolor: WHITE, color: TILE.fabInk, "&:hover": { bgcolor: WHITE, transform: "scale(1.03)" } }}
           >
             {t((resuming ? RESUME_KEY : ACTION_KEY)[item.media_type] || (resuming ? "hero.resumeRead" : "hero.read"))}

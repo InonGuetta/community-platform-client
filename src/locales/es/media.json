@@ -66,6 +66,7 @@
     "more": "Más opciones",
     "speedValue": "Velocidad: {{rate}}X",
     "video": "Vídeo de la clase",
-    "download": "Descargar"
+    "download": "Descargar",
+    "toPlayer": "Volver al reproductor"
   }
 }

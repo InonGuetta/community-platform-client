@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { test, expect, describe, vi } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { test, expect, describe, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import { ThemeProvider } from "@mui/material/styles";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
@@ -313,4 +313,76 @@ test("says when it starts playing, and not before", () => {
   expect(onStartPlaying).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "נגינה" }));
   expect(onStartPlaying).toHaveBeenCalledTimes(1);
+});
+
+// D-149: scrolled away while it plays, the page's player comes up small at the
+// foot of the screen, tied to the scroll. jsdom lays nothing out, so the test
+// says where the player's bottom edge is and how long the page is.
+describe("the small player", () => {
+  const bar = () => screen.queryByRole("region", { name: "מתנגן עכשיו" });
+  const shown = () => document.documentElement.style.getPropertyValue("--page-player");
+  const scrollTo = (bottom) => {
+    screen.getByTestId(/^player-(card|stage)$/).getBoundingClientRect = () => ({ bottom });
+    fireEvent.scroll(window);
+  };
+  const play = () => fireEvent.click(screen.getByRole("button", { name: "נגינה" }));
+
+  beforeEach(() => {
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(9000);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  test.each(["audio", "video"])("a playing %s: comes up with the scroll, and goes back down with it", (type) => {
+    renderPlayer(type, { onBackToPlayer: vi.fn() });
+    scrollTo(500);
+    play();
+    expect(bar()).toBeNull();
+
+    scrollTo(144 - 16); // a quarter of the bar's 64px
+    expect(bar()).not.toBeNull();
+    expect(Number(shown())).toBeCloseTo(0.25);
+    scrollTo(144 - 48);
+    expect(Number(shown())).toBeCloseTo(0.75);
+    scrollTo(-400);
+    expect(Number(shown())).toBe(1);
+    scrollTo(144 - 16);
+    expect(Number(shown())).toBeCloseTo(0.25);
+    scrollTo(500);
+    expect(bar()).toBeNull();
+  });
+
+  test("a lesson nobody started brings up nothing, and neither does a player outside its page", () => {
+    const { unmount } = renderPlayer("audio", { onBackToPlayer: vi.fn() });
+    scrollTo(-400);
+    expect(bar()).toBeNull();
+    unmount();
+    renderPlayer("audio");
+    play();
+    scrollTo(-400);
+    expect(bar()).toBeNull();
+  });
+
+  test("paused from the small player it stays, until the big one is back", () => {
+    renderPlayer("audio", { onBackToPlayer: vi.fn() });
+    play();
+    scrollTo(-400);
+    fireEvent.click(within(bar()).getByRole("button", { name: "השהיה" }));
+    expect(within(bar()).getByRole("button", { name: "נגינה" })).toBeInTheDocument();
+    scrollTo(500);
+    scrollTo(-400);
+    expect(bar()).toBeNull();
+  });
+
+  test("its buttons go back to the player, and close: the lesson stops and the foot of the screen is free", () => {
+    const onBackToPlayer = vi.fn();
+    renderPlayer("audio", { onBackToPlayer });
+    play();
+    scrollTo(-400);
+    fireEvent.click(within(bar()).getByRole("button", { name: "חזרה לנגן" }));
+    expect(onBackToPlayer).toHaveBeenCalled();
+    fireEvent.click(within(bar()).getByRole("button", { name: "סגירת הנגן" }));
+    expect(bar()).toBeNull();
+    expect(screen.getByRole("button", { name: "נגינה" })).toBeInTheDocument();
+    expect(document.documentElement.getAttribute("style") || "").not.toContain("--page-player");
+  });
 });

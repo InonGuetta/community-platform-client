@@ -20,6 +20,17 @@ export const DOCK_OFFSET = { xs: 96, md: 112 };
 // stands on the foot of the screen.
 export const SAFE_BOTTOM = "env(safe-area-inset-bottom, 0px)";
 
+// The lesson page's small player (D-149) comes up from the foot of the screen
+// with the scroll, a pixel at a time, so where it stands cannot be a number in
+// a render: usePageMiniPlayer writes it to these variables on <html>, and they
+// are absent while it is not there.
+//   shown  how much of it is above the screen's edge, 0 to 1
+//   row    how much of the bar's row is — what the dock and a toast stand on
+//   room   what the page's bottom padding grows by while it may come up
+export const PAGE_PLAYER_VARS = { shown: "--page-player", row: "--page-player-row", room: "--page-player-room" };
+export const PAGE_PLAYER_ROW = `var(${PAGE_PLAYER_VARS.row}, 0px)`;
+export const PAGE_PLAYER_ROOM = `var(${PAGE_PLAYER_VARS.room}, 0px)`;
+
 // The page-wide CSS for the foot of the screen (QA 2026-11-29 §10): the dock
 // floats over the page, so whatever the browser scrolls into view by itself —
 // the field Tab moves to, an anchor, scrollIntoView — must stop above it, and
@@ -27,7 +38,7 @@ export const SAFE_BOTTOM = "env(safe-area-inset-bottom, 0px)";
 // together, for any style that needs to clear them. `offset` is bottomChromeFor's
 // dockOffset, or null where no dock is shown.
 export const bottomChromeStyles = (offset, theme) => {
-  const at = (px) => `calc(${px}px + ${SAFE_BOTTOM})`;
+  const at = (px) => `calc(${px}px + ${PAGE_PLAYER_ROW} + ${SAFE_BOTTOM})`;
   return {
     ":root": { "--bottom-chrome": offset ? at(offset.xs) : "0px" },
     [theme.breakpoints.up("md")]: { ":root": { "--bottom-chrome": offset ? at(offset.md) : "0px" } },

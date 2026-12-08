@@ -1,5 +1,7 @@
 import { forwardRef, useImperativeHandle, useRef, useState, useCallback, useEffect, useEffectEvent } from "react";
 import usePlayback from "./usePlayback";
+import PageMiniPlayer from "../NowPlaying/PageMiniPlayer";
+import usePageMiniPlayer from "../NowPlaying/usePageMiniPlayer";
 import ReactPlayer from "react-player";
 import Box from "@mui/material/Box";
 import PlayerControls from "./PlayerControls";
@@ -36,8 +38,11 @@ const saveCaptionsOn = (on) => {
 // `transcript` is optional and only decides whether a PDF is offered.
 // `captions` is { cues, precise } from utilities/transcriptTiming (PRD MOB-5),
 // or null when the lesson has nothing to caption.
+// `onBackToPlayer` brings this player back into view. Given by the lesson page
+// alone, and with it the small player that comes up as this one is scrolled
+// away (D-149) — a player in a dialog has no page to scroll.
 const MediaPlayer = forwardRef((
-  { url, media, transcript, captions = null, onProgress, onEnded, seekOnReady = 0, playOnReady = false, initialRate = null, onLeaveWhilePlaying, onStartPlaying },
+  { url, media, transcript, captions = null, onProgress, onEnded, seekOnReady = 0, playOnReady = false, initialRate = null, onLeaveWhilePlaying, onStartPlaying, onBackToPlayer },
   ref
 ) => {
   const mediaType = media?.media_type;
@@ -47,11 +52,12 @@ const MediaPlayer = forwardRef((
   // with the bottom player (usePlayback; D-145), so the two cannot drift.
   // `playOnReady` and `initialRate` arrive when this page takes over a lesson
   // the bottom player was playing.
+  const playback = usePlayback({ url, media, seekOnReady, playOnReady, initialRate, onProgress, onEnded });
   const {
-    playerRef, playing, togglePlay, position: played, shownPosition, duration: effectiveDuration,
+    playerRef, playing, setPlaying, togglePlay, position: played, shownPosition, duration: effectiveDuration,
     volume, muted, handleVolumeChange, handleToggleMute, playbackRate, setPlaybackRate,
     seekTo, scrub, commitScrub, playerEvents,
-  } = usePlayback({ url, media, seekOnReady, playOnReady, initialRate, onProgress, onEnded });
+  } = playback;
 
   useImperativeHandle(ref, () => ({ seekTo }), [seekTo]);
 
@@ -113,6 +119,25 @@ const MediaPlayer = forwardRef((
   // picture does the same, as in every player people already use.
   const stageRef = useRef(null);
   const fullscreen = useFullscreen(stageRef);
+
+  // ── The small player, once this one is scrolled away (D-149) ────────────────
+  const mini = usePageMiniPlayer({ enabled: Boolean(onBackToPlayer), playing, type: mediaType, boxRef: stageRef });
+  const getVideo = useCallback(() => playerRef.current?.getInternalPlayer?.(), [playerRef]);
+  // Its × is the bottom player's: the lesson stops, it is not only hidden.
+  const closeMini = () => {
+    setPlaying(false);
+    mini.dismiss();
+  };
+  const miniPlayer = mini.shown && (
+    <PageMiniPlayer
+      media={media}
+      transcript={transcript}
+      playback={playback}
+      getVideo={getVideo}
+      onExpand={onBackToPlayer}
+      onClose={closeMini}
+    />
+  );
 
   // ── Captions (PRD MOB-5) ────────────────────────────────────────────────────
   //
@@ -191,6 +216,7 @@ const MediaPlayer = forwardRef((
   if (!isVideo) {
     return (
       <Box
+        ref={stageRef}
         data-testid="player-card"
         sx={{
           position: "relative",
@@ -241,6 +267,7 @@ const MediaPlayer = forwardRef((
         )}
 
         {controls}
+        {miniPlayer}
       </Box>
     );
   }
@@ -355,6 +382,7 @@ const MediaPlayer = forwardRef((
           {controls}
         </Box>
       </Box>
+      {miniPlayer}
     </Box>
   );
 });

@@ -3,7 +3,7 @@
 // A browser that considers the page installable fires `beforeinstallprompt`
 // once, early — often before React has mounted anything to hear it. So this
 // module listens from the moment it is imported (main.jsx imports it first),
-// keeps the event, and hands it to whichever part of the page asks later. The
+// keeps the event, and uses it when the menu's item is pressed. The
 // event is the ONLY way to open the browser's own install dialog, and it can be
 // used once.
 //
@@ -11,8 +11,6 @@
 // no page can trigger. The menu item opens instructions there instead.
 
 let deferred = null;
-const listeners = new Set();
-const notify = () => listeners.forEach((listener) => listener());
 
 if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (event) => {
@@ -20,20 +18,13 @@ if (typeof window !== "undefined") {
     // the app offers installing where a reader looks for it.
     event.preventDefault();
     deferred = event;
-    notify();
   });
   window.addEventListener("appinstalled", () => {
     deferred = null;
-    notify();
   });
 }
 
 export const canPromptInstall = () => deferred !== null;
-
-export const subscribeInstall = (listener) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
 
 // Opens the browser's dialog. Resolves to "accepted" or "dismissed" — or
 // "unavailable" when there is no event to use.
@@ -41,7 +32,6 @@ export const promptInstall = async () => {
   const event = deferred;
   if (!event) return "unavailable";
   deferred = null;
-  notify();
   await event.prompt();
   const choice = await event.userChoice;
   return choice?.outcome ?? "dismissed";

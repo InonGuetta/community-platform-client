@@ -292,7 +292,7 @@ const SignedInHeader = () => {
       </Frame>
       <AvatarMenu shell={shell} />
       <NavDrawer shell={shell} />
-      <InstallHelpDialog open={installer.iosHelpOpen} onClose={installer.closeIosHelp} />
+      <InstallHelpDialog open={installer.helpOpen} ios={installer.ios} onClose={installer.closeHelp} />
     </>
   );
 };

@@ -4,6 +4,7 @@ import Alert from "@mui/material/Alert";
 import { selectNotification } from "../../../store/selectors/notificationSelectors";
 import { closeNotification } from "../../../store/slicesAndThunks/snackbarSlice";
 import { useBottomChrome } from "../../layout/useBottomChrome";
+import { PAGE_PLAYER_ROW } from "../../layout/shellGeometry";
 
 // The single app-wide toast host. Rendered once in App (outside <Routes>) so a
 // message survives navigation and any page can trigger it via the notify()
@@ -29,7 +30,7 @@ const GlobalSnackbar = () => {
       onClose={handleClose}
       anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
       // Above the dock, which floats at the bottom centre too (D-47).
-      sx={{ bottom: dockOffset }}
+      sx={{ bottom: { xs: `calc(${dockOffset.xs}px + ${PAGE_PLAYER_ROW})`, md: `calc(${dockOffset.md}px + ${PAGE_PLAYER_ROW})` } }}
     >
       <Alert onClose={handleClose} severity={severity} variant="filled" sx={{ width: "100%" }}>
         {message}

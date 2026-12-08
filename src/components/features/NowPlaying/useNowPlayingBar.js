@@ -88,7 +88,6 @@ const useNowPlayingBar = ({ closeHere = false } = {}) => {
     item,
     url: id != null ? mediaApi.streamUrl(id) : null,
     ...playback,
-    skipSeconds: SKIP_SECONDS,
     skipBack,
     skipForward,
     expand,

@@ -411,3 +411,14 @@
 **בדיקות חדשות:** `nowPlayingSlice.test.js` (פתיחה, החלפה, סגירה, ספר נדחה, מסירה, `bottomChromeFor`), `NowPlayingBar.test.jsx` (חזרה למיקום ואז ניגון, חלון וידאו, ממשיך לנגן אחרי ניווט, רווח ו-Esc, סגירה ששומרת, החלפה, מסירה לדף שלוקח אותה פעם אחת), `ArchiveHero.test.jsx` (שמע ווידאו פותחים את הפס, ספר מנווט, "פרטי השיעור" מנווט), `TypeAccent.test.jsx` (צבע לכל סוג, שמע לא נוגע ב-theme, מצב כהה, ניגודיות ≥ 4.5).
 
 **פתוח:** הבדיקה בעין של מסך 390 עם וידאו בתוך השורה. אין "הבא בקורס" בפס (בכוונה, זה נשאר לדף).
+
+## מסכי ההתחברות בעיצוב מפוצל (2026-12-15, ענף `auth-redesign` בקליינט ובשרת)
+**מה:** כל דפי ה-auth (התחברות, הרשמה, שכחתי סיסמה, איפוס, אימות מייל, הסרה מדיוור) עברו לעיצוב לפי המוקאפ של אינון, ו"זכור אותי" עובד באמת (D-151, מבטל את D-144).
+
+**קבצים:** `pages/auth/{AuthLayout,SignIn,SignUp,SocialSignIn,ForgotPassword,ResetPassword,authShared}.jsx`, `pages/auth/AuthParts.jsx` (חדש), `api/authApi.js` ו-`authSlice/authPost.js` (`remember`), `locales/*/auth.json` (`brand.*`, `tabs.label`, `fields.*Placeholder`, `signIn.{welcome,subtitle,remember,orWith}`, `signUp.{welcome,subtitle,orWith}`; `or` נמחק; חמש שפות, היידיש טיוטה). `theme/legacyTheme.js` נמחק. בשרת: `services/servicesAuth.js` (`sessionTerm`, `sessionCookieMaxAge`, `rememberOf`), `controllers/controllersAuth.js`, `test/rememberMe.test.js` (חדש).
+
+**בדיקות:** `authPagesFlow.test.jsx`: הכניסה שולחת עכשיו `remember:false`. נוספו בדיקות לסימון "זכור אותי", למתג (הדף הנוכחי מסומן ומקשר לשני) ולתפקיד ב-SegmentedControl. בשרת `rememberMe.test.js`: 30 יום, עוגיית session, ברירת מחדל, 400 על ערך לא בוליאני, החלפת סיסמה ששומרת את סוג הכניסה. השרת: lint, typecheck ו-1613/1613. הקליינט: lint (האזהרה הישנה בלבד), build, check:chunks. בכל הבדיקות 2015/2019 עברו. הארבע שנכשלו הן `ProfilePage.test.jsx` › "changing your password", על חריגה מ-15 שניות תחת עומס; לבד הקובץ עובר 16/16. הקובץ לא שונה ולא מייבא משהו שהשתנה.
+
+**נבדק בעין:** התחברות, הרשמה ושכחתי סיסמה ברוחב מחשב, אנגלית (מראה), 390px, מצב כהה.
+
+**פתוח:** e2e לא הורץ.

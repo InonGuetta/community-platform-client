@@ -1,110 +1,121 @@
 import Box from "@mui/material/Box";
-import Card from "@mui/material/Card";
-import CardContent from "@mui/material/CardContent";
 import Typography from "@mui/material/Typography";
-import { ThemeProvider } from "@mui/material/styles";
-import { buildLegacyTheme } from "../../../theme/legacyTheme";
-import { useLanguage } from "../../../i18n/useLanguage";
+import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../../layout/LanguageSwitcher";
+import { BrandWaveIcon } from "../../layout/navbar/dockIcons";
+import { WHITE } from "../../../theme/tokens";
+import { AuthTabs } from "./AuthParts";
 
-// Auth is a branded, always-light landing built on hardcoded light styling.
-// Forcing the light theme here keeps it consistent even when the user has dark
-// mode enabled elsewhere (e.g. MUI's own Alert/inputs won't render dark on the
-// light glass card). One per direction, each built the first time it is
-// needed and kept, so moving between the auth pages builds nothing.
-const lightThemes = {};
-const lightThemeFor = (direction) => (lightThemes[direction] ??= buildLegacyTheme("light", direction));
+// Every page of the way in — sign-in, sign-up, a forgotten password, a reset,
+// a verified address, unsubscribing (D-151): two halves of the screen. At the
+// start the panel with the form, at the end the photo with the brand. In
+// Hebrew that is the form on the right, as the owner's mockup has it; in
+// English it mirrors, as every page here does. Below md the photo becomes a
+// band above the form, so a phone still opens on the brand without scrolling
+// past it to reach the fields.
+//
+// Drawn on the site's own theme since D-151 (the pre-v4 look of D-144 and its
+// legacyTheme are gone), so a reader in the dark mode gets a dark panel; the
+// photo is the same in both.
 
-const AuthLayout = ({ title, children }) => {
-  const { direction } = useLanguage();
-  const lightTheme = lightThemeFor(direction);
+// The photo is a washed sepia on its own: warmed and deepened, and darkened
+// most where the white words sit, so the edges keep the mockup's warm light.
+const PHOTO = 'url("/images/entry_image.png")';
+const PHOTO_FILTER = "saturate(1.45) contrast(1.12) brightness(.92)";
+const SHADE = "radial-gradient(ellipse 70% 55% at 50% 50%, rgba(35, 22, 8, .55) 0%, rgba(35, 22, 8, .28) 60%, rgba(35, 22, 8, .12) 100%)";
+const ON_PHOTO = "0 2px 14px rgba(0, 0, 0, .45)";
+
+const BrandPanel = () => {
+  const { t } = useTranslation("auth");
+  const { t: tc } = useTranslation("common");
   return (
-  <ThemeProvider theme={lightTheme}>
-  <Box sx={{
-    minHeight: "100vh",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    flexDirection: "column",
-    position: "relative",
-    overflow: "hidden",
-    px: 2,
-    fontFamily: "system-ui, -apple-system, sans-serif",
-    "&::before": {
-      content: '""',
-      position: "absolute",
-      inset: 0,
-      background: "linear-gradient(120deg, rgba(245,235,220,0.72) 0%, rgba(245,235,220,0.62) 40%, rgba(245,235,220,0.8) 100%)",
-      backdropFilter: "blur(1px)",
-    },
-    "&::after": {
-      content: '""',
-      position: "absolute",
-      inset: 0,
-      background: "radial-gradient(circle at 85% 18%, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 48%)",
-    },
-  }}>
-    {/* The language, before anyone has signed in — in the top corner where a
-        line of text ends, as the bar's own icons are. */}
-    <Box sx={{ position: "absolute", top: 16, insetInlineEnd: 16, zIndex: 3 }}>
-      <LanguageSwitcher color="#424242" />
+    <Box
+      sx={{
+        flex: 1,
+        minHeight: { xs: 190, md: "auto" },
+        order: { xs: -1, md: 0 },
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: { xs: 0.5, md: 1 },
+        px: 3,
+        py: { xs: 3, md: 6 },
+        textAlign: "center",
+        color: WHITE,
+        position: "relative",
+        overflow: "hidden",
+        isolation: "isolate",
+        // The photo and its shade are layers under the words, so the filter
+        // warms the photo and not the text.
+        "&::before, &::after": { content: '""', position: "absolute", inset: 0, zIndex: -1 },
+        "&::before": { backgroundImage: PHOTO, backgroundSize: "cover", backgroundPosition: "center", filter: PHOTO_FILTER },
+        "&::after": { background: SHADE },
+      }}
+    >
+      <BrandWaveIcon aria-hidden sx={{ fontSize: { xs: 40, md: 84 }, filter: `drop-shadow(${ON_PHOTO})` }} />
+      <Typography
+        component="p"
+        variant="display"
+        sx={{ fontSize: { xs: 34, md: 72 }, fontWeight: 800, lineHeight: 1.05, textShadow: ON_PHOTO }}
+      >
+        {tc("appName")}
+      </Typography>
+      <Typography sx={{ fontSize: { xs: 15, md: 24 }, fontWeight: 600, textShadow: ON_PHOTO }}>
+        {t("brand.tagline")}
+      </Typography>
+      <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: { sm: 15, md: 19 }, opacity: 0.92, textShadow: ON_PHOTO }}>
+        {t("brand.taglineSub")}
+      </Typography>
     </Box>
-
-    {/* Background image layer - zoomed out 20% */}
-    <Box sx={{
-      position: "absolute",
-      top: "-12.5%",
-      insetInline: "-12.5%",
-      bottom: "-12.5%",
-      backgroundImage: 'url("/images/entry_image.png")',
-      backgroundSize: "cover",
-      backgroundPosition: "left center",
-      backgroundRepeat: "no-repeat",
-      transform: "scale(0.8)",
-      transformOrigin: "center center",
-      zIndex: 0,
-    }} />
-
-    <Card sx={{
-      position: "relative",
-      zIndex: 2,
-      maxWidth: 409,
-      width: "100%",
-      mx: 2,
-      borderRadius: "34px",
-      boxShadow: "0 22px 44px rgba(80, 54, 26, 0.15)",
-      bgcolor: "rgba(255, 255, 255, 0.25)",
-      backdropFilter: "blur(14px)",
-      border: "1px solid rgba(255,255,255,0.55)",
-      overflow: "visible",
-    }}>
-      {/* Top Notch Effect */}
-      <Box sx={{
-        position: "absolute",
-        top: -1,
-        // eslint-disable-next-line no-restricted-syntax -- centring, not a side
-        left: "50%",
-        transform: "translateX(-50%)",
-        width: 108,
-        height: 36,
-        background: "rgba(244, 236, 224, 0.82)",
-        borderRadius: "0 0 24px 24px",
-        border: "1px solid rgba(255,255,255,0.45)",
-        borderTop: "none",
-        boxShadow: "inset 0 -5px 10px rgba(0,0,0,0.03)",
-        zIndex: 1,
-      }} />
-  
-      <CardContent sx={{ p: 4, pt: 6, position: "relative", zIndex: 2 }}>
-        <Typography variant="h4" fontWeight={400} mb={4} textAlign="center" color="#424242">
-          {title}
-        </Typography>
-        {children}
-      </CardContent>
-    </Card>
-  </Box>
-  </ThemeProvider>
   );
 };
+
+/**
+ * @param {{
+ *   title: string,
+ *   subtitle?: string,
+ *   tab?: "signIn" | "signUp",   the sign-in / sign-up switch above the title
+ *   children: any,
+ * }} props
+ */
+const AuthLayout = ({ title, subtitle, tab, children }) => (
+  <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: { xs: "column", md: "row" }, bgcolor: "surface.fill2" }}>
+    <Box
+      component="main"
+      sx={{
+        flex: { md: "0 0 clamp(400px, 32vw, 480px)" },
+        display: "flex",
+        flexDirection: "column",
+        px: { xs: 2.5, sm: 5 },
+        pt: { xs: 1.5, md: 2 },
+        pb: { xs: 4, md: 3 },
+        bgcolor: "surface.fill2",
+      }}
+    >
+      {/* The language, before anyone has signed in — at the panel's top end. */}
+      <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+        <LanguageSwitcher color="text.secondary" />
+      </Box>
+
+      <Box sx={{ width: "100%", maxWidth: 400, mx: "auto", my: { md: "auto" }, display: "flex", flexDirection: "column" }}>
+        {tab && <AuthTabs current={tab} />}
+        <Box sx={{ textAlign: "center", mt: tab ? { xs: 3, md: 5 } : 1, mb: { xs: 3, md: 4 } }}>
+          <Typography component="h1" sx={{ fontSize: { xs: 22, md: 26 }, fontWeight: 800, color: "text.primary" }}>
+            {title}
+          </Typography>
+          {subtitle && (
+            <Typography sx={{ mt: 1, fontSize: 14, color: "text.secondary" }}>
+              {subtitle}
+            </Typography>
+          )}
+        </Box>
+        {children}
+      </Box>
+    </Box>
+
+    <BrandPanel />
+  </Box>
+);
 
 export default AuthLayout;

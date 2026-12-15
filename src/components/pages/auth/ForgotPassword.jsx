@@ -6,9 +6,11 @@ import Typography from "@mui/material/Typography";
 import Alert from "@mui/material/Alert";
 import CircularProgress from "@mui/material/CircularProgress";
 import Link from "@mui/material/Link";
+import InputAdornment from "@mui/material/InputAdornment";
+import MailOutlineRoundedIcon from "@mui/icons-material/MailOutlineRounded";
 import AuthLayout from "./AuthLayout";
 import { useForgotPassword } from "./useForgotPassword";
-import { floatingLabelSx, inputBaseSx, submitButtonSx } from "./authShared";
+import { authFieldSx, authSubmitSx } from "./authShared";
 import { useTranslation } from "react-i18next";
 
 // "Forgot password" — which until now did not exist, and its absence was the one
@@ -58,13 +60,17 @@ const ForgotPassword = () => {
           onChange={(e) => setEmail(e.target.value)}
           required
           autoFocus
-          variant="standard"
           fullWidth
-          sx={floatingLabelSx}
-          InputProps={inputBaseSx}
+          sx={authFieldSx}
+          name="email"
+          autoComplete="email"
+          placeholder={t("fields.emailPlaceholder")}
+          slotProps={{
+            input: { startAdornment: <InputAdornment position="start"><MailOutlineRoundedIcon fontSize="small" /></InputAdornment> },
+          }}
         />
 
-        <Button type="submit" disabled={busy || !email.trim()} sx={submitButtonSx}>
+        <Button type="submit" disabled={busy || !email.trim()} variant="contained" sx={authSubmitSx}>
           {busy ? <CircularProgress size={20} /> : t("forgot.send")}
         </Button>
 

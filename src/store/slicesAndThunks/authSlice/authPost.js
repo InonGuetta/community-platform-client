@@ -4,8 +4,9 @@ import { authApi } from "../../../api/authApi";
 import { rejectionOf } from "../../../utilities/apiError";
 import i18n from "../../../i18n/i18n";
 
-export const login = createApiThunk("auth/login", "Login failed", async ({ email, password }) => {
-  return await authApi.login({ email, password });
+// `remember` is the form's "זכור אותי" — see authApi.login.
+export const login = createApiThunk("auth/login", "Login failed", async ({ email, password, remember }) => {
+  return await authApi.login({ email, password, remember });
 });
 
 // A new profile picture, already shrunk to a square by the caller

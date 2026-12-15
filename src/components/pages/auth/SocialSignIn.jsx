@@ -17,40 +17,22 @@ const PROVIDERS = [
   { name: "LinkedIn", url: authApi.linkedinLoginUrl, Icon: LinkedInIcon },
 ];
 
-// The icon is pinned to the same spot at the start edge of every button, and
-// the label is centred on its own. Left beside the label (MUI's default), each
-// icon sat wherever its label happened to begin, so three labels of different
-// lengths put the three icons in a ragged column. Inline-start, not `right`:
-// the page is RTL, and the logical property keeps that true either way. The
-// padding keeps a long label from running under the icon.
-const buttonSx = {
-  ...socialButtonSx,
-  position: "relative",
-  px: 6,
-  "& .MuiButton-startIcon": {
-    position: "absolute",
-    insetInlineStart: 20,
-    top: "50%",
-    transform: "translateY(-50%)",
-    margin: 0,
-    display: "flex",
-  },
-};
-
+// The icon beside its label, the pair centred in the button, as the owner's
+// mockup draws it (D-151) — it used to be pinned to the button's edge.
 /** @param {{ mode: "signIn" | "signUp" }} props */
 const SocialSignIn = ({ mode }) => {
   const { t } = useTranslation("auth");
   return (
-  <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-    {PROVIDERS.map(({ name, url, Icon }) => (
-      <Button key={name} variant="outlined" fullWidth startIcon={<Icon />}
-        onClick={() => { window.location.href = url; }}
-        sx={buttonSx}
-      >
-        {t(`social.${mode}`, { name })}
-      </Button>
-    ))}
-  </Box>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+      {PROVIDERS.map(({ name, url, Icon }) => (
+        <Button key={name} variant="outlined" fullWidth startIcon={<Icon />}
+          onClick={() => { window.location.href = url; }}
+          sx={socialButtonSx}
+        >
+          {t(`social.${mode}`, { name })}
+        </Button>
+      ))}
+    </Box>
   );
 };
 

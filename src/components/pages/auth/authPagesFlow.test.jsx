@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { test, expect, describe, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
@@ -52,7 +52,32 @@ describe("signing in", () => {
     fireEvent.change(field("password"), { target: { name: "password", value: "secret123" } });
     fireEvent.click(screen.getByRole("button", { name: "התחברות" }));
     expect(await screen.findByText("הארכיון")).toBeInTheDocument();
-    expect(authApi.login).toHaveBeenCalledWith({ email: "a@b.co", password: "secret123" });
+    // "זכור אותי" starts unchecked: a session that ends with the browser.
+    expect(authApi.login).toHaveBeenCalledWith({ email: "a@b.co", password: "secret123", remember: false });
+  });
+
+  test("\"זכור אותי\" checked asks for the long session", async () => {
+    authApi.login.mockResolvedValue({ user: USER });
+    renderAt("/sign-in-page", <SignIn />);
+    fireEvent.change(field("email"), { target: { name: "email", value: "a@b.co" } });
+    fireEvent.change(field("password"), { target: { name: "password", value: "secret123" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: "זכור אותי" }));
+    fireEvent.click(screen.getByRole("button", { name: "התחברות" }));
+    expect(await screen.findByText("הארכיון")).toBeInTheDocument();
+    expect(authApi.login).toHaveBeenCalledWith({ email: "a@b.co", password: "secret123", remember: true });
+  });
+
+  // The switch above the form: two pages with their own addresses, the
+  // current one marked as such, the other a plain link to it.
+  test("the switch marks sign-in as the current page and links to sign-up", () => {
+    renderAt("/sign-in-page", <SignIn />);
+    const nav = screen.getByRole("navigation", { name: "התחברות או הרשמה" });
+    const [signIn, signUp] = within(nav).getAllByRole("link");
+    expect(signIn).toHaveTextContent("התחברות");
+    expect(signIn).toHaveAttribute("aria-current", "page");
+    expect(signUp).toHaveTextContent("הרשמה");
+    expect(signUp).toHaveAttribute("href", "/sign-up");
+    expect(signUp).not.toHaveAttribute("aria-current");
   });
 
   test("a refusal is said, and the page stays", async () => {
@@ -90,6 +115,21 @@ describe("signing up", () => {
     fireEvent.click(screen.getByRole("button", { name: "הרשמה" }));
     expect(await screen.findByText("הארכיון")).toBeInTheDocument();
     expect(authApi.register).toHaveBeenCalledWith({ email: "a@b.co", password: "secret123", displayName: "דוד", requestedRole: "student", locale: "he" });
+  });
+
+  test("the role asked for is sent, and the switch marks sign-up as the current page", async () => {
+    authApi.register.mockResolvedValue({ user: USER });
+    renderAt("/sign-up-page", <SignUp />);
+    const nav = screen.getByRole("navigation", { name: "התחברות או הרשמה" });
+    expect(within(nav).getByRole("link", { name: "הרשמה" })).toHaveAttribute("aria-current", "page");
+    fireEvent.click(screen.getByRole("button", { name: "מרצה" }));
+    expect(screen.getByRole("button", { name: "מרצה" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.change(field("displayName"), { target: { name: "displayName", value: "דוד" } });
+    fireEvent.change(field("email"), { target: { name: "email", value: "a@b.co" } });
+    fireEvent.change(field("password"), { target: { name: "password", value: "secret123" } });
+    fireEvent.click(screen.getByRole("button", { name: "הרשמה" }));
+    expect(await screen.findByText("הארכיון")).toBeInTheDocument();
+    expect(authApi.register).toHaveBeenCalledWith(expect.objectContaining({ requestedRole: "lecturer" }));
   });
 });
 

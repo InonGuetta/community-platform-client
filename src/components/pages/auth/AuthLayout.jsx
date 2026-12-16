@@ -86,8 +86,8 @@ const BREATHE = [
 ];
 const BREATHE_SECONDS = 3.6 * TEMPO;
 // The logo and the words over the block change too (the owner's request):
-// between a grey and a black — the light palette's mute grey, a clear grey
-// that never reaches white (the dark palette's paler one read as white), and the light
+// between a dark grey and a black — the light palette's second ink, a dark grey
+// (the owner turned down the paler greys, mute and the dark palette's, as too light), and the light
 // palette's ink — slowly and by degrees: one change takes three of the block's
 // breaths, eased at both ends, so it is felt rather than seen to jump. Black
 // or grey words on the indigo would sink into it, so they carry a soft light
@@ -97,7 +97,7 @@ const BREATHE_SECONDS = 3.6 * TEMPO;
 // mix-blend-mode: difference — which made the name lime green.)
 // Under prefers-reduced-motion they stay the panel's white.
 const INK_SECONDS = BREATHE_SECONDS * 3;
-const INK_GREY = COLORS.light.mute;
+const INK_GREY = COLORS.light.ink2;
 const INK_BLACK = COLORS.light.ink;
 const HALO = `0 0 18px ${alpha(WHITE, 0.6)}, 0 0 4px ${alpha(WHITE, 0.4)}`;
 // Grey words need the light behind them too: a fainter halo of the same shape.

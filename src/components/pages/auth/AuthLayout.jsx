@@ -32,59 +32,57 @@ const ON_PHOTO = "0 2px 14px rgba(0, 0, 0, .45)";
 const INDIGO = COLORS.light.accentHover;
 const GLOW = `radial-gradient(ellipse 36% 34% at 50% 52%, ${alpha(INDIGO, 0.82)} 0%, ${alpha(INDIGO, 0.64)} 45%, ${alpha(INDIGO, 0.22)} 78%, ${alpha(INDIGO, 0)} 100%)`;
 
-// On the sign-in and sign-up pages the light is alive (the owner's request).
-// The indigo block (GLOW) stays behind the name, as in the mockup, and coloured
-// lights break out of it: small and dim while they rest inside it, then they
-// split, grow, brighten and roam the photo, and gather back. Three part on
-// every round; the fourth only on every other one (its round is twice as long,
-// and it is invisible while it waits), so the light breaks into three, and
-// sometimes four.
+// On the sign-in and sign-up pages the block is alive (the owner's request): it
+// stays one block, in the centre behind the name, and breathes — it stretches,
+// squeezes, leans and closes back in, and its light swells and settles. It
+// never breaks into separate lights (the owner tried that and turned it down).
 //
-// The lights are saturated and brightest at the centre, in the brand's family —
-// indigo, violet, a pale indigo and the transcript's cyan — and each one
-// shimmers (its hue and brightness drift) as it goes. Normal blending on
-// purpose: `screen` over the pale parchment washed them out to white.
-//
-// Each light is two boxes: the outer one travels (translate, counted in the
-// light's own size, so 50% takes its centre about a third of the panel out),
-// the inner one warps — stretched, squashed, turned and recoloured on a rhythm
-// of its own, different for every light, so no two move in step. Under
-// prefers-reduced-motion the lights are not drawn and the still block remains.
-const lightOf = (color) =>
-  `radial-gradient(closest-side, ${alpha(color, 0.9)} 0%, ${alpha(color, 0.66)} 30%, ${alpha(color, 0.24)} 64%, ${alpha(color, 0)} 100%)`;
-const ROUND_SECONDS = 7;
-
-const at = ([x, y], s = 0.72) => `translate(${x}%, ${y}%) scale(${s})`;
-const HOME = "translate(0, 0) scale(.5)";
-// [x, y] stops of each light's round: out at 28%, on at 50% and 72%, home by 90%.
-const pathKeyframes = (stops) => ({
-  "0%, 8%, 90%, 100%": { transform: HOME, opacity: 0.45 },
-  "28%": { transform: at(stops[0]), opacity: 1 },
-  "50%": { transform: at(stops[1], 0.62), opacity: 1 },
-  "72%": { transform: at(stops[2]), opacity: 1 },
-});
-// The fourth: two rounds long, waiting unseen through the first.
-const LATE_KEYFRAMES = {
-  "0%, 54%, 95%, 100%": { transform: HOME, opacity: 0 },
-  "64%": { transform: at([-34, -46]), opacity: 1 },
-  "75%": { transform: at([50, -14], 0.62), opacity: 1 },
-  "86%": { transform: at([22, 46]), opacity: 1 },
-};
-const WARP_KEYFRAMES = {
-  "0%, 100%": { transform: "scale(1, 1) rotate(0deg)", filter: "hue-rotate(0deg) brightness(1)" },
-  "25%": { transform: "scale(1.42, .66) rotate(20deg)", filter: "hue-rotate(28deg) brightness(1.3)" },
-  "50%": { transform: "scale(.76, 1.34) rotate(-16deg)", filter: "hue-rotate(-22deg) brightness(.95)" },
-  "75%": { transform: "scale(1.2, .8) rotate(34deg)", filter: "hue-rotate(12deg) brightness(1.2)" },
-};
-
-const LIGHTS = [
-  { name: "auth-light-a", color: COLORS.light.accentAlt, keyframes: pathKeyframes([[-52, -26], [-46, 32], [-20, -38]]), warp: "3.4s" },
-  { name: "auth-light-b", color: TYPE_ACCENT.text.light.alt, keyframes: pathKeyframes([[52, -20], [42, 36], [16, 42]]), warp: "4.1s", warpDelay: "-1.2s" },
-  { name: "auth-light-c", color: COLORS.dark.accentAlt, keyframes: pathKeyframes([[6, 50], [36, -40], [-44, 10]]), warp: "2.9s", warpDelay: "-2s" },
-  { name: "auth-light-d", color: COLORS.dark.cue, keyframes: LATE_KEYFRAMES, rounds: 2, warp: "3.7s", warpDelay: "-.6s", hidden: true },
+// The block is three layers of the brand's family — the deep indigo, the
+// indigo, the violet — one over the other. Each changes its shape on a rhythm
+// of its own (stretched wide, then tall, then turned), and the whole block
+// breathes on a third, so the outline is never the same twice; but no layer
+// moves more than a few percent off the centre, so together they always read
+// as one block. Three layers at .45 are about as dense as GLOW (1 − .55³ ≈ .83).
+// Under prefers-reduced-motion nothing moves: the layers rest together, which
+// is the still block.
+const layerOf = (color) =>
+  `radial-gradient(closest-side, ${alpha(color, 0.45)} 0%, ${alpha(color, 0.33)} 45%, ${alpha(color, 0.11)} 78%, ${alpha(color, 0)} 100%)`;
+const morph = (name, [a, b, c]) => [
+  `@keyframes ${name}`,
+  {
+    "0%, 100%": { transform: "translate(0, 0) scale(1, 1) rotate(0deg)" },
+    "25%": { transform: a },
+    "50%": { transform: b },
+    "75%": { transform: c },
+  },
 ];
-
-const lightSx = ({ name, rounds = 1, hidden }) => ({
+const LAYERS = [
+  { color: INDIGO, seconds: 5.2, delay: "0s", keyframes: morph("auth-block-a", [
+    "translate(-6%, 2%) scale(1.34, .78) rotate(12deg)",
+    "translate(2%, -5%) scale(.82, 1.24) rotate(-10deg)",
+    "translate(5%, 3%) scale(1.16, .9) rotate(18deg)",
+  ]) },
+  { color: COLORS.light.accent, seconds: 6.6, delay: "-2.4s", keyframes: morph("auth-block-b", [
+    "translate(5%, -3%) scale(.8, 1.28) rotate(-14deg)",
+    "translate(-4%, 4%) scale(1.3, .82) rotate(8deg)",
+    "translate(-2%, -4%) scale(1.06, 1.12) rotate(-22deg)",
+  ]) },
+  { color: TYPE_ACCENT.text.light.main, seconds: 4.4, delay: "-1.1s", keyframes: morph("auth-block-c", [
+    "translate(3%, 5%) scale(1.22, .86) rotate(-6deg)",
+    "translate(-5%, -2%) scale(.88, 1.18) rotate(16deg)",
+    "translate(4%, -3%) scale(1.28, .8) rotate(-18deg)",
+  ]) },
+];
+// The whole block: it opens and closes, and its light swells as it opens.
+const BREATHE = [
+  "@keyframes auth-block-breathe",
+  {
+    "0%, 100%": { transform: "scale(.92)", filter: "brightness(1) saturate(1)" },
+    "50%": { transform: "scale(1.12)", filter: "brightness(1.22) saturate(1.25)" },
+  },
+];
+const BLOCK_KEYFRAMES = Object.fromEntries([BREATHE, ...LAYERS.map((l) => l.keyframes)]);
+const BLOCK_SX = {
   position: "absolute",
   zIndex: -1,
   insetInlineStart: "14%",
@@ -92,24 +90,20 @@ const lightSx = ({ name, rounds = 1, hidden }) => ({
   width: "72%",
   height: "68%",
   pointerEvents: "none",
-  willChange: "transform, opacity",
-  opacity: hidden ? 0 : 1,
-  animation: `${name} ${ROUND_SECONDS * rounds}s ease-in-out infinite`,
-  "@media (prefers-reduced-motion: reduce)": { display: "none" },
-});
-const warpSx = ({ color, warp, warpDelay = "0s" }) => ({
-  width: "100%",
-  height: "100%",
-  background: lightOf(color),
   willChange: "transform, filter",
-  animation: `auth-light-warp ${warp} ease-in-out ${warpDelay} infinite`,
+  animation: "auth-block-breathe 3.6s ease-in-out infinite",
+  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+};
+const layerSx = ({ color, seconds, delay, keyframes: [name] }) => ({
+  position: "absolute",
+  inset: 0,
+  background: layerOf(color),
+  willChange: "transform",
+  animation: `${name.replace("@keyframes ", "")} ${seconds}s ease-in-out ${delay} infinite`,
+  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
 });
-const LIGHT_KEYFRAMES = Object.fromEntries([
-  ...LIGHTS.map((l) => [`@keyframes ${l.name}`, l.keyframes]),
-  ["@keyframes auth-light-warp", WARP_KEYFRAMES],
-]);
 
-/** @param {{ animated?: boolean }} props  the moving lights in place of the still glow */
+/** @param {{ animated?: boolean }} props  the living block in place of the still glow */
 const BrandPanel = ({ animated = false }) => {
   const { t } = useTranslation("auth");
   const { t: tc } = useTranslation("common");
@@ -132,19 +126,19 @@ const BrandPanel = ({ animated = false }) => {
         overflow: "hidden",
         isolation: "isolate",
         // The photo and its shade are layers under the words, so the filter
-        // warms the photo and not the text; the moving lights sit between the
+        // warms the photo and not the text; the living block sits between the
         // shade and the words.
         "&::before, &::after": { content: '""', position: "absolute", inset: 0, zIndex: -2 },
         "&::before": { backgroundImage: PHOTO, backgroundSize: "cover", backgroundPosition: "center", filter: PHOTO_FILTER },
-        "&::after": { background: `${GLOW}, ${SHADE}` },
-        ...(animated && LIGHT_KEYFRAMES),
+        "&::after": { background: animated ? SHADE : `${GLOW}, ${SHADE}` },
+        ...(animated && BLOCK_KEYFRAMES),
       }}
     >
-      {animated && LIGHTS.map((light) => (
-        <Box key={light.name} aria-hidden sx={lightSx(light)}>
-          <Box sx={warpSx(light)} />
+      {animated && (
+        <Box aria-hidden sx={BLOCK_SX}>
+          {LAYERS.map((layer) => <Box key={layer.keyframes[0]} sx={layerSx(layer)} />)}
         </Box>
-      ))}
+      )}
       <BrandWaveIcon aria-hidden sx={{ fontSize: { xs: 40, md: 84 }, filter: `drop-shadow(${ON_PHOTO})` }} />
       <Typography
         component="p"

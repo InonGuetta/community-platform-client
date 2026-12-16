@@ -32,35 +32,78 @@ const ON_PHOTO = "0 2px 14px rgba(0, 0, 0, .45)";
 const INDIGO = COLORS.light.accentHover;
 const GLOW = `radial-gradient(ellipse 36% 34% at 50% 52%, ${alpha(INDIGO, 0.82)} 0%, ${alpha(INDIGO, 0.64)} 45%, ${alpha(INDIGO, 0.22)} 78%, ${alpha(INDIGO, 0)} 100%)`;
 
-// On the sign-in and sign-up pages the glow moves (the owner's request): it is
-// two lights, one over the other at rest — together as dense as GLOW, since two
-// layers at .58 make .82 — that split, drift to the two sides, roam up and down
-// the photo, and come back together behind the name. Each light fills the box
-// GLOW's ellipse spans; a translate counts in the light's own size, so 48% takes
-// its centre about a third of the panel out. The second mirrors the first.
-// Under prefers-reduced-motion they stay together, which is the still glow.
-const LIGHT = `radial-gradient(closest-side, ${alpha(INDIGO, 0.58)} 0%, ${alpha(INDIGO, 0.45)} 45%, ${alpha(INDIGO, 0.15)} 78%, ${alpha(INDIGO, 0)} 100%)`;
-const DRIFT_SECONDS = 16;
-const driftKeyframes = (x) => ({
-  "0%, 100%": { transform: "translate(0, 0) scale(1)" },
-  "25%": { transform: `translate(${-48 * x}%, ${-6 * x}%) scale(.82)` },
-  "45%": { transform: `translate(${-40 * x}%, ${-38 * x}%) scale(.78)` },
-  "65%": { transform: `translate(${-30 * x}%, ${34 * x}%) scale(.82)` },
-  "85%": { transform: "translate(0, 0) scale(1)" },
+// On the sign-in and sign-up pages the glow moves (the owner's request): lights
+// that rest one over the other behind the name — three of them at .55 are a
+// little denser than GLOW (1 − .45³ ≈ .91) — then split into smaller, distinct
+// points (scale .58–.66), roam the photo, and meet again.
+// Three part on every round; the fourth only on every other one (its round is
+// twice as long, and it is invisible while it waits at the centre), so the
+// glow breaks into three, and sometimes four.
+//
+// Each light is two boxes: the outer one travels (translate, counted in the
+// light's own size, so 50% takes its centre about a third of the panel out),
+// the inner one warps — stretched, squashed and turned on a rhythm of its own,
+// different for every light, so the shapes never repeat in step with the path.
+// Under prefers-reduced-motion nothing moves: the three rest together, which
+// is the still glow, and the fourth stays hidden.
+const LIGHT = `radial-gradient(closest-side, ${alpha(INDIGO, 0.55)} 0%, ${alpha(INDIGO, 0.42)} 45%, ${alpha(INDIGO, 0.14)} 78%, ${alpha(INDIGO, 0)} 100%)`;
+const ROUND_SECONDS = 11;
+
+const at = ([x, y], s = 0.66) => `translate(${x}%, ${y}%) scale(${s})`;
+const HOME = "translate(0, 0) scale(1)";
+// [x, y] stops of each light's round: out at 30%, on at 50% and 70%, home by 86%.
+const pathKeyframes = (stops) => ({
+  "0%, 10%, 86%, 100%": { transform: HOME },
+  "30%": { transform: at(stops[0]) },
+  "50%": { transform: at(stops[1], 0.58) },
+  "70%": { transform: at(stops[2]) },
 });
-const lightSx = (name) => ({
+// The fourth: two rounds long, waiting unseen through the first.
+const LATE_KEYFRAMES = {
+  "0%, 55%, 93%, 100%": { transform: HOME, opacity: 0 },
+  "65%": { transform: at([-34, -46]), opacity: 1 },
+  "75%": { transform: at([50, -14], 0.58), opacity: 1 },
+  "85%": { transform: at([22, 46]), opacity: 1 },
+};
+const WARP_KEYFRAMES = {
+  "0%, 100%": { transform: "scale(1, 1) rotate(0deg)" },
+  "25%": { transform: "scale(1.38, .68) rotate(18deg)" },
+  "50%": { transform: "scale(.78, 1.3) rotate(-14deg)" },
+  "75%": { transform: "scale(1.18, .82) rotate(32deg)" },
+};
+
+const LIGHTS = [
+  { name: "auth-light-a", keyframes: pathKeyframes([[-52, -26], [-46, 32], [-20, -38]]), warp: "6.2s" },
+  { name: "auth-light-b", keyframes: pathKeyframes([[52, -20], [42, 36], [16, 42]]), warp: "7.4s", warpDelay: "-2s" },
+  { name: "auth-light-c", keyframes: pathKeyframes([[6, 50], [36, -40], [-44, 10]]), warp: "5.3s", warpDelay: "-4s" },
+  { name: "auth-light-d", keyframes: LATE_KEYFRAMES, rounds: 2, warp: "6.8s", warpDelay: "-1s", hidden: true },
+];
+
+const lightSx = ({ name, rounds = 1, hidden }) => ({
   position: "absolute",
   zIndex: -1,
   insetInlineStart: "14%",
   top: "18%",
   width: "72%",
   height: "68%",
-  background: LIGHT,
   pointerEvents: "none",
-  willChange: "transform",
-  animation: `${name} ${DRIFT_SECONDS}s ease-in-out infinite`,
+  willChange: "transform, opacity",
+  opacity: hidden ? 0 : 1,
+  animation: `${name} ${ROUND_SECONDS * rounds}s ease-in-out infinite`,
   "@media (prefers-reduced-motion: reduce)": { animation: "none" },
 });
+const warpSx = ({ warp, warpDelay = "0s" }) => ({
+  width: "100%",
+  height: "100%",
+  background: LIGHT,
+  willChange: "transform",
+  animation: `auth-light-warp ${warp} ease-in-out ${warpDelay} infinite`,
+  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+});
+const LIGHT_KEYFRAMES = Object.fromEntries([
+  ...LIGHTS.map((l) => [`@keyframes ${l.name}`, l.keyframes]),
+  ["@keyframes auth-light-warp", WARP_KEYFRAMES],
+]);
 
 /** @param {{ animated?: boolean }} props  the moving lights in place of the still glow */
 const BrandPanel = ({ animated = false }) => {
@@ -90,12 +133,14 @@ const BrandPanel = ({ animated = false }) => {
         "&::before, &::after": { content: '""', position: "absolute", inset: 0, zIndex: -2 },
         "&::before": { backgroundImage: PHOTO, backgroundSize: "cover", backgroundPosition: "center", filter: PHOTO_FILTER },
         "&::after": { background: animated ? SHADE : `${GLOW}, ${SHADE}` },
-        "@keyframes auth-light-a": driftKeyframes(1),
-        "@keyframes auth-light-b": driftKeyframes(-1),
+        ...(animated && LIGHT_KEYFRAMES),
       }}
     >
-      {animated && <Box aria-hidden sx={lightSx("auth-light-a")} />}
-      {animated && <Box aria-hidden sx={lightSx("auth-light-b")} />}
+      {animated && LIGHTS.map((light) => (
+        <Box key={light.name} aria-hidden sx={lightSx(light)}>
+          <Box sx={warpSx(light)} />
+        </Box>
+      ))}
       <BrandWaveIcon aria-hidden sx={{ fontSize: { xs: 40, md: 84 }, filter: `drop-shadow(${ON_PHOTO})` }} />
       <Typography
         component="p"

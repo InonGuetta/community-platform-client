@@ -85,21 +85,24 @@ const BREATHE = [
   },
 ];
 const BREATHE_SECONDS = 3.6 * TEMPO;
-// The logo and the words over the block answer its light, the other way round
-// (the owner's request): as the block opens and brightens they darken, in step
-// and by as much, to a near-black — the dark palette's navy-black — and go back
-// to white as it closes. The same keyframe times, length and easing as the
-// breath, so the two move as one. Dark words on the indigo would sink into it,
-// so their dark shadow turns into a soft light halo as they darken. (Tried and
-// turned down: a pale gold, and a true inversion — mix-blend-mode: difference
-// — which made the name lime green.)
-const INK_PEAK = COLORS.dark.bg;
+// The logo and the words over the block change too (the owner's request):
+// between a grey and a black — the dark palette's mute grey and the light
+// palette's ink — slowly and by degrees: one change takes three of the block's
+// breaths, eased at both ends, so it is felt rather than seen to jump. Black
+// words on the indigo would sink into it, so their dark shadow turns into a
+// soft light halo as they darken. (Tried and turned down: white to a pale
+// gold, white to black in step with the breath, and a true inversion —
+// mix-blend-mode: difference — which made the name lime green.)
+// Under prefers-reduced-motion they stay the panel's white.
+const INK_SECONDS = BREATHE_SECONDS * 3;
+const INK_GREY = COLORS.dark.mute;
+const INK_BLACK = COLORS.light.ink;
 const HALO = `0 0 18px ${alpha(WHITE, 0.6)}, 0 0 4px ${alpha(WHITE, 0.4)}`;
 const INK = [
   "@keyframes auth-block-ink",
   {
-    "0%, 100%": { color: WHITE, textShadow: ON_PHOTO },
-    "50%": { color: INK_PEAK, textShadow: HALO },
+    "0%, 100%": { color: INK_GREY, textShadow: ON_PHOTO },
+    "50%": { color: INK_BLACK, textShadow: HALO },
   },
 ];
 // The logo is drawn, not written: its shadow is a filter, which is not
@@ -111,8 +114,8 @@ const ICON_SHADOW = [
     "50%": { filter: `drop-shadow(0 0 12px ${alpha(WHITE, 0.6)})` },
   },
 ];
-const inStep = (name) => ({
-  animation: `${name} ${BREATHE_SECONDS}s ease-in-out infinite`,
+const inkPace = (name) => ({
+  animation: `${name} ${INK_SECONDS}s ease-in-out infinite`,
   "@media (prefers-reduced-motion: reduce)": { animation: "none" },
 });
 const BLOCK_KEYFRAMES = Object.fromEntries([BREATHE, INK, ICON_SHADOW, ...LAYERS.map((l) => l.keyframes)]);
@@ -168,7 +171,7 @@ const BrandPanel = ({ animated = false }) => {
         // The words' colour and shadow are set here and inherited, so one
         // keyframe moves all three lines (and the logo's colour) at once.
         textShadow: ON_PHOTO,
-        ...(animated && { ...BLOCK_KEYFRAMES, ...inStep("auth-block-ink") }),
+        ...(animated && { ...BLOCK_KEYFRAMES, ...inkPace("auth-block-ink") }),
       }}
     >
       {animated && (
@@ -178,7 +181,7 @@ const BrandPanel = ({ animated = false }) => {
       )}
       <BrandWaveIcon
         aria-hidden
-        sx={{ fontSize: { xs: 40, md: 84 }, filter: `drop-shadow(${ON_PHOTO})`, ...(animated && inStep("auth-block-icon")) }}
+        sx={{ fontSize: { xs: 40, md: 84 }, filter: `drop-shadow(${ON_PHOTO})`, ...(animated && inkPace("auth-block-icon")) }}
       />
       <Typography
         component="p"

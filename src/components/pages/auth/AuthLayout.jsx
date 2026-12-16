@@ -86,31 +86,35 @@ const BREATHE = [
 ];
 const BREATHE_SECONDS = 3.6 * TEMPO;
 // The logo and the words over the block change too (the owner's request):
-// between a grey and a black — the dark palette's mute grey and the light
+// between a grey and a black — the light palette's mute grey, a clear grey
+// that never reaches white (the dark palette's paler one read as white), and the light
 // palette's ink — slowly and by degrees: one change takes three of the block's
 // breaths, eased at both ends, so it is felt rather than seen to jump. Black
-// words on the indigo would sink into it, so their dark shadow turns into a
-// soft light halo as they darken. (Tried and turned down: white to a pale
+// or grey words on the indigo would sink into it, so they carry a soft light
+// halo in place of the photo's dark shadow, strongest as they darken. (Was: a
+// dark shadow turning into a halo. Tried and turned down: white to a pale
 // gold, white to black in step with the breath, and a true inversion —
 // mix-blend-mode: difference — which made the name lime green.)
 // Under prefers-reduced-motion they stay the panel's white.
 const INK_SECONDS = BREATHE_SECONDS * 3;
-const INK_GREY = COLORS.dark.mute;
+const INK_GREY = COLORS.light.mute;
 const INK_BLACK = COLORS.light.ink;
 const HALO = `0 0 18px ${alpha(WHITE, 0.6)}, 0 0 4px ${alpha(WHITE, 0.4)}`;
+// Grey words need the light behind them too: a fainter halo of the same shape.
+const SOFT_HALO = `0 0 16px ${alpha(WHITE, 0.45)}, 0 0 3px ${alpha(WHITE, 0.35)}`;
 const INK = [
   "@keyframes auth-block-ink",
   {
-    "0%, 100%": { color: INK_GREY, textShadow: ON_PHOTO },
+    "0%, 100%": { color: INK_GREY, textShadow: SOFT_HALO },
     "50%": { color: INK_BLACK, textShadow: HALO },
   },
 ];
 // The logo is drawn, not written: its shadow is a filter, which is not
-// inherited, so it turns from dark to light on a keyframe of its own.
+// inherited, so its halo keeps pace with the words' on a keyframe of its own.
 const ICON_SHADOW = [
   "@keyframes auth-block-icon",
   {
-    "0%, 100%": { filter: `drop-shadow(${ON_PHOTO})` },
+    "0%, 100%": { filter: `drop-shadow(0 0 10px ${alpha(WHITE, 0.45)})` },
     "50%": { filter: `drop-shadow(0 0 12px ${alpha(WHITE, 0.6)})` },
   },
 ];

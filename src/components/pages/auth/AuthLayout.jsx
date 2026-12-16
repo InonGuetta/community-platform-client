@@ -45,6 +45,9 @@ const GLOW = `radial-gradient(ellipse 36% 34% at 50% 52%, ${alpha(INDIGO, 0.82)}
 // as one block. Three layers at .45 are about as dense as GLOW (1 − .55³ ≈ .83).
 // Under prefers-reduced-motion nothing moves: the layers rest together, which
 // is the still block.
+// The pace of the whole block: every duration and offset is multiplied by it
+// (.8 = 20% faster than the first version, at the owner's request).
+const TEMPO = 0.8;
 const layerOf = (color) =>
   `radial-gradient(closest-side, ${alpha(color, 0.45)} 0%, ${alpha(color, 0.33)} 45%, ${alpha(color, 0.11)} 78%, ${alpha(color, 0)} 100%)`;
 const morph = (name, [a, b, c]) => [
@@ -57,17 +60,17 @@ const morph = (name, [a, b, c]) => [
   },
 ];
 const LAYERS = [
-  { color: INDIGO, seconds: 5.2, delay: "0s", keyframes: morph("auth-block-a", [
+  { color: INDIGO, seconds: 5.2, delay: 0, keyframes: morph("auth-block-a", [
     "translate(-6%, 2%) scale(1.34, .78) rotate(12deg)",
     "translate(2%, -5%) scale(.82, 1.24) rotate(-10deg)",
     "translate(5%, 3%) scale(1.16, .9) rotate(18deg)",
   ]) },
-  { color: COLORS.light.accent, seconds: 6.6, delay: "-2.4s", keyframes: morph("auth-block-b", [
+  { color: COLORS.light.accent, seconds: 6.6, delay: -2.4, keyframes: morph("auth-block-b", [
     "translate(5%, -3%) scale(.8, 1.28) rotate(-14deg)",
     "translate(-4%, 4%) scale(1.3, .82) rotate(8deg)",
     "translate(-2%, -4%) scale(1.06, 1.12) rotate(-22deg)",
   ]) },
-  { color: TYPE_ACCENT.text.light.main, seconds: 4.4, delay: "-1.1s", keyframes: morph("auth-block-c", [
+  { color: TYPE_ACCENT.text.light.main, seconds: 4.4, delay: -1.1, keyframes: morph("auth-block-c", [
     "translate(3%, 5%) scale(1.22, .86) rotate(-6deg)",
     "translate(-5%, -2%) scale(.88, 1.18) rotate(16deg)",
     "translate(4%, -3%) scale(1.28, .8) rotate(-18deg)",
@@ -91,7 +94,7 @@ const BLOCK_SX = {
   height: "68%",
   pointerEvents: "none",
   willChange: "transform, filter",
-  animation: "auth-block-breathe 3.6s ease-in-out infinite",
+  animation: `auth-block-breathe ${3.6 * TEMPO}s ease-in-out infinite`,
   "@media (prefers-reduced-motion: reduce)": { animation: "none" },
 };
 const layerSx = ({ color, seconds, delay, keyframes: [name] }) => ({
@@ -99,7 +102,7 @@ const layerSx = ({ color, seconds, delay, keyframes: [name] }) => ({
   inset: 0,
   background: layerOf(color),
   willChange: "transform",
-  animation: `${name.replace("@keyframes ", "")} ${seconds}s ease-in-out ${delay} infinite`,
+  animation: `${name.replace("@keyframes ", "")} ${seconds * TEMPO}s ease-in-out ${delay * TEMPO}s infinite`,
   "@media (prefers-reduced-motion: reduce)": { animation: "none" },
 });
 

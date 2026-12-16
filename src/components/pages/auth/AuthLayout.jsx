@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { alpha } from "@mui/material/styles";
+import { alpha, lighten } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../../layout/LanguageSwitcher";
 import { BrandWaveIcon } from "../../layout/navbar/dockIcons";
@@ -84,7 +84,23 @@ const BREATHE = [
     "50%": { transform: "scale(1.12)", filter: "brightness(1.22) saturate(1.25)" },
   },
 ];
-const BLOCK_KEYFRAMES = Object.fromEntries([BREATHE, ...LAYERS.map((l) => l.keyframes)]);
+const BREATHE_SECONDS = 3.6 * TEMPO;
+// The logo and the words over the block answer its light (the owner's
+// request): as the block opens and brightens they turn, in step and by as
+// much, to the colour opposite its indigo and violet — a pale gold — and go
+// back to white as it closes. The same keyframe times, length and easing as the
+// breath, so the two move as one. (A true inversion, mix-blend-mode: difference,
+// was tried: it turned the name lime green and lost the small line on the
+// parchment.)
+const INK_PEAK = lighten(COLORS.dark.warning.fg, 0.3);
+const INK = [
+  "@keyframes auth-block-ink",
+  {
+    "0%, 100%": { color: WHITE },
+    "50%": { color: INK_PEAK },
+  },
+];
+const BLOCK_KEYFRAMES = Object.fromEntries([BREATHE, INK, ...LAYERS.map((l) => l.keyframes)]);
 const BLOCK_SX = {
   position: "absolute",
   zIndex: -1,
@@ -94,7 +110,7 @@ const BLOCK_SX = {
   height: "68%",
   pointerEvents: "none",
   willChange: "transform, filter",
-  animation: `auth-block-breathe ${3.6 * TEMPO}s ease-in-out infinite`,
+  animation: `auth-block-breathe ${BREATHE_SECONDS}s ease-in-out infinite`,
   "@media (prefers-reduced-motion: reduce)": { animation: "none" },
 };
 const layerSx = ({ color, seconds, delay, keyframes: [name] }) => ({
@@ -134,7 +150,11 @@ const BrandPanel = ({ animated = false }) => {
         "&::before, &::after": { content: '""', position: "absolute", inset: 0, zIndex: -2 },
         "&::before": { backgroundImage: PHOTO, backgroundSize: "cover", backgroundPosition: "center", filter: PHOTO_FILTER },
         "&::after": { background: animated ? SHADE : `${GLOW}, ${SHADE}` },
-        ...(animated && BLOCK_KEYFRAMES),
+        ...(animated && {
+          ...BLOCK_KEYFRAMES,
+          animation: `auth-block-ink ${BREATHE_SECONDS}s ease-in-out infinite`,
+          "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+        }),
       }}
     >
       {animated && (

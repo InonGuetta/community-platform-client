@@ -1,9 +1,10 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
+import { alpha } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../../layout/LanguageSwitcher";
 import { BrandWaveIcon } from "../../layout/navbar/dockIcons";
-import { WHITE } from "../../../theme/tokens";
+import { COLORS, WHITE } from "../../../theme/tokens";
 import { AuthTabs } from "./AuthParts";
 
 // Every page of the way in — sign-in, sign-up, a forgotten password, a reset,
@@ -24,6 +25,12 @@ const PHOTO = 'url("/images/entry_image.png")';
 const PHOTO_FILTER = "saturate(1.45) contrast(1.12) brightness(.92)";
 const SHADE = "radial-gradient(ellipse 70% 55% at 50% 50%, rgba(35, 22, 8, .55) 0%, rgba(35, 22, 8, .28) 60%, rgba(35, 22, 8, .12) 100%)";
 const ON_PHOTO = "0 2px 14px rgba(0, 0, 0, .45)";
+// The owner's mockup sets the brand on a block of the brand's indigo: a glow
+// behind the logo, the name and the tagline, fading into the photo at its edges.
+// The light palette's deep indigo in both modes, like the photo itself: the dark
+// palette's hover tone is a pale one, which would wash the block out to lilac.
+const INDIGO = COLORS.light.accentHover;
+const GLOW = `radial-gradient(ellipse 36% 34% at 50% 52%, ${alpha(INDIGO, 0.82)} 0%, ${alpha(INDIGO, 0.64)} 45%, ${alpha(INDIGO, 0.22)} 78%, ${alpha(INDIGO, 0)} 100%)`;
 
 const BrandPanel = () => {
   const { t } = useTranslation("auth");
@@ -50,7 +57,7 @@ const BrandPanel = () => {
         // warms the photo and not the text.
         "&::before, &::after": { content: '""', position: "absolute", inset: 0, zIndex: -1 },
         "&::before": { backgroundImage: PHOTO, backgroundSize: "cover", backgroundPosition: "center", filter: PHOTO_FILTER },
-        "&::after": { background: SHADE },
+        "&::after": { background: `${GLOW}, ${SHADE}` },
       }}
     >
       <BrandWaveIcon aria-hidden sx={{ fontSize: { xs: 40, md: 84 }, filter: `drop-shadow(${ON_PHOTO})` }} />

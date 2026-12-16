@@ -46,8 +46,8 @@ const GLOW = `radial-gradient(ellipse 36% 34% at 50% 52%, ${alpha(INDIGO, 0.82)}
 // Under prefers-reduced-motion nothing moves: the layers rest together, which
 // is the still block.
 // The pace of the whole block: every duration and offset is multiplied by it
-// (.8 = 20% faster than the first version, at the owner's request).
-const TEMPO = 0.8;
+// (.72 = 20% faster than the first version, then 10% more, at the owner's request).
+const TEMPO = 0.72;
 const layerOf = (color) =>
   `radial-gradient(closest-side, ${alpha(color, 0.45)} 0%, ${alpha(color, 0.33)} 45%, ${alpha(color, 0.11)} 78%, ${alpha(color, 0)} 100%)`;
 const morph = (name, [a, b, c]) => [

@@ -32,7 +32,38 @@ const ON_PHOTO = "0 2px 14px rgba(0, 0, 0, .45)";
 const INDIGO = COLORS.light.accentHover;
 const GLOW = `radial-gradient(ellipse 36% 34% at 50% 52%, ${alpha(INDIGO, 0.82)} 0%, ${alpha(INDIGO, 0.64)} 45%, ${alpha(INDIGO, 0.22)} 78%, ${alpha(INDIGO, 0)} 100%)`;
 
-const BrandPanel = () => {
+// On the sign-in and sign-up pages the glow moves (the owner's request): it is
+// two lights, one over the other at rest — together as dense as GLOW, since two
+// layers at .58 make .82 — that split, drift to the two sides, roam up and down
+// the photo, and come back together behind the name. Each light fills the box
+// GLOW's ellipse spans; a translate counts in the light's own size, so 48% takes
+// its centre about a third of the panel out. The second mirrors the first.
+// Under prefers-reduced-motion they stay together, which is the still glow.
+const LIGHT = `radial-gradient(closest-side, ${alpha(INDIGO, 0.58)} 0%, ${alpha(INDIGO, 0.45)} 45%, ${alpha(INDIGO, 0.15)} 78%, ${alpha(INDIGO, 0)} 100%)`;
+const DRIFT_SECONDS = 16;
+const driftKeyframes = (x) => ({
+  "0%, 100%": { transform: "translate(0, 0) scale(1)" },
+  "25%": { transform: `translate(${-48 * x}%, ${-6 * x}%) scale(.82)` },
+  "45%": { transform: `translate(${-40 * x}%, ${-38 * x}%) scale(.78)` },
+  "65%": { transform: `translate(${-30 * x}%, ${34 * x}%) scale(.82)` },
+  "85%": { transform: "translate(0, 0) scale(1)" },
+});
+const lightSx = (name) => ({
+  position: "absolute",
+  zIndex: -1,
+  insetInlineStart: "14%",
+  top: "18%",
+  width: "72%",
+  height: "68%",
+  background: LIGHT,
+  pointerEvents: "none",
+  willChange: "transform",
+  animation: `${name} ${DRIFT_SECONDS}s ease-in-out infinite`,
+  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+});
+
+/** @param {{ animated?: boolean }} props  the moving lights in place of the still glow */
+const BrandPanel = ({ animated = false }) => {
   const { t } = useTranslation("auth");
   const { t: tc } = useTranslation("common");
   return (
@@ -54,12 +85,17 @@ const BrandPanel = () => {
         overflow: "hidden",
         isolation: "isolate",
         // The photo and its shade are layers under the words, so the filter
-        // warms the photo and not the text.
-        "&::before, &::after": { content: '""', position: "absolute", inset: 0, zIndex: -1 },
+        // warms the photo and not the text; the moving lights sit between the
+        // shade and the words.
+        "&::before, &::after": { content: '""', position: "absolute", inset: 0, zIndex: -2 },
         "&::before": { backgroundImage: PHOTO, backgroundSize: "cover", backgroundPosition: "center", filter: PHOTO_FILTER },
-        "&::after": { background: `${GLOW}, ${SHADE}` },
+        "&::after": { background: animated ? SHADE : `${GLOW}, ${SHADE}` },
+        "@keyframes auth-light-a": driftKeyframes(1),
+        "@keyframes auth-light-b": driftKeyframes(-1),
       }}
     >
+      {animated && <Box aria-hidden sx={lightSx("auth-light-a")} />}
+      {animated && <Box aria-hidden sx={lightSx("auth-light-b")} />}
       <BrandWaveIcon aria-hidden sx={{ fontSize: { xs: 40, md: 84 }, filter: `drop-shadow(${ON_PHOTO})` }} />
       <Typography
         component="p"
@@ -121,7 +157,8 @@ const AuthLayout = ({ title, subtitle, tab, children }) => (
       </Box>
     </Box>
 
-    <BrandPanel />
+    {/* Moving only on the sign-in and sign-up pages — the two with the tabs. */}
+    <BrandPanel animated={Boolean(tab)} />
   </Box>
 );
 

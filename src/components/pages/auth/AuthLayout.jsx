@@ -1,6 +1,6 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import { alpha, lighten } from "@mui/material/styles";
+import { alpha } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../../layout/LanguageSwitcher";
 import { BrandWaveIcon } from "../../layout/navbar/dockIcons";
@@ -85,22 +85,37 @@ const BREATHE = [
   },
 ];
 const BREATHE_SECONDS = 3.6 * TEMPO;
-// The logo and the words over the block answer its light (the owner's
-// request): as the block opens and brightens they turn, in step and by as
-// much, to the colour opposite its indigo and violet — a pale gold — and go
-// back to white as it closes. The same keyframe times, length and easing as the
-// breath, so the two move as one. (A true inversion, mix-blend-mode: difference,
-// was tried: it turned the name lime green and lost the small line on the
-// parchment.)
-const INK_PEAK = lighten(COLORS.dark.warning.fg, 0.3);
+// The logo and the words over the block answer its light, the other way round
+// (the owner's request): as the block opens and brightens they darken, in step
+// and by as much, to a near-black — the dark palette's navy-black — and go back
+// to white as it closes. The same keyframe times, length and easing as the
+// breath, so the two move as one. Dark words on the indigo would sink into it,
+// so their dark shadow turns into a soft light halo as they darken. (Tried and
+// turned down: a pale gold, and a true inversion — mix-blend-mode: difference
+// — which made the name lime green.)
+const INK_PEAK = COLORS.dark.bg;
+const HALO = `0 0 18px ${alpha(WHITE, 0.6)}, 0 0 4px ${alpha(WHITE, 0.4)}`;
 const INK = [
   "@keyframes auth-block-ink",
   {
-    "0%, 100%": { color: WHITE },
-    "50%": { color: INK_PEAK },
+    "0%, 100%": { color: WHITE, textShadow: ON_PHOTO },
+    "50%": { color: INK_PEAK, textShadow: HALO },
   },
 ];
-const BLOCK_KEYFRAMES = Object.fromEntries([BREATHE, INK, ...LAYERS.map((l) => l.keyframes)]);
+// The logo is drawn, not written: its shadow is a filter, which is not
+// inherited, so it turns from dark to light on a keyframe of its own.
+const ICON_SHADOW = [
+  "@keyframes auth-block-icon",
+  {
+    "0%, 100%": { filter: `drop-shadow(${ON_PHOTO})` },
+    "50%": { filter: `drop-shadow(0 0 12px ${alpha(WHITE, 0.6)})` },
+  },
+];
+const inStep = (name) => ({
+  animation: `${name} ${BREATHE_SECONDS}s ease-in-out infinite`,
+  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+});
+const BLOCK_KEYFRAMES = Object.fromEntries([BREATHE, INK, ICON_SHADOW, ...LAYERS.map((l) => l.keyframes)]);
 const BLOCK_SX = {
   position: "absolute",
   zIndex: -1,
@@ -150,11 +165,10 @@ const BrandPanel = ({ animated = false }) => {
         "&::before, &::after": { content: '""', position: "absolute", inset: 0, zIndex: -2 },
         "&::before": { backgroundImage: PHOTO, backgroundSize: "cover", backgroundPosition: "center", filter: PHOTO_FILTER },
         "&::after": { background: animated ? SHADE : `${GLOW}, ${SHADE}` },
-        ...(animated && {
-          ...BLOCK_KEYFRAMES,
-          animation: `auth-block-ink ${BREATHE_SECONDS}s ease-in-out infinite`,
-          "@media (prefers-reduced-motion: reduce)": { animation: "none" },
-        }),
+        // The words' colour and shadow are set here and inherited, so one
+        // keyframe moves all three lines (and the logo's colour) at once.
+        textShadow: ON_PHOTO,
+        ...(animated && { ...BLOCK_KEYFRAMES, ...inStep("auth-block-ink") }),
       }}
     >
       {animated && (
@@ -162,18 +176,21 @@ const BrandPanel = ({ animated = false }) => {
           {LAYERS.map((layer) => <Box key={layer.keyframes[0]} sx={layerSx(layer)} />)}
         </Box>
       )}
-      <BrandWaveIcon aria-hidden sx={{ fontSize: { xs: 40, md: 84 }, filter: `drop-shadow(${ON_PHOTO})` }} />
+      <BrandWaveIcon
+        aria-hidden
+        sx={{ fontSize: { xs: 40, md: 84 }, filter: `drop-shadow(${ON_PHOTO})`, ...(animated && inStep("auth-block-icon")) }}
+      />
       <Typography
         component="p"
         variant="display"
-        sx={{ fontSize: { xs: 34, md: 72 }, fontWeight: 800, lineHeight: 1.05, textShadow: ON_PHOTO }}
+        sx={{ fontSize: { xs: 34, md: 72 }, fontWeight: 800, lineHeight: 1.05 }}
       >
         {tc("appName")}
       </Typography>
-      <Typography sx={{ fontSize: { xs: 15, md: 24 }, fontWeight: 600, textShadow: ON_PHOTO }}>
+      <Typography sx={{ fontSize: { xs: 15, md: 24 }, fontWeight: 600 }}>
         {t("brand.tagline")}
       </Typography>
-      <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: { sm: 15, md: 19 }, opacity: 0.92, textShadow: ON_PHOTO }}>
+      <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: { sm: 15, md: 19 }, opacity: 0.92 }}>
         {t("brand.taglineSub")}
       </Typography>
     </Box>

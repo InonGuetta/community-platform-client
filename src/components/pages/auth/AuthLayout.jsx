@@ -209,10 +209,12 @@ const BrandPanel = ({ animated = false }) => {
  *   title: string,
  *   subtitle?: string,
  *   tab?: "signIn" | "signUp",   the sign-in / sign-up switch above the title
+ *   animated?: boolean,          the living block behind the brand; on by
+ *                                default where there are tabs (sign-in, sign-up)
  *   children: any,
  * }} props
  */
-const AuthLayout = ({ title, subtitle, tab, children }) => (
+const AuthLayout = ({ title, subtitle, tab, animated = Boolean(tab), children }) => (
   <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: { xs: "column", md: "row" }, bgcolor: "surface.fill2" }}>
     <Box
       component="main"
@@ -247,8 +249,9 @@ const AuthLayout = ({ title, subtitle, tab, children }) => (
       </Box>
     </Box>
 
-    {/* Moving only on the sign-in and sign-up pages — the two with the tabs. */}
-    <BrandPanel animated={Boolean(tab)} />
+    {/* Moving on sign-in and sign-up (the two with tabs) and on the forgotten
+        password, which asks for it; still on the others. */}
+    <BrandPanel animated={animated} />
   </Box>
 );
 

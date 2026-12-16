@@ -9,7 +9,7 @@ import DateRangeField from "./DateRangeField";
 // The site's date range (the owner's design, 2026-12-03): one field, two
 // calendars — "ממתי" and "עד מתי" — that cannot be chosen inside out.
 
-const Harness = ({ initial = ["", ""], max = "2026-02-20", onChangeSpy = () => {} }) => {
+const Harness = ({ initial = ["", ""], min = "", max = "2026-02-20", onChangeSpy = () => {} }) => {
   const [[from, to], setRange] = useState(initial);
   return (
     <ThemeProvider theme={buildTheme("light", "rtl")}>
@@ -17,6 +17,7 @@ const Harness = ({ initial = ["", ""], max = "2026-02-20", onChangeSpy = () => {
         label="בחירת תאריכים"
         from={from}
         to={to}
+        min={min}
         max={max}
         onChange={(f, t) => { onChangeSpy(f, t); setRange([f, t]); }}
       />
@@ -78,4 +79,28 @@ test("the arrows move a calendar a month or a year", () => {
   expect(within(from).getByText("פברואר")).toBeTruthy();
   fireEvent.click(within(from).getByRole("button", { name: "שנה קודמת" }));
   expect(within(from).getByText("2025")).toBeTruthy();
+});
+
+// The archive's oldest lesson is the first day offered (the owner, 2026-12-16):
+// nothing before it can be chosen at either end, and the arrows stop there.
+test("no day before `min` can be chosen, and the arrows go no further back", () => {
+  render(<Harness min="2026-01-10" />);
+  fireEvent.click(field());
+  const from = calendar("ממתי");
+  // Opened near today, the "ממתי" calendar is on January — the first month.
+  expect(within(from).getByText("ינואר")).toBeTruthy();
+  expect(day("ממתי", "9 בינו׳ 2026")).toBeDisabled();
+  expect(day("ממתי", "10 בינו׳ 2026")).not.toBeDisabled();
+  expect(within(from).getByRole("button", { name: "חודש קודם" })).toBeDisabled();
+  expect(within(from).getByRole("button", { name: "שנה קודמת" })).toBeDisabled();
+  // "עד מתי" too, a year back from February lands on January, not on 2025.
+  const to = calendar("עד מתי");
+  fireEvent.click(within(to).getByRole("button", { name: "שנה קודמת" }));
+  expect(within(to).getByText("ינואר")).toBeTruthy();
+  expect(within(to).getByText("2026")).toBeTruthy();
+  expect(day("עד מתי", "9 בינו׳ 2026")).toBeDisabled();
+  // And forward no further than the month of `max`.
+  expect(within(to).getByRole("button", { name: "חודש הבא" })).not.toBeDisabled();
+  fireEvent.click(within(to).getByRole("button", { name: "חודש הבא" }));
+  expect(within(to).getByRole("button", { name: "חודש הבא" })).toBeDisabled();
 });

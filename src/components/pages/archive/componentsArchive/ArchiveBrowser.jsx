@@ -65,6 +65,7 @@ const ArchiveBrowser = ({ archive: a, user, canUpload, onOpenUpload, chooseCreat
             onClearTags={a.handleClearTags}
             uploadedAfter={a.dates.uploadedAfter}
             uploadedBefore={a.dates.uploadedBefore}
+            earliestDate={a.earliestDate}
             onDateFilter={a.handleDateFilter}
             dateRangeError={a.dateRangeError}
             onClearAll={a.handleClearFilters}

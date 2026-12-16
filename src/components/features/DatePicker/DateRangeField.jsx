@@ -17,18 +17,24 @@ import { RADIUS } from "../../../theme/tokens";
 // field shows the range — "14 בינו׳ 2026 – 14 בפבר׳ 2026" — and opens two
 // calendars side by side, "ממתי" and "עד מתי" (one above the other on a
 // phone). Each end can only be chosen where the range stays the right way
-// round: "ממתי" not after "עד מתי", neither after `max`. It replaced the two
-// browser date inputs, which were small, worded by the browser and let a
-// typed date turn the range inside out.
+// round: "ממתי" not after "עד מתי", neither after `max` nor before `min` (the
+// archive's oldest lesson — the owner, 2026-12-16), and the arrows go no
+// further than those two months. It replaced the two browser date inputs,
+// which were small, worded by the browser and let a typed date turn the range
+// inside out.
 //
-// `from` and `to` are "YYYY-MM-DD" or ""; `onChange(from, to)` gets both.
+// `from`, `to`, `min` and `max` are "YYYY-MM-DD" or ""; `onChange(from, to)`
+// gets both.
 
 const monthOf = (iso, fallback) => {
   const parts = parseIso(iso);
   return parts ? { year: parts.year, month: parts.month } : fallback;
 };
 
-const DateRangeField = ({ label, from = "", to = "", onChange, max = todayIso(), error = false, helperText, size = "medium" }) => {
+// The later of two { year, month }.
+const laterMonth = (a, b) => (b && (b.year > a.year || (b.year === a.year && b.month > a.month)) ? b : a);
+
+const DateRangeField = ({ label, from = "", to = "", onChange, min = "", max = todayIso(), error = false, helperText, size = "medium" }) => {
   "use no memo"; // the dates are worded by Intl in i18next's language (calendar.js) while rendering: compiled, they would keep the old one
   const { t } = useTranslation("common");
   const { end } = useDirection();
@@ -38,12 +44,15 @@ const DateRangeField = ({ label, from = "", to = "", onChange, max = todayIso(),
   const fieldRef = useRef(null);
   const [anchor, setAnchor] = useState(null);
   const thisMonth = monthOf(max, monthOf(todayIso(), { year: 2026, month: 1 }));
-  const [fromView, setFromView] = useState(() => monthOf(from, addMonths(thisMonth, -1)));
+  const firstMonth = monthOf(min, null);
+  // Each calendar opens on its own date, or near today when it has none — but
+  // never on a month before the first one.
+  const fromStart = () => monthOf(from, laterMonth(addMonths(monthOf(to, thisMonth), -1), firstMonth));
+  const [fromView, setFromView] = useState(fromStart);
   const [toView, setToView] = useState(() => monthOf(to, thisMonth));
 
   const open = (event) => {
-    // Each calendar opens on its own date, or near today when it has none.
-    setFromView(monthOf(from, addMonths(monthOf(to, thisMonth), -1)));
+    setFromView(fromStart());
     setToView(monthOf(to, thisMonth));
     setAnchor(fieldRef.current ?? event.currentTarget);
   };
@@ -102,9 +111,11 @@ const DateRangeField = ({ label, from = "", to = "", onChange, max = todayIso(),
             onView={setFromView}
             value={from}
             onSelect={(iso) => onChange(iso, to)}
-            isDisabled={(iso) => iso > (to || max) || iso > max}
+            isDisabled={(iso) => (min && iso < min) || iso > (to || max) || iso > max}
             rangeFrom={from}
             rangeTo={to}
+            minMonth={firstMonth}
+            maxMonth={thisMonth}
           />
           <MonthCalendar
             title={t("datePicker.to")}
@@ -112,9 +123,11 @@ const DateRangeField = ({ label, from = "", to = "", onChange, max = todayIso(),
             onView={setToView}
             value={to}
             onSelect={(iso) => onChange(from, iso)}
-            isDisabled={(iso) => (from && iso < from) || iso > max}
+            isDisabled={(iso) => (min && iso < min) || (from && iso < from) || iso > max}
             rangeFrom={from}
             rangeTo={to}
+            minMonth={firstMonth}
+            maxMonth={thisMonth}
           />
         </Box>
         <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 2.5 }}>

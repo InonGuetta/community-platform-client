@@ -44,6 +44,10 @@ export const mediaApi = {
   // leave it holding only whatever was already chosen.
   creators: async () => (await axiosInstance.get("/media/creators")).data,
 
+  // Where the archive's date filter starts: { earliest: "YYYY-MM-DD" | null },
+  // the day of the oldest lesson the caller may see.
+  dateRange: async () => (await axiosInstance.get("/media/date-range")).data,
+
   // One lecturer's page (PRD ATTR-10): their totals and courses, counted over
   // what the caller may see. Encoded: names are Hebrew and may hold anything.
   creatorProfile: async (name) =>

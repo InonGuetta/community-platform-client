@@ -51,6 +51,7 @@ const FilterBar = ({
   onClearTags,
   uploadedAfter = "",
   uploadedBefore = "",
+  earliestDate = "",
   onDateFilter,
   dateRangeError = false,
   onClearAll,
@@ -62,7 +63,8 @@ const FilterBar = ({
   });
 
   // The range cannot be turned inside out (UI_UX_FIXES 1.3): "from" ends at
-  // "to" (or today), "to" starts at "from" and ends today.
+  // "to" (or today), "to" starts at "from" and ends today. Neither starts
+  // before the oldest lesson there is (the owner, 2026-12-16).
   const today = todayIso();
 
   return (
@@ -118,6 +120,7 @@ const FilterBar = ({
               label={t("filter.dates")}
               from={uploadedAfter}
               to={uploadedBefore}
+              min={earliestDate}
               max={today}
               onChange={(from, to) => {
                 onDateFilter("uploadedAfter", from);

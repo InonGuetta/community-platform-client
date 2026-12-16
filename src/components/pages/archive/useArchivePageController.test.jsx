@@ -44,6 +44,7 @@ vi.mock("../../../api/mediaApi", () => ({
   mediaApi: {
     tags: async () => TREE,
     creators: async () => [],
+    dateRange: async () => ({ earliest: "2024-03-05" }),
   },
 }));
 

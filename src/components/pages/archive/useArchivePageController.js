@@ -100,6 +100,9 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
   // server-side now, so deriving this from it would leave the menu holding only
   // the creator already chosen — no way across and no way back without clearing.
   const [knownCreators, setKnownCreators] = useState([]);
+  // The day of the oldest lesson the viewer may see: the date filter offers
+  // nothing before it (the owner, 2026-12-16). "" until known, or with none.
+  const [earliestDate, setEarliestDate] = useState("");
   const [deleteTargetId, setDeleteTargetId] = useState(null);
   // The item whose tags are being edited. The whole row, not an id: the dialog
   // seeds itself from tag_ids and titles itself from the title, and looking both
@@ -120,6 +123,13 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
       .creators()
       .then((rows) => setKnownCreators(rows.map((r) => r.name)))
       .catch(() => setKnownCreators([]));
+
+    // Silent too: without it the calendar simply starts nowhere in particular,
+    // as it did before.
+    mediaApi
+      .dateRange()
+      .then((range) => setEarliestDate(range?.earliest ?? ""))
+      .catch(() => setEarliestDate(""));
   }, []);
 
   // The shape of the tree, walked once per tree rather than once per question.
@@ -436,7 +446,7 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
     durationRange, handleDurationFilter, lengthOffered,
     creatorFilter, knownCreators, handleCreatorFilter,
     tagIds, excludedTagIds, tagTree, handleCycleTag, handleRemoveTag, handleClearTags,
-    dates, dateRangeError, handleDateFilter, handleClearFilters,
+    dates, earliestDate, dateRangeError, handleDateFilter, handleClearFilters,
     handleToggleType, handlePressAllTypes, handleSearch, handleOpenMedia, handleOpenUpload, handleOpenResult,
     handleOpenCreator,
     deleteTargetId, handleDeleteRequest, handleDeleteCancel, handleDeleteConfirm,

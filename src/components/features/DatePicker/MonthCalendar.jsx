@@ -14,29 +14,42 @@ import { addMonths, monthGrid, monthName, weekdayLetters, weekStartFor, todayIso
 // are tinted, so the two calendars of a range show the stretch between them.
 //
 // Layout only: `view` ({ year, month }) and `value` belong to the caller, who
-// moves the view with `onView` and takes a day with `onSelect`.
+// moves the view with `onView` and takes a day with `onSelect`. `minMonth` and
+// `maxMonth` ({ year, month }, optional) are as far as the arrows go: a year
+// back from March with November the first month lands on November, and the
+// arrow at the edge is greyed out.
 
-const Stepper = ({ label, onPrev, onNext, prevLabel, nextLabel }) => (
+const monthIndex = ({ year, month }) => year * 12 + month;
+
+const Stepper = ({ label, onPrev, onNext, prevLabel, nextLabel, prevDisabled = false, nextDisabled = false }) => (
   <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
-    <IconButton size="small" onClick={onPrev} aria-label={prevLabel} sx={{ color: "text.secondary" }}>
+    <IconButton size="small" onClick={onPrev} disabled={prevDisabled} aria-label={prevLabel} sx={{ color: "text.secondary" }}>
       <DirectionalIcon toward="back" shape="chevron" fontSize="small" />
     </IconButton>
     <Typography component="span" sx={{ fontSize: 16, fontWeight: 700, minWidth: 56, textAlign: "center" }} aria-live="polite">
       {label}
     </Typography>
-    <IconButton size="small" onClick={onNext} aria-label={nextLabel} sx={{ color: "text.secondary" }}>
+    <IconButton size="small" onClick={onNext} disabled={nextDisabled} aria-label={nextLabel} sx={{ color: "text.secondary" }}>
       <DirectionalIcon toward="forward" shape="chevron" fontSize="small" />
     </IconButton>
   </Box>
 );
 
-const MonthCalendar = ({ title, view, onView, value = "", onSelect, isDisabled = () => false, rangeFrom = "", rangeTo = "" }) => {
+const MonthCalendar = ({ title, view, onView, value = "", onSelect, isDisabled = () => false, rangeFrom = "", rangeTo = "", minMonth = null, maxMonth = null }) => {
   "use no memo"; // month and weekday names come from Intl in i18next's language (calendar.js) while rendering: compiled, they would keep the old one
   const { t, i18n } = useTranslation("common");
   const weekStart = weekStartFor(i18n.language);
   const cells = monthGrid(view.year, view.month, weekStart);
   const today = todayIso();
   const inRange = (iso) => Boolean(rangeFrom && rangeTo && iso > rangeFrom && iso < rangeTo);
+  const atStart = Boolean(minMonth) && monthIndex(view) <= monthIndex(minMonth);
+  const atEnd = Boolean(maxMonth) && monthIndex(view) >= monthIndex(maxMonth);
+  const step = (delta) => {
+    const target = addMonths(view, delta);
+    if (minMonth && monthIndex(target) < monthIndex(minMonth)) return onView(minMonth);
+    if (maxMonth && monthIndex(target) > monthIndex(maxMonth)) return onView(maxMonth);
+    return onView(target);
+  };
 
   return (
     <Box sx={{ minWidth: 0 }}>
@@ -48,15 +61,19 @@ const MonthCalendar = ({ title, view, onView, value = "", onSelect, isDisabled =
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, mb: 1.5 }}>
         <Stepper
           label={view.year}
-          onPrev={() => onView(addMonths(view, -12))}
-          onNext={() => onView(addMonths(view, 12))}
+          onPrev={() => step(-12)}
+          onNext={() => step(12)}
+          prevDisabled={atStart}
+          nextDisabled={atEnd}
           prevLabel={t("datePicker.prevYear")}
           nextLabel={t("datePicker.nextYear")}
         />
         <Stepper
           label={monthName(view.month)}
-          onPrev={() => onView(addMonths(view, -1))}
-          onNext={() => onView(addMonths(view, 1))}
+          onPrev={() => step(-1)}
+          onNext={() => step(1)}
+          prevDisabled={atStart}
+          nextDisabled={atEnd}
           prevLabel={t("datePicker.prevMonth")}
           nextLabel={t("datePicker.nextMonth")}
         />

@@ -4,7 +4,7 @@ import { alpha } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../../layout/LanguageSwitcher";
 import { BrandWaveIcon } from "../../layout/navbar/dockIcons";
-import { COLORS, WHITE } from "../../../theme/tokens";
+import { COLORS, TYPE_ACCENT, WHITE } from "../../../theme/tokens";
 import { AuthTabs } from "./AuthParts";
 
 // Every page of the way in — sign-in, sign-up, a forgotten password, a reset,
@@ -32,51 +32,56 @@ const ON_PHOTO = "0 2px 14px rgba(0, 0, 0, .45)";
 const INDIGO = COLORS.light.accentHover;
 const GLOW = `radial-gradient(ellipse 36% 34% at 50% 52%, ${alpha(INDIGO, 0.82)} 0%, ${alpha(INDIGO, 0.64)} 45%, ${alpha(INDIGO, 0.22)} 78%, ${alpha(INDIGO, 0)} 100%)`;
 
-// On the sign-in and sign-up pages the glow moves (the owner's request): lights
-// that rest one over the other behind the name — three of them at .55 are a
-// little denser than GLOW (1 − .45³ ≈ .91) — then split into smaller, distinct
-// points (scale .58–.66), roam the photo, and meet again.
-// Three part on every round; the fourth only on every other one (its round is
-// twice as long, and it is invisible while it waits at the centre), so the
-// glow breaks into three, and sometimes four.
+// On the sign-in and sign-up pages the light is alive (the owner's request).
+// The indigo block (GLOW) stays behind the name, as in the mockup, and coloured
+// lights break out of it: small and dim while they rest inside it, then they
+// split, grow, brighten and roam the photo, and gather back. Three part on
+// every round; the fourth only on every other one (its round is twice as long,
+// and it is invisible while it waits), so the light breaks into three, and
+// sometimes four.
+//
+// The lights are saturated and brightest at the centre, in the brand's family —
+// indigo, violet, a pale indigo and the transcript's cyan — and each one
+// shimmers (its hue and brightness drift) as it goes. Normal blending on
+// purpose: `screen` over the pale parchment washed them out to white.
 //
 // Each light is two boxes: the outer one travels (translate, counted in the
 // light's own size, so 50% takes its centre about a third of the panel out),
-// the inner one warps — stretched, squashed and turned on a rhythm of its own,
-// different for every light, so the shapes never repeat in step with the path.
-// Under prefers-reduced-motion nothing moves: the three rest together, which
-// is the still glow, and the fourth stays hidden.
-const LIGHT = `radial-gradient(closest-side, ${alpha(INDIGO, 0.55)} 0%, ${alpha(INDIGO, 0.42)} 45%, ${alpha(INDIGO, 0.14)} 78%, ${alpha(INDIGO, 0)} 100%)`;
-const ROUND_SECONDS = 11;
+// the inner one warps — stretched, squashed, turned and recoloured on a rhythm
+// of its own, different for every light, so no two move in step. Under
+// prefers-reduced-motion the lights are not drawn and the still block remains.
+const lightOf = (color) =>
+  `radial-gradient(closest-side, ${alpha(color, 0.9)} 0%, ${alpha(color, 0.66)} 30%, ${alpha(color, 0.24)} 64%, ${alpha(color, 0)} 100%)`;
+const ROUND_SECONDS = 7;
 
-const at = ([x, y], s = 0.66) => `translate(${x}%, ${y}%) scale(${s})`;
-const HOME = "translate(0, 0) scale(1)";
-// [x, y] stops of each light's round: out at 30%, on at 50% and 70%, home by 86%.
+const at = ([x, y], s = 0.72) => `translate(${x}%, ${y}%) scale(${s})`;
+const HOME = "translate(0, 0) scale(.5)";
+// [x, y] stops of each light's round: out at 28%, on at 50% and 72%, home by 90%.
 const pathKeyframes = (stops) => ({
-  "0%, 10%, 86%, 100%": { transform: HOME },
-  "30%": { transform: at(stops[0]) },
-  "50%": { transform: at(stops[1], 0.58) },
-  "70%": { transform: at(stops[2]) },
+  "0%, 8%, 90%, 100%": { transform: HOME, opacity: 0.45 },
+  "28%": { transform: at(stops[0]), opacity: 1 },
+  "50%": { transform: at(stops[1], 0.62), opacity: 1 },
+  "72%": { transform: at(stops[2]), opacity: 1 },
 });
 // The fourth: two rounds long, waiting unseen through the first.
 const LATE_KEYFRAMES = {
-  "0%, 55%, 93%, 100%": { transform: HOME, opacity: 0 },
-  "65%": { transform: at([-34, -46]), opacity: 1 },
-  "75%": { transform: at([50, -14], 0.58), opacity: 1 },
-  "85%": { transform: at([22, 46]), opacity: 1 },
+  "0%, 54%, 95%, 100%": { transform: HOME, opacity: 0 },
+  "64%": { transform: at([-34, -46]), opacity: 1 },
+  "75%": { transform: at([50, -14], 0.62), opacity: 1 },
+  "86%": { transform: at([22, 46]), opacity: 1 },
 };
 const WARP_KEYFRAMES = {
-  "0%, 100%": { transform: "scale(1, 1) rotate(0deg)" },
-  "25%": { transform: "scale(1.38, .68) rotate(18deg)" },
-  "50%": { transform: "scale(.78, 1.3) rotate(-14deg)" },
-  "75%": { transform: "scale(1.18, .82) rotate(32deg)" },
+  "0%, 100%": { transform: "scale(1, 1) rotate(0deg)", filter: "hue-rotate(0deg) brightness(1)" },
+  "25%": { transform: "scale(1.42, .66) rotate(20deg)", filter: "hue-rotate(28deg) brightness(1.3)" },
+  "50%": { transform: "scale(.76, 1.34) rotate(-16deg)", filter: "hue-rotate(-22deg) brightness(.95)" },
+  "75%": { transform: "scale(1.2, .8) rotate(34deg)", filter: "hue-rotate(12deg) brightness(1.2)" },
 };
 
 const LIGHTS = [
-  { name: "auth-light-a", keyframes: pathKeyframes([[-52, -26], [-46, 32], [-20, -38]]), warp: "6.2s" },
-  { name: "auth-light-b", keyframes: pathKeyframes([[52, -20], [42, 36], [16, 42]]), warp: "7.4s", warpDelay: "-2s" },
-  { name: "auth-light-c", keyframes: pathKeyframes([[6, 50], [36, -40], [-44, 10]]), warp: "5.3s", warpDelay: "-4s" },
-  { name: "auth-light-d", keyframes: LATE_KEYFRAMES, rounds: 2, warp: "6.8s", warpDelay: "-1s", hidden: true },
+  { name: "auth-light-a", color: COLORS.light.accentAlt, keyframes: pathKeyframes([[-52, -26], [-46, 32], [-20, -38]]), warp: "3.4s" },
+  { name: "auth-light-b", color: TYPE_ACCENT.text.light.alt, keyframes: pathKeyframes([[52, -20], [42, 36], [16, 42]]), warp: "4.1s", warpDelay: "-1.2s" },
+  { name: "auth-light-c", color: COLORS.dark.accentAlt, keyframes: pathKeyframes([[6, 50], [36, -40], [-44, 10]]), warp: "2.9s", warpDelay: "-2s" },
+  { name: "auth-light-d", color: COLORS.dark.cue, keyframes: LATE_KEYFRAMES, rounds: 2, warp: "3.7s", warpDelay: "-.6s", hidden: true },
 ];
 
 const lightSx = ({ name, rounds = 1, hidden }) => ({
@@ -90,15 +95,14 @@ const lightSx = ({ name, rounds = 1, hidden }) => ({
   willChange: "transform, opacity",
   opacity: hidden ? 0 : 1,
   animation: `${name} ${ROUND_SECONDS * rounds}s ease-in-out infinite`,
-  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+  "@media (prefers-reduced-motion: reduce)": { display: "none" },
 });
-const warpSx = ({ warp, warpDelay = "0s" }) => ({
+const warpSx = ({ color, warp, warpDelay = "0s" }) => ({
   width: "100%",
   height: "100%",
-  background: LIGHT,
-  willChange: "transform",
+  background: lightOf(color),
+  willChange: "transform, filter",
   animation: `auth-light-warp ${warp} ease-in-out ${warpDelay} infinite`,
-  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
 });
 const LIGHT_KEYFRAMES = Object.fromEntries([
   ...LIGHTS.map((l) => [`@keyframes ${l.name}`, l.keyframes]),
@@ -132,7 +136,7 @@ const BrandPanel = ({ animated = false }) => {
         // shade and the words.
         "&::before, &::after": { content: '""', position: "absolute", inset: 0, zIndex: -2 },
         "&::before": { backgroundImage: PHOTO, backgroundSize: "cover", backgroundPosition: "center", filter: PHOTO_FILTER },
-        "&::after": { background: animated ? SHADE : `${GLOW}, ${SHADE}` },
+        "&::after": { background: `${GLOW}, ${SHADE}` },
         ...(animated && LIGHT_KEYFRAMES),
       }}
     >

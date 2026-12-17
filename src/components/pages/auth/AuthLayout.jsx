@@ -171,7 +171,19 @@ const BrandPanel = ({ animated = false }) => {
         // warms the photo and not the text; the living block sits between the
         // shade and the words.
         "&::before, &::after": { content: '""', position: "absolute", inset: 0, zIndex: -2 },
-        "&::before": { backgroundImage: PHOTO, backgroundSize: "cover", backgroundPosition: "center", filter: PHOTO_FILTER },
+        // The photo's zoom is the window's, never the panel's (the owner's
+        // request): it covers a box as wide as the window, centred on the
+        // panel — a negative inline margin of half the difference on each side
+        // — and the panel shows the middle of it. So a wider or narrower form
+        // beside it, or a taller page, cannot rescale it: every page of the way
+        // in shows the photo at exactly the size sign-in does.
+        "&::before": {
+          marginInline: "calc((100% - 100vw) / 2)",
+          backgroundImage: PHOTO,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          filter: PHOTO_FILTER,
+        },
         "&::after": { background: animated ? SHADE : `${GLOW}, ${SHADE}` },
         // The words' colour and shadow are set here and inherited, so one
         // keyframe moves all three lines (and the logo's colour) at once.
@@ -218,7 +230,22 @@ const LIVING_PATHS = new Set(["/sign-in", "/sign-up", "/forgot-password"]);
 export const AuthShell = () => {
   const { pathname } = useLocation();
   return (
-    <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: { xs: "column", md: "row" }, bgcolor: "surface.fill2" }}>
+    // Beside each other (md up) the frame is exactly the window's height and
+    // never scrolls; a long form scrolls inside its own panel. So the photo is
+    // always the window's height, and no scrollbar comes and goes to narrow it
+    // — sign-up's longer form used to stretch the page and zoom the photo in.
+    // Stacked (a phone) the page scrolls as before: the photo is a band of a
+    // fixed height there.
+    <Box
+      sx={{
+        minHeight: "100dvh",
+        height: { md: "100dvh" },
+        overflow: { md: "hidden" },
+        display: "flex",
+        flexDirection: { xs: "column", md: "row" },
+        bgcolor: "surface.fill2",
+      }}
+    >
       <Outlet />
       <BrandPanel animated={LIVING_PATHS.has(pathname)} />
     </Box>
@@ -250,6 +277,8 @@ const AuthLayout = ({ title, subtitle, tab, children }) => (
     component="main"
     sx={{
       flex: { md: "0 0 clamp(400px, 32vw, 480px)" },
+      // The frame does not scroll beside the photo; the form does, here.
+      overflowY: { md: "auto" },
       display: "flex",
       flexDirection: "column",
       px: { xs: 2.5, sm: 5 },

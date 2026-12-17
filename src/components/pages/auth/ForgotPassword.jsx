@@ -28,7 +28,7 @@ const ForgotPassword = () => {
 
   if (sent) {
     return (
-      <AuthLayout animated title={t("forgot.sentTitle")}>
+      <AuthLayout title={t("forgot.sentTitle")}>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <Alert severity="success">
             {t("forgot.sent", { email: email.trim() })}
@@ -45,7 +45,7 @@ const ForgotPassword = () => {
   }
 
   return (
-    <AuthLayout animated title={t("forgot.title")}>
+    <AuthLayout title={t("forgot.title")}>
       <Box component="form" onSubmit={handleSubmit} sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
         <Typography variant="body2" color="text.secondary">
           {t("forgot.intro")}

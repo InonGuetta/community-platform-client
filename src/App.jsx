@@ -25,6 +25,7 @@ import ForgotPassword from "./components/pages/auth/ForgotPassword";
 import ResetPassword from "./components/pages/auth/ResetPassword";
 import VerifyEmail from "./components/pages/auth/VerifyEmail";
 import Unsubscribe from "./components/pages/auth/Unsubscribe";
+import { AuthShell } from "./components/pages/auth/AuthLayout";
 import ProfilePage from "./components/pages/profile/ProfilePage";
 import ArchivePage from "./components/pages/archive/ArchivePage";
 import MediaViewPage from "./components/pages/mediaView/MediaViewPage";
@@ -66,6 +67,8 @@ const AUTH_PATHS = [
   // polling the bell for a session that is not there.
   "/unsubscribe",
 ];
+// The ones drawn in AuthShell (form beside the photo) — all but the OAuth returns.
+const AUTH_SHELL_PATHS = ["/sign-in", "/sign-up", "/forgot-password", "/reset-password", "/verify-email", "/unsubscribe"];
 
 // A lesson made public, opened by a guest (PRD COM-3b): its own header, with
 // no navigation bar whose every link would send a guest to sign in.
@@ -208,23 +211,29 @@ const App = () => {
             <PendingRoleBanner />
           </>
         )}
-        <PageTransition pathname={pathname}>
+        {/* One key for every page in AuthShell, so the slide does not tear the
+            frame down — and its photo with it — on a move between them. */}
+        <PageTransition pathname={AUTH_SHELL_PATHS.includes(pathname) ? "auth-shell" : pathname}>
           <ShellColumn on={withShell} width={pageWidthFor(pathname)} dockClearance={withDock} clearance={chrome.clearance}>
           <Routes location={location}>
+          {/* The pages of the way in share one frame, AuthShell, which holds the
+              photo: moving between them changes only the form beside it. */}
+          <Route element={<AuthShell />}>
             <Route path="/sign-in" element={<SignIn />} />
-          <Route path="/sign-up" element={<SignUp />} />
+            <Route path="/sign-up" element={<SignUp />} />
+            {/* Recovery, unprotected by necessity: whoever needs these cannot
+                sign in. The token in the URL is the credential. */}
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
+            <Route path="/verify-email" element={<VerifyEmail />} />
+            {/* Public, like /verify-email: followed from a notification mail. */}
+            <Route path="/unsubscribe" element={<Unsubscribe />} />
+          </Route>
           <Route path="/auth/google/callback" element={<GoogleCallback />} />
           {/* Apple and LinkedIn return here. The page is the same: the server has
               already set the session cookie, and all that is left is to load the
               user and go on. */}
           <Route path="/auth/callback" element={<GoogleCallback />} />
-          {/* Recovery, unprotected by necessity: whoever needs these cannot sign
-              in. The token in the URL is the credential. */}
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/verify-email" element={<VerifyEmail />} />
-          {/* Public, like /verify-email: followed from a notification mail. */}
-          <Route path="/unsubscribe" element={<Unsubscribe />} />
           {/* Public, like the two above: a lesson its lecturer opened to anyone
               with the link (PRD COM-3b). The API decides what is public. */}
           <Route path={GUEST_LESSON_ROUTE} element={<GuestLessonPage />} />

@@ -2,6 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { alpha } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
+import { Outlet, useLocation } from "react-router-dom";
 import LanguageSwitcher from "../../layout/LanguageSwitcher";
 import { BrandWaveIcon } from "../../layout/navbar/dockIcons";
 import { COLORS, WHITE } from "../../../theme/tokens";
@@ -204,54 +205,79 @@ const BrandPanel = ({ animated = false }) => {
   );
 };
 
+// The pages whose block is alive (the owner's request); the others keep it still.
+const LIVING_PATHS = new Set(["/sign-in", "/sign-up", "/forgot-password"]);
+
 /**
+ * The frame every page of the way in shares — a layout route in App.jsx. It
+ * holds the photo, so going from sign-in to sign-up to a forgotten password
+ * changes only the form beside it: the photo is not drawn again and its
+ * block does not start its breath over (the owner's request; each page used to
+ * draw the photo itself, and every move between them began it afresh).
+ */
+export const AuthShell = () => {
+  const { pathname } = useLocation();
+  return (
+    <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: { xs: "column", md: "row" }, bgcolor: "surface.fill2" }}>
+      <Outlet />
+      <BrandPanel animated={LIVING_PATHS.has(pathname)} />
+    </Box>
+  );
+};
+
+// The form panel comes in softly when its page opens — the frame and the photo
+// stay put, so this is the only thing that moves on a change of page.
+const PANEL_IN = {
+  "@keyframes auth-panel-in": {
+    from: { opacity: 0, transform: "translateY(8px)" },
+    to: { opacity: 1, transform: "none" },
+  },
+  animation: "auth-panel-in .35s cubic-bezier(.22, 1, .36, 1) both",
+  "@media (prefers-reduced-motion: reduce)": { animation: "none" },
+};
+
+/**
+ * The form panel of one page of the way in; AuthShell draws the photo beside it.
  * @param {{
  *   title: string,
  *   subtitle?: string,
  *   tab?: "signIn" | "signUp",   the sign-in / sign-up switch above the title
- *   animated?: boolean,          the living block behind the brand; on by
- *                                default where there are tabs (sign-in, sign-up)
  *   children: any,
  * }} props
  */
-const AuthLayout = ({ title, subtitle, tab, animated = Boolean(tab), children }) => (
-  <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: { xs: "column", md: "row" }, bgcolor: "surface.fill2" }}>
-    <Box
-      component="main"
-      sx={{
-        flex: { md: "0 0 clamp(400px, 32vw, 480px)" },
-        display: "flex",
-        flexDirection: "column",
-        px: { xs: 2.5, sm: 5 },
-        pt: { xs: 1.5, md: 2 },
-        pb: { xs: 4, md: 3 },
-        bgcolor: "surface.fill2",
-      }}
-    >
-      {/* The language, before anyone has signed in — at the panel's top end. */}
-      <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-        <LanguageSwitcher color="text.secondary" />
-      </Box>
-
-      <Box sx={{ width: "100%", maxWidth: 400, mx: "auto", my: { md: "auto" }, display: "flex", flexDirection: "column" }}>
-        {tab && <AuthTabs current={tab} />}
-        <Box sx={{ textAlign: "center", mt: tab ? { xs: 3, md: 5 } : 1, mb: { xs: 3, md: 4 } }}>
-          <Typography component="h1" sx={{ fontSize: { xs: 22, md: 26 }, fontWeight: 800, color: "text.primary" }}>
-            {title}
-          </Typography>
-          {subtitle && (
-            <Typography sx={{ mt: 1, fontSize: 14, color: "text.secondary" }}>
-              {subtitle}
-            </Typography>
-          )}
-        </Box>
-        {children}
-      </Box>
+const AuthLayout = ({ title, subtitle, tab, children }) => (
+  <Box
+    component="main"
+    sx={{
+      flex: { md: "0 0 clamp(400px, 32vw, 480px)" },
+      display: "flex",
+      flexDirection: "column",
+      px: { xs: 2.5, sm: 5 },
+      pt: { xs: 1.5, md: 2 },
+      pb: { xs: 4, md: 3 },
+      bgcolor: "surface.fill2",
+      ...PANEL_IN,
+    }}
+  >
+    {/* The language, before anyone has signed in — at the panel's top end. */}
+    <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+      <LanguageSwitcher color="text.secondary" />
     </Box>
 
-    {/* Moving on sign-in and sign-up (the two with tabs) and on the forgotten
-        password, which asks for it; still on the others. */}
-    <BrandPanel animated={animated} />
+    <Box sx={{ width: "100%", maxWidth: 400, mx: "auto", my: { md: "auto" }, display: "flex", flexDirection: "column" }}>
+      {tab && <AuthTabs current={tab} />}
+      <Box sx={{ textAlign: "center", mt: tab ? { xs: 3, md: 5 } : 1, mb: { xs: 3, md: 4 } }}>
+        <Typography component="h1" sx={{ fontSize: { xs: 22, md: 26 }, fontWeight: 800, color: "text.primary" }}>
+          {title}
+        </Typography>
+        {subtitle && (
+          <Typography sx={{ mt: 1, fontSize: 14, color: "text.secondary" }}>
+            {subtitle}
+          </Typography>
+        )}
+      </Box>
+      {children}
+    </Box>
   </Box>
 );
 

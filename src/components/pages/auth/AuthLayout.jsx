@@ -4,7 +4,7 @@ import { alpha } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import LanguageSwitcher from "../../layout/LanguageSwitcher";
 import { BrandWaveIcon } from "../../layout/navbar/dockIcons";
-import { COLORS, TYPE_ACCENT, WHITE } from "../../../theme/tokens";
+import { COLORS, WHITE } from "../../../theme/tokens";
 import { AuthTabs } from "./AuthParts";
 
 // Every page of the way in — sign-in, sign-up, a forgotten password, a reset,
@@ -37,8 +37,8 @@ const GLOW = `radial-gradient(ellipse 36% 34% at 50% 52%, ${alpha(INDIGO, 0.82)}
 // squeezes, leans and closes back in, and its light swells and settles. It
 // never breaks into separate lights (the owner tried that and turned it down).
 //
-// The block is three layers of the brand's family — the deep indigo, the
-// indigo, the violet — one over the other. Each changes its shape on a rhythm
+// The block is three layers of white light (the owner's choice; it was the
+// brand's indigo and violet) — one over the other. Each changes its shape on a rhythm
 // of its own (stretched wide, then tall, then turned), and the whole block
 // breathes on a third, so the outline is never the same twice; but no layer
 // moves more than a few percent off the centre, so together they always read
@@ -60,17 +60,17 @@ const morph = (name, [a, b, c]) => [
   },
 ];
 const LAYERS = [
-  { color: INDIGO, seconds: 5.2, delay: 0, keyframes: morph("auth-block-a", [
+  { color: WHITE, seconds: 5.2, delay: 0, keyframes: morph("auth-block-a", [
     "translate(-6%, 2%) scale(1.34, .78) rotate(12deg)",
     "translate(2%, -5%) scale(.82, 1.24) rotate(-10deg)",
     "translate(5%, 3%) scale(1.16, .9) rotate(18deg)",
   ]) },
-  { color: COLORS.light.accent, seconds: 6.6, delay: -2.4, keyframes: morph("auth-block-b", [
+  { color: WHITE, seconds: 6.6, delay: -2.4, keyframes: morph("auth-block-b", [
     "translate(5%, -3%) scale(.8, 1.28) rotate(-14deg)",
     "translate(-4%, 4%) scale(1.3, .82) rotate(8deg)",
     "translate(-2%, -4%) scale(1.06, 1.12) rotate(-22deg)",
   ]) },
-  { color: TYPE_ACCENT.text.light.main, seconds: 4.4, delay: -1.1, keyframes: morph("auth-block-c", [
+  { color: WHITE, seconds: 4.4, delay: -1.1, keyframes: morph("auth-block-c", [
     "translate(3%, 5%) scale(1.22, .86) rotate(-6deg)",
     "translate(-5%, -2%) scale(.88, 1.18) rotate(16deg)",
     "translate(4%, -3%) scale(1.28, .8) rotate(-18deg)",

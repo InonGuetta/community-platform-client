@@ -9,8 +9,10 @@ import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { useTranslation } from "react-i18next";
 import MonthCalendar from "./MonthCalendar";
+import SegmentedControl from "../SegmentedControl/SegmentedControl";
+import { CALENDAR_SYSTEMS, laterView, readCalendarKind, rememberCalendarKind } from "./calendarSystems";
 import { useDirection } from "../../../i18n/useDirection";
-import { addMonths, parseIso, shortDateLabel, todayIso } from "../../../utilities/calendar";
+import { todayIso } from "../../../utilities/calendar";
 import { RADIUS } from "../../../theme/tokens";
 
 // A range of calendar dates in one field (the owner's design, 2026-12-03): the
@@ -23,16 +25,13 @@ import { RADIUS } from "../../../theme/tokens";
 // which were small, worded by the browser and let a typed date turn the range
 // inside out.
 //
+// Over the calendars, "לועזי | עברי" (the owner, 2026-12-17): the same days
+// laid out in Gregorian months or in Hebrew ones, and the field worded the
+// same way. Only the layout changes — `from` and `to` stay Gregorian dates —
+// and the choice is remembered in this browser.
+//
 // `from`, `to`, `min` and `max` are "YYYY-MM-DD" or ""; `onChange(from, to)`
 // gets both.
-
-const monthOf = (iso, fallback) => {
-  const parts = parseIso(iso);
-  return parts ? { year: parts.year, month: parts.month } : fallback;
-};
-
-// The later of two { year, month }.
-const laterMonth = (a, b) => (b && (b.year > a.year || (b.year === a.year && b.month > a.month)) ? b : a);
 
 const DateRangeField = ({ label, from = "", to = "", onChange, min = "", max = todayIso(), error = false, helperText, size = "medium" }) => {
   "use no memo"; // the dates are worded by Intl in i18next's language (calendar.js) while rendering: compiled, they would keep the old one
@@ -43,22 +42,43 @@ const DateRangeField = ({ label, from = "", to = "", onChange, min = "", max = t
   // them level with where the field ends, not hanging past it).
   const fieldRef = useRef(null);
   const [anchor, setAnchor] = useState(null);
-  const thisMonth = monthOf(max, monthOf(todayIso(), { year: 2026, month: 1 }));
-  const firstMonth = monthOf(min, null);
-  // Each calendar opens on its own date, or near today when it has none — but
-  // never on a month before the first one.
-  const fromStart = () => monthOf(from, laterMonth(addMonths(monthOf(to, thisMonth), -1), firstMonth));
-  const [fromView, setFromView] = useState(fromStart);
-  const [toView, setToView] = useState(() => monthOf(to, thisMonth));
+  const [kind, setKind] = useState(readCalendarKind);
+  const system = CALENDAR_SYSTEMS[kind];
+
+  // The first and last months, and where each calendar opens: on its own
+  // date, or near today when it has none — but never before the first month.
+  const monthsIn = (sys) => {
+    const lastMonth = sys.viewOf(max) ?? sys.viewOf(todayIso());
+    const firstMonth = min ? sys.viewOf(min) : null;
+    const toStart = sys.viewOf(to) ?? lastMonth;
+    const fromStart = sys.viewOf(from) ?? laterView(sys, sys.addMonths(toStart, -1), firstMonth);
+    return { firstMonth, lastMonth, fromStart, toStart };
+  };
+  const { firstMonth, lastMonth } = monthsIn(system);
+  const [fromView, setFromView] = useState(() => monthsIn(system).fromStart);
+  const [toView, setToView] = useState(() => monthsIn(system).toStart);
+
+  const showViews = (sys) => {
+    const { fromStart, toStart } = monthsIn(sys);
+    setFromView(fromStart);
+    setToView(toStart);
+  };
 
   const open = (event) => {
-    setFromView(fromStart());
-    setToView(monthOf(to, thisMonth));
+    showViews(system);
     setAnchor(fieldRef.current ?? event.currentTarget);
   };
   const close = () => setAnchor(null);
 
-  const text = from || to ? `${from ? shortDateLabel(from) : "…"} – ${to ? shortDateLabel(to) : "…"}` : "";
+  // A view of one calendar means nothing to the other, so both are set again
+  // in the same update as the switch.
+  const switchCalendar = (next) => {
+    setKind(next);
+    showViews(CALENDAR_SYSTEMS[next]);
+    rememberCalendarKind(next);
+  };
+
+  const text = from || to ? `${from ? system.dateLabel(from) : "…"} – ${to ? system.dateLabel(to) : "…"}` : "";
 
   return (
     <>
@@ -104,6 +124,19 @@ const DateRangeField = ({ label, from = "", to = "", onChange, min = "", max = t
         transformOrigin={{ vertical: "top", horizontal: end }}
         slotProps={{ paper: { role: "dialog", "aria-label": label, sx: { mt: 1, p: { xs: 2, sm: 3 }, borderRadius: `${RADIUS.card}px`, maxWidth: "calc(100vw - 32px)" } } }}
       >
+        <Box sx={{ display: "flex", justifyContent: "center", mb: { xs: 2, sm: 2.5 } }}>
+          <SegmentedControl
+            semantics="radio"
+            size="small"
+            label={t("datePicker.calendar")}
+            value={kind}
+            onChange={switchCalendar}
+            options={[
+              { value: "gregorian", label: t("datePicker.gregorian") },
+              { value: "hebrew", label: t("datePicker.hebrew") },
+            ]}
+          />
+        </Box>
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(280px, 1fr))" }, gap: { xs: 3, sm: 4 } }}>
           <MonthCalendar
             title={t("datePicker.from")}
@@ -115,7 +148,8 @@ const DateRangeField = ({ label, from = "", to = "", onChange, min = "", max = t
             rangeFrom={from}
             rangeTo={to}
             minMonth={firstMonth}
-            maxMonth={thisMonth}
+            maxMonth={lastMonth}
+            system={system}
           />
           <MonthCalendar
             title={t("datePicker.to")}
@@ -127,7 +161,8 @@ const DateRangeField = ({ label, from = "", to = "", onChange, min = "", max = t
             rangeFrom={from}
             rangeTo={to}
             minMonth={firstMonth}
-            maxMonth={thisMonth}
+            maxMonth={lastMonth}
+            system={system}
           />
         </Box>
         <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 2.5 }}>

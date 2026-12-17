@@ -4,7 +4,8 @@ import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
 import DirectionalIcon from "../DirectionalIcon/DirectionalIcon";
-import { addMonths, monthGrid, monthName, weekdayLetters, weekStartFor, todayIso, shortDateLabel } from "../../../utilities/calendar";
+import { weekdayLetters, weekStartFor, todayIso } from "../../../utilities/calendar";
+import { GREGORIAN } from "./calendarSystems";
 
 // One month of the site's date picker (the owner's design, 2026-12-03): a
 // title ("ממתי"), the year and the month each with its own arrows, the
@@ -13,13 +14,12 @@ import { addMonths, monthGrid, monthName, weekdayLetters, weekStartFor, todayIso
 // fainter still and not a button. Between `rangeFrom` and `rangeTo` the days
 // are tinted, so the two calendars of a range show the stretch between them.
 //
-// Layout only: `view` ({ year, month }) and `value` belong to the caller, who
-// moves the view with `onView` and takes a day with `onSelect`. `minMonth` and
-// `maxMonth` ({ year, month }, optional) are as far as the arrows go: a year
-// back from March with November the first month lands on November, and the
-// arrow at the edge is greyed out.
-
-const monthIndex = ({ year, month }) => year * 12 + month;
+// Layout only: `view` and `value` belong to the caller, who moves the view
+// with `onView` and takes a day with `onSelect`. `system` (calendarSystems.js)
+// says what a month is — Gregorian by default, or Hebrew — and so what `view`
+// looks like. `minMonth` and `maxMonth` (views, optional) are as far as the
+// arrows go: a year back from March with November the first month lands on
+// November, and the arrow at the edge is greyed out.
 
 const Stepper = ({ label, onPrev, onNext, prevLabel, nextLabel, prevDisabled = false, nextDisabled = false }) => (
   <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
@@ -35,21 +35,23 @@ const Stepper = ({ label, onPrev, onNext, prevLabel, nextLabel, prevDisabled = f
   </Box>
 );
 
-const MonthCalendar = ({ title, view, onView, value = "", onSelect, isDisabled = () => false, rangeFrom = "", rangeTo = "", minMonth = null, maxMonth = null }) => {
+const MonthCalendar = ({ title, view, onView, value = "", onSelect, isDisabled = () => false, rangeFrom = "", rangeTo = "", minMonth = null, maxMonth = null, system = GREGORIAN }) => {
   "use no memo"; // month and weekday names come from Intl in i18next's language (calendar.js) while rendering: compiled, they would keep the old one
   const { t, i18n } = useTranslation("common");
   const weekStart = weekStartFor(i18n.language);
-  const cells = monthGrid(view.year, view.month, weekStart);
+  const cells = system.grid(view, weekStart);
   const today = todayIso();
   const inRange = (iso) => Boolean(rangeFrom && rangeTo && iso > rangeFrom && iso < rangeTo);
-  const atStart = Boolean(minMonth) && monthIndex(view) <= monthIndex(minMonth);
-  const atEnd = Boolean(maxMonth) && monthIndex(view) >= monthIndex(maxMonth);
-  const step = (delta) => {
-    const target = addMonths(view, delta);
-    if (minMonth && monthIndex(target) < monthIndex(minMonth)) return onView(minMonth);
-    if (maxMonth && monthIndex(target) > monthIndex(maxMonth)) return onView(maxMonth);
+  const { key } = system;
+  const atStart = Boolean(minMonth) && key(view) <= key(minMonth);
+  const atEnd = Boolean(maxMonth) && key(view) >= key(maxMonth);
+  const move = (target) => {
+    if (minMonth && key(target) < key(minMonth)) return onView(minMonth);
+    if (maxMonth && key(target) > key(maxMonth)) return onView(maxMonth);
     return onView(target);
   };
+  const monthLabel = system.monthLabel(view);
+  const yearLabel = system.yearLabel(view);
 
   return (
     <Box sx={{ minWidth: 0 }}>
@@ -60,18 +62,18 @@ const MonthCalendar = ({ title, view, onView, value = "", onSelect, isDisabled =
       )}
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, mb: 1.5 }}>
         <Stepper
-          label={view.year}
-          onPrev={() => step(-12)}
-          onNext={() => step(12)}
+          label={yearLabel}
+          onPrev={() => move(system.addYears(view, -1))}
+          onNext={() => move(system.addYears(view, 1))}
           prevDisabled={atStart}
           nextDisabled={atEnd}
           prevLabel={t("datePicker.prevYear")}
           nextLabel={t("datePicker.nextYear")}
         />
         <Stepper
-          label={monthName(view.month)}
-          onPrev={() => step(-1)}
-          onNext={() => step(1)}
+          label={monthLabel}
+          onPrev={() => move(system.addMonths(view, -1))}
+          onNext={() => move(system.addMonths(view, 1))}
           prevDisabled={atStart}
           nextDisabled={atEnd}
           prevLabel={t("datePicker.prevMonth")}
@@ -79,7 +81,7 @@ const MonthCalendar = ({ title, view, onView, value = "", onSelect, isDisabled =
         />
       </Box>
 
-      <Box role="grid" aria-label={`${monthName(view.month)} ${view.year}`} sx={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", rowGap: 0.75 }}>
+      <Box role="grid" aria-label={`${monthLabel} ${yearLabel}`} sx={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", rowGap: 0.75 }}>
         {weekdayLetters(weekStart).map((letter, i) => (
           <Typography key={i} component="span" role="columnheader" sx={{ textAlign: "center", fontSize: 13, fontWeight: 600, color: "text.secondary", pb: 0.5 }}>
             {letter}
@@ -96,7 +98,7 @@ const MonthCalendar = ({ title, view, onView, value = "", onSelect, isDisabled =
                 disabled={disabled}
                 aria-pressed={selected}
                 aria-current={cell.iso === today ? "date" : undefined}
-                aria-label={shortDateLabel(cell.iso)}
+                aria-label={system.dateLabel(cell.iso)}
                 sx={{
                   width: 38,
                   height: 38,

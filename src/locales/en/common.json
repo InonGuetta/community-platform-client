@@ -55,6 +55,9 @@
     "time": "Time",
     "hour": "Hours",
     "minute": "Minutes",
-    "open": "Open the calendar"
+    "open": "Open the calendar",
+    "calendar": "Calendar",
+    "gregorian": "Gregorian",
+    "hebrew": "Hebrew"
   }
 }

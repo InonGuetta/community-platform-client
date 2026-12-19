@@ -72,3 +72,13 @@ test("the field shows the typed range, and clearing it clears the filter", () =>
   press("סיום");
   expect(onChange).toHaveBeenCalledWith("");
 });
+
+test("back returns to the list of ranges and applies nothing", async () => {
+  const onChange = openManual();
+  fireEvent.change(field("עד דקות"), { target: { value: "40" } });
+  press("חזרה");
+  expect(onChange).not.toHaveBeenCalled();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  fireEvent.click(screen.getByRole("option", { name: "0–15 דקות" }));
+  expect(onChange).toHaveBeenCalledWith("short");
+});

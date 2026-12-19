@@ -7,6 +7,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
 import MinutesInput from "./MinutesInput";
+import DirectionalIcon from "../../../features/DirectionalIcon/DirectionalIcon";
 import { RADIUS } from "../../../../theme/tokens";
 import {
   DURATION_OPTIONS, boundsInMinutes, customBounds, customDuration, durationRangeLabel, durationReversed,
@@ -20,6 +21,8 @@ import {
 // and not at every press. Closing it any way applies it, as the date field's
 // does; a range the wrong way round is never applied, and one left as it was
 // changes nothing (opening over "15–30 דקות" to look must not replace it).
+// "חזרה" is the one way out that applies nothing: it goes back to the list of
+// ranges, which is why the list's being open is held here.
 
 const CUSTOM = "custom";
 
@@ -27,6 +30,7 @@ const LengthField = ({ value = "", onChange }) => {
   "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation("archive");
   const fieldRef = useRef(null);
+  const [listOpen, setListOpen] = useState(false);
   const [anchor, setAnchor] = useState(null);
   const [draft, setDraft] = useState(() => boundsInMinutes(value));
 
@@ -44,6 +48,11 @@ const LengthField = ({ value = "", onChange }) => {
     if (changed && !reversed) onChange(customDuration(draft.from, draft.to));
   };
 
+  const backToList = () => {
+    setAnchor(null);
+    setListOpen(true);
+  };
+
   return (
     <>
       <TextField
@@ -54,7 +63,14 @@ const LengthField = ({ value = "", onChange }) => {
         // "הזנה ידנית" is not a value but a way to one: it opens the fields.
         onChange={(e) => { if (e.target.value !== CUSTOM) onChange(e.target.value); }}
         label={t("filter.length")}
-        slotProps={{ select: custom ? { renderValue: () => durationRangeLabel(custom.from, custom.to) } : {} }}
+        slotProps={{
+          select: {
+            open: listOpen,
+            onOpen: () => setListOpen(true),
+            onClose: () => setListOpen(false),
+            ...(custom && { renderValue: () => durationRangeLabel(custom.from, custom.to) }),
+          },
+        }}
       >
         <MenuItem value="">{t("filter.all")}</MenuItem>
         {DURATION_OPTIONS.map((option) => (
@@ -93,7 +109,15 @@ const LengthField = ({ value = "", onChange }) => {
         >
           {reversed ? t("filter.lengthOrder") : durationRangeLabel(draft.from, draft.to) || t("filter.lengthAny")}
         </Typography>
-        <Box sx={{ display: "flex", justifyContent: "flex-end", gap: 1, mt: 2 }}>
+        <Box sx={{ display: "flex", gap: 1, mt: 2 }}>
+          <Button
+            size="small"
+            onClick={backToList}
+            startIcon={<DirectionalIcon toward="back" shape="chevron" />}
+            sx={{ marginInlineEnd: "auto" }}
+          >
+            {t("tree.back")}
+          </Button>
           <Button size="small" onClick={() => setDraft({ from: 0, to: 0 })} disabled={!draft.from && !draft.to}>
             {t("common:datePicker.clear")}
           </Button>

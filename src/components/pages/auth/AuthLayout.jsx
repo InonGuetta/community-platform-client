@@ -1,10 +1,12 @@
 import Box from "@mui/material/Box";
+import GlobalStyles from "@mui/material/GlobalStyles";
 import Typography from "@mui/material/Typography";
 import { alpha } from "@mui/material/styles";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router-dom";
 import LanguageSwitcher from "../../layout/LanguageSwitcher";
 import { BrandWaveIcon } from "../../layout/navbar/dockIcons";
+import { useDirection } from "../../../i18n/useDirection";
 import { COLORS, WHITE } from "../../../theme/tokens";
 import { AuthTabs } from "./AuthParts";
 
@@ -246,6 +248,10 @@ export const AuthShell = () => {
         bgcolor: "surface.fill2",
       }}
     >
+      {/* The site keeps room for the page's scrollbar at the window's edge
+          (theme.js). Beside the photo the page never scrolls, so that room
+          would only hold the form's own scrollbar off the edge. */}
+      <GlobalStyles styles={(theme) => ({ [theme.breakpoints.up("md")]: { html: { scrollbarGutter: "auto" } } })} />
       <Outlet />
       <BrandPanel animated={LIVING_PATHS.has(pathname)} />
     </Box>
@@ -272,42 +278,58 @@ const PANEL_IN = {
  *   children: any,
  * }} props
  */
-const AuthLayout = ({ title, subtitle, tab, children }) => (
-  <Box
-    component="main"
-    sx={{
-      flex: { md: "0 0 clamp(400px, 32vw, 480px)" },
-      // The frame does not scroll beside the photo; the form does, here.
-      overflowY: { md: "auto" },
-      display: "flex",
-      flexDirection: "column",
-      px: { xs: 2.5, sm: 5 },
-      pt: { xs: 1.5, md: 2 },
-      pb: { xs: 4, md: 3 },
-      bgcolor: "surface.fill2",
-      ...PANEL_IN,
-    }}
-  >
-    {/* The language, before anyone has signed in — at the panel's top end. */}
-    <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
-      <LanguageSwitcher color="text.secondary" />
-    </Box>
+const AuthLayout = ({ title, subtitle, tab, children }) => {
+  const { direction, rtl } = useDirection();
+  return (
+    <Box
+      component="main"
+      sx={{
+        flex: { md: "0 0 clamp(400px, 32vw, 480px)" },
+        // The frame does not scroll beside the photo; the form does, here. A
+        // browser draws the scrollbar at the END of the line, which is the
+        // photo's side; the owner wants it at the window's edge, so the box that
+        // scrolls runs the other way and its content is turned back below.
+        overflowY: { md: "auto" },
+        direction: rtl ? "ltr" : "rtl",
+        display: "flex",
+        flexDirection: "column",
+        bgcolor: "surface.fill2",
+        ...PANEL_IN,
+      }}
+    >
+      <Box
+        sx={{
+          direction,
+          flex: "1 0 auto",
+          display: "flex",
+          flexDirection: "column",
+          px: { xs: 2.5, sm: 5 },
+          pt: { xs: 1.5, md: 2 },
+          pb: { xs: 4, md: 3 },
+        }}
+      >
+        {/* The language, before anyone has signed in — at the panel's top end. */}
+        <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+          <LanguageSwitcher color="text.secondary" />
+        </Box>
 
-    <Box sx={{ width: "100%", maxWidth: 400, mx: "auto", my: { md: "auto" }, display: "flex", flexDirection: "column" }}>
-      {tab && <AuthTabs current={tab} />}
-      <Box sx={{ textAlign: "center", mt: tab ? { xs: 3, md: 5 } : 1, mb: { xs: 3, md: 4 } }}>
-        <Typography component="h1" sx={{ fontSize: { xs: 22, md: 26 }, fontWeight: 800, color: "text.primary" }}>
-          {title}
-        </Typography>
-        {subtitle && (
-          <Typography sx={{ mt: 1, fontSize: 14, color: "text.secondary" }}>
-            {subtitle}
-          </Typography>
-        )}
+        <Box sx={{ width: "100%", maxWidth: 400, mx: "auto", my: { md: "auto" }, display: "flex", flexDirection: "column" }}>
+          {tab && <AuthTabs current={tab} />}
+          <Box sx={{ textAlign: "center", mt: tab ? { xs: 3, md: 5 } : 1, mb: { xs: 3, md: 4 } }}>
+            <Typography component="h1" sx={{ fontSize: { xs: 22, md: 26 }, fontWeight: 800, color: "text.primary" }}>
+              {title}
+            </Typography>
+            {subtitle && (
+              <Typography sx={{ mt: 1, fontSize: 14, color: "text.secondary" }}>
+                {subtitle}
+              </Typography>
+            )}
+          </Box>
+          {children}
+        </Box>
       </Box>
-      {children}
     </Box>
-  </Box>
-);
+  );
+};
 
 export default AuthLayout;

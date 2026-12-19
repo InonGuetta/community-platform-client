@@ -9,10 +9,15 @@
     "listen": "Escuchar",
     "watch": "Ver",
     "read": "Leer",
-    "details": "Detalles de la clase"
+    "details": "Detalles de la clase",
+    "kickerResume": "Sigue donde lo dejaste · {{type}}",
+    "labelResume": "Donde lo dejaste",
+    "resumeListen": "Seguir escuchando",
+    "resumeWatch": "Seguir viendo",
+    "resumeRead": "Seguir leyendo"
   },
   "tabs": {
-    "archive": "Archivo",
+    "archive": "Inicio",
     "smartSearch": "Búsqueda profunda inteligente"
   },
   "results_one": "Un resultado",
@@ -33,10 +38,24 @@
     "type": "Tipo de contenido",
     "all": "Todo",
     "creator": "Profesor / autor",
+    "creatorPlaceholder": "Buscar un nombre...",
+    "creatorNoMatch": "Ningún nombre coincide",
+    "creatorOpen": "Abrir la lista",
+    "creatorClose": "Cerrar la lista",
+    "creatorClear": "Borrar el nombre",
     "length": "Duración de la clase",
+    "lengthCustom": "Introducir a mano",
+    "lengthFrom": "Desde",
+    "lengthTo": "Hasta",
+    "lengthAny": "Cualquier duración",
+    "lengthOrder": "La duración mínima es mayor que la máxima",
+    "lengthMore": "Aumentar: {{field}}",
+    "lengthLess": "Disminuir: {{field}}",
     "from": "Subido desde",
     "to": "Subido hasta",
-    "clearAll": "Borrar todo"
+    "clearAll": "Borrar todo",
+    "dateOrder": "La fecha de inicio es posterior a la fecha de fin",
+    "dates": "Elegir fechas"
   },
   "selected": {
     "chosenGroup": "Etiquetas elegidas para el filtro",

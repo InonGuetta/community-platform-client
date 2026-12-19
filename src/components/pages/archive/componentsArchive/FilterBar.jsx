@@ -1,17 +1,17 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Collapse from "@mui/material/Collapse";
-import MenuItem from "@mui/material/MenuItem";
-import TextField from "@mui/material/TextField";
 import Divider from "@mui/material/Divider";
 import TagDrilldown from "./TagDrilldown";
 import SelectedTags from "./SelectedTags";
 import SectionCard from "../../../features/SectionCard/SectionCard";
-import { DURATION_OPTIONS } from "../../../../utilities/durationOptions";
-import { creatorDisplayName } from "../../../../utilities/creatorPage";
+import CreatorField from "./CreatorField";
+import LengthField from "./LengthField";
 import { activeFilterCount } from "./filterCount";
 import { HEADER_HEIGHT } from "../../../layout/shellGeometry";
 import { useTranslation } from "react-i18next";
+import DateRangeField from "../../../features/DatePicker/DateRangeField";
+import { todayIso } from "../../../../utilities/calendar";
 
 // The archive's filter panel (mockup 29): a card under the toolbar, opened by
 // its "סינון" chip (ArchiveToolbar), which also shows how many filters it holds.
@@ -32,12 +32,6 @@ const fieldsSx = {
   alignItems: "end",
 };
 
-// Today as a date input writes it: local, YYYY-MM-DD (not toISOString, which is UTC).
-const todayInput = () => {
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-};
 
 const FilterBar = ({
   open = false,
@@ -55,17 +49,21 @@ const FilterBar = ({
   onClearTags,
   uploadedAfter = "",
   uploadedBefore = "",
+  earliestDate = "",
   onDateFilter,
+  dateRangeError = false,
   onClearAll,
 }) => {
+  "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation("archive");
   const activeCount = activeFilterCount({
     creatorFilter, tagIds, excludedTagIds, uploadedAfter, uploadedBefore, lengthOffered, durationRange,
   });
 
   // The range cannot be turned inside out (UI_UX_FIXES 1.3): "from" ends at
-  // "to" (or today), "to" starts at "from" and ends today.
-  const today = todayInput();
+  // "to" (or today), "to" starts at "from" and ends today. Neither starts
+  // before the oldest lesson there is (the owner, 2026-12-16).
+  const today = todayIso();
 
   return (
     <Collapse in={open} unmountOnExit={false}>
@@ -77,61 +75,37 @@ const FilterBar = ({
           {/* Hidden when there is nothing to choose between — one creator makes
               this a control with a single option, which is noise. */}
           {knownCreators.length > 1 && (
-            <TextField
-              select
-              size="small"
-              value={creatorFilter}
-              onChange={(e) => onCreatorFilter(e.target.value)}
-              label={t("filter.creator")}
-            >
-              <MenuItem value="">{t("filter.all")}</MenuItem>
-              {knownCreators.map((name) => (
-                <MenuItem key={name} value={name}>{creatorDisplayName(name)}</MenuItem>
-              ))}
-            </TextField>
+            <CreatorField value={creatorFilter} names={knownCreators} onChange={onCreatorFilter} />
           )}
 
           {/* How long a recording runs. Not offered with only "קריאה" chosen —
               a book has no length — and choosing one leaves books out, which
               the server decides; see utilities/durationOptions.js. */}
           {lengthOffered && (
-            <TextField
-              select
-              size="small"
-              value={durationRange}
-              onChange={(e) => onDurationFilter?.(e.target.value)}
-              label={t("filter.length")}
-            >
-              <MenuItem value="">{t("filter.all")}</MenuItem>
-              {DURATION_OPTIONS.map((option) => (
-                <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>
-              ))}
-            </TextField>
+            <LengthField value={durationRange} onChange={(value) => onDurationFilter?.(value)} />
           )}
 
-          {/* Native date inputs rather than a picker component: they are one
-              element, they are localised by the browser, and they are keyboard
-              and screen-reader accessible without any work. shrink is forced
-              because a date input always renders its own placeholder, which
-              would otherwise sit under a floating label. */}
-          <TextField
-            type="date"
-            size="small"
-            label={t("filter.from")}
-            value={uploadedAfter}
-            inputProps={{ max: uploadedBefore || today }}
-            onChange={(e) => onDateFilter("uploadedAfter", e.target.value)}
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
-          <TextField
-            type="date"
-            size="small"
-            label={t("filter.to")}
-            value={uploadedBefore}
-            inputProps={{ min: uploadedAfter || undefined, max: today }}
-            onChange={(e) => onDateFilter("uploadedBefore", e.target.value)}
-            slotProps={{ inputLabel: { shrink: true } }}
-          />
+          {/* "בחירת תאריכים": one field that opens two calendars, "ממתי" and
+              "עד מתי" (features/DatePicker; the owner's design, 2026-12-03).
+              It replaced two browser date inputs. A range can no longer be
+              chosen inside out, and a reversed one in the address still
+              shows red here (QA §3). */}
+          <Box sx={{ gridColumn: { md: "span 2" } }}>
+            <DateRangeField
+              size="small"
+              label={t("filter.dates")}
+              from={uploadedAfter}
+              to={uploadedBefore}
+              min={earliestDate}
+              max={today}
+              onChange={(from, to) => {
+                onDateFilter("uploadedAfter", from);
+                onDateFilter("uploadedBefore", to);
+              }}
+              error={dateRangeError}
+              helperText={dateRangeError ? t("filter.dateOrder") : undefined}
+            />
+          </Box>
 
         </Box>
 

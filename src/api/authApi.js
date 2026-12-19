@@ -7,8 +7,10 @@ import axiosInstance from "../utilities/axiosInstance";
 export const authApi = {
   me: async () => (await axiosInstance.get("/auth/me")).data,
 
-  login: async ({ email, password }) =>
-    (await axiosInstance.post("/auth/login", { email, password })).data,
+  // `remember` is "זכור אותי": true for 30 days, false for a session that ends
+  // with the browser. Left out, the server keeps its 7 days.
+  login: async ({ email, password, remember }) =>
+    (await axiosInstance.post("/auth/login", { email, password, ...(typeof remember === "boolean" && { remember }) })).data,
 
   // `requestedRole` and not `role`: what is sent is an APPLICATION. The server
   // stores it in its own column and creates every account as a student

@@ -44,6 +44,7 @@ const BORDER_COLOR = { strong: "success.main", medium: "warning.main", normal: "
 // text via OpenAI on the server. Clicking a result jumps to the player at the
 // matching segment's start_time (onOpenResult is wired by the page).
 const SmartSearch = ({ onOpenResult }) => {
+  "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation("archive");
   const { results, value, setValue, loading, searched, runSearch, searchFor, handleKeyDown } = useSmartSearch();
 
@@ -154,7 +155,10 @@ const SmartSearch = ({ onOpenResult }) => {
                   {/* TEMP (calibration): the rerank relevance score, shown so we
                       can verify the colour thresholds against real values. Decide
                       whether to keep as a "match %" feature or remove. */}
-                  {Number.isFinite(Number(r.similarity)) && (
+                  {/* null for a lesson found by its title, description or
+                      tags (QA §2): Number(null) is 0, and "0%" would say the
+                      match was worthless. */}
+                  {r.similarity != null && Number.isFinite(Number(r.similarity)) && (
                     <Typography variant="caption" color="text.secondary">
                       {Math.round(Number(r.similarity) * 100)}%
                     </Typography>

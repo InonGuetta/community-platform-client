@@ -10,7 +10,7 @@ beforeEach(() => localStorage.clear());
 test("Hebrew is loaded from the start, and common is one of its namespaces", () => {
   expect(i18n.language).toBe("he");
   expect(NAMESPACES).toContain("common");
-  expect(i18n.t("appName")).toBe("קול תבונה");
+  expect(i18n.t("appName")).toBe("קול הישיבה");
 });
 
 test("switching language sets <html lang dir> and remembers the choice", async () => {
@@ -24,11 +24,11 @@ test("switching language sets <html lang dir> and remembers the choice", async (
 });
 
 test("the tab's title follows the language", async () => {
-  i18n.addResourceBundle("en", "common", { appName: "Kol Tevuna" }, true, true);
+  i18n.addResourceBundle("en", "common", { appName: "Kol HaYeshiva" }, true, true);
   await changeLanguage("en");
-  expect(document.title).toBe("Kol Tevuna");
+  expect(document.title).toBe("Kol HaYeshiva");
   await changeLanguage("he");
-  expect(document.title).toBe("קול תבונה");
+  expect(document.title).toBe("קול הישיבה");
   i18n.removeResourceBundle("en", "common");
 });
 
@@ -91,7 +91,7 @@ test("a component re-renders in the new language and direction", async () => {
     return <p>{`${language} ${direction} ${t("appName")}`}</p>;
   };
   render(<Probe />);
-  expect(screen.getByText("he rtl קול תבונה")).toBeInTheDocument();
+  expect(screen.getByText("he rtl קול הישיבה")).toBeInTheDocument();
   await act(() => changeLanguage("es"));
-  expect(screen.getByText("es ltr Kol Tevuna")).toBeInTheDocument();
+  expect(screen.getByText("es ltr Kol HaYeshiva")).toBeInTheDocument();
 });

@@ -44,6 +44,10 @@ export const mediaApi = {
   // leave it holding only whatever was already chosen.
   creators: async () => (await axiosInstance.get("/media/creators")).data,
 
+  // Where the archive's date filter starts: { earliest: "YYYY-MM-DD" | null },
+  // the day of the oldest lesson the caller may see.
+  dateRange: async () => (await axiosInstance.get("/media/date-range")).data,
+
   // One lecturer's page (PRD ATTR-10): their totals and courses, counted over
   // what the caller may see. Encoded: names are Hebrew and may hold anything.
   creatorProfile: async (name) =>
@@ -87,6 +91,15 @@ export const mediaApi = {
   // until now they were only ever read back one lecture at a time, to resume it.
   continueWatching: async () =>
     (await axiosInstance.get("/media/continue-watching")).data,
+
+  // Everything this user was in, every kind of lesson, newest first — a book
+  // opened counts as much as a recording played (server migration 055).
+  history: async () => (await axiosInstance.get("/media/history")).data,
+
+  // The lesson page was opened: the history's visit (204, no body).
+  recordView: async (id) => {
+    await axiosInstance.post(`/media/${id}/view`);
+  },
 
   // Playback position, per user per item. Both sides of the resume feature.
   getProgress: async (id) => (await axiosInstance.get(`/media/${id}/progress`)).data,

@@ -19,7 +19,8 @@
     "empty": "Aucun média trouvé",
     "noMatches": "Aucun résultat correspondant",
     "loadingMore": "Chargement...",
-    "loadMore": "Charger plus"
+    "loadMore": "Charger plus",
+    "loadFailed": "Impossible de charger les résultats. Réessayez ou modifiez le filtre."
   },
   "download": {
     "audio": "Télécharger l'audio",
@@ -52,6 +53,20 @@
     "settings": "Paramètres",
     "settingsLabel": "Paramètres du lecteur",
     "speed": "Vitesse de lecture",
-    "lessonFallback": "Cours"
+    "lessonFallback": "Cours",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran"
+  },
+  "bar": {
+    "label": "En cours de lecture",
+    "back": "Reculer de {{seconds}} secondes",
+    "forward": "Avancer de {{seconds}} secondes",
+    "expand": "Ouvrir la page du cours",
+    "close": "Fermer le lecteur",
+    "more": "Plus d’options",
+    "speedValue": "Vitesse : {{rate}}X",
+    "video": "Vidéo du cours",
+    "download": "Télécharger",
+    "toPlayer": "Revenir au lecteur"
   }
 }

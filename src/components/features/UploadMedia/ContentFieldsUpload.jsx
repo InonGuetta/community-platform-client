@@ -8,6 +8,7 @@ import {
   mediaTypeLabels,
   creatorLabels,
   creatorNameMaxLength,
+  defaultCreatorName,
   MAX_TAGS,
 } from "../../../utilities/constant";
 import { useTranslation } from "react-i18next";
@@ -32,6 +33,7 @@ import { creatorDisplayName } from "../../../utilities/creatorPage";
 // have their own dialog, which carries what this form cannot: proposing a new
 // tag for approval.
 const ContentFieldsUpload = ({ values, onChange, courses = [], knownCreators = [], knownTags = [], editing = false, typeAuto = false }) => {
+  "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation(["upload", "format"]);
   return (
   <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
@@ -72,10 +74,15 @@ const ContentFieldsUpload = ({ values, onChange, courses = [], knownCreators = [
         book has a מחבר — and both write the same column. Optional by design:
         left blank, the server stores "כללי", which is also what every item
         uploaded before this field existed now reads. */}
+    {/* Empty is a real value here: "כללי" is only the placeholder. The label
+        of nothing is nothing — creatorDisplayName("") is "כללי", and the
+        Autocomplete puts the value's label back into the box, so deleting the
+        name brought "כללי" straight back. Nor is "כללי" offered as a choice:
+        choosing it is the same as leaving the field blank. */}
     <Autocomplete
       freeSolo
-      options={knownCreators}
-      getOptionLabel={(option) => creatorDisplayName(option)}
+      options={knownCreators.filter((name) => name && name !== defaultCreatorName)}
+      getOptionLabel={(option) => (option ? creatorDisplayName(option) : "")}
       value={values.creatorName}
       onChange={(_, next) => onChange("creatorName", next ?? "")}
       onInputChange={(_, next) => onChange("creatorName", next)}

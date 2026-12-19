@@ -1,17 +1,23 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link as RouterLink } from "react-router-dom";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import Alert from "@mui/material/Alert";
 import InputAdornment from "@mui/material/InputAdornment";
-import Divider from "@mui/material/Divider";
 import IconButton from "@mui/material/IconButton";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
+import Link from "@mui/material/Link";
+import MailOutlineRoundedIcon from "@mui/icons-material/MailOutlineRounded";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import { login } from "../../../store/slicesAndThunks/authSlice/authPost";
 import { messageForError } from "../../../utilities/apiError";
+import DirectionalIcon from "../../features/DirectionalIcon/DirectionalIcon";
 import AuthLayout from "./AuthLayout";
-import { EyeIcon, EyeCrossedIcon, floatingLabelSx, inputBaseSx, submitButtonSx, dividerSx } from "./authShared";
+import { AuthDivider } from "./AuthParts";
+import { EyeIcon, EyeCrossedIcon, authFieldSx, authSubmitSx } from "./authShared";
 import SocialSignIn from "./SocialSignIn";
 import { useAuthSubmit } from "./useAuthSubmit";
 import { useOAuthError } from "./useOAuthError";
@@ -19,8 +25,11 @@ import { useTranslation } from "react-i18next";
 
 const SignIn = () => {
   const { t } = useTranslation("auth");
+  const { t: tc } = useTranslation("common");
   const { error, isSubmitting, submit } = useAuthSubmit(login);
-  const [form, setForm] = useState({ email: "", password: "" });
+  // `remember` is "זכור אותי": unchecked, the session ends with the browser;
+  // checked, it lasts 30 days (the server's sessionTerm).
+  const [form, setForm] = useState({ email: "", password: "", remember: false });
   const [showPassword, setShowPassword] = useState(false);
   // A provider sign-in that came back refused or not set up. The form's own
   // error, once there is one, is the newer news and replaces it.
@@ -34,73 +43,92 @@ const SignIn = () => {
   };
 
   return (
-    <AuthLayout title={t("signIn.title")}>
-      {error && <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>{messageForError(error, t("signIn.failed"))}</Alert>}
-      {!error && oauthError && <Alert severity="warning" sx={{ mb: 2, borderRadius: 2 }}>{oauthError}</Alert>}
+    <AuthLayout tab="signIn" title={t("signIn.welcome", { appName: tc("appName") })} subtitle={t("signIn.subtitle")}>
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{messageForError(error, t("signIn.failed"))}</Alert>}
+      {!error && oauthError && <Alert severity="warning" sx={{ mb: 2 }}>{oauthError}</Alert>}
 
-      <Box component="form" onSubmit={handleSubmit} sx={{ display: "flex", flexDirection: "column", gap: 3.5 }}>
+      <Box component="form" onSubmit={handleSubmit} sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
         <TextField
           label={t("fields.email")}
           name="email"
           type="email"
-          variant="standard"
+          autoComplete="email"
+          placeholder={t("fields.emailPlaceholder")}
           value={form.email}
           onChange={handleChange}
           required
           fullWidth
-          sx={floatingLabelSx}
-          InputProps={inputBaseSx}
-          InputLabelProps={{ required: !form.email }}
+          sx={authFieldSx}
+          slotProps={{
+            input: { startAdornment: <InputAdornment position="start"><MailOutlineRoundedIcon fontSize="small" /></InputAdornment> },
+          }}
         />
 
         <TextField
           label={t("fields.password")}
           name="password"
           type={showPassword ? "text" : "password"}
-          variant="standard"
+          autoComplete="current-password"
+          placeholder={t("fields.passwordPlaceholder")}
           value={form.password}
           onChange={handleChange}
           required
           fullWidth
-          sx={floatingLabelSx}
-          InputLabelProps={{ required: !form.password }}
-          InputProps={{
-            ...inputBaseSx,
-            endAdornment: form.password ? (
-              <InputAdornment position="end">
-                <IconButton onClick={() => setShowPassword(!showPassword)} edge="end" aria-label={showPassword ? t("fields.hidePassword") : t("fields.showPassword")} sx={{ p: 0.5 }}>
-                  {showPassword ? <EyeIcon /> : <EyeCrossedIcon />}
-                </IconButton>
-              </InputAdornment>
-            ) : null,
+          sx={authFieldSx}
+          slotProps={{
+            input: {
+              startAdornment: <InputAdornment position="start"><LockOutlinedIcon fontSize="small" /></InputAdornment>,
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton onClick={() => setShowPassword((v) => !v)} edge="end" aria-label={showPassword ? t("fields.hidePassword") : t("fields.showPassword")} sx={{ color: "text.secondary" }}>
+                    {showPassword ? <EyeCrossedIcon /> : <EyeIcon />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            },
           }}
         />
 
-        <Button type="submit" variant="contained" fullWidth disabled={isSubmitting} sx={submitButtonSx}>
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, mt: -0.5 }}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                name="remember"
+                size="small"
+                checked={form.remember}
+                onChange={(e) => setForm((prev) => ({ ...prev, remember: e.target.checked }))}
+              />
+            }
+            label={t("signIn.remember")}
+            sx={{ m: 0, "& .MuiFormControlLabel-label": { fontSize: 14, fontWeight: 600 } }}
+          />
+          {/* The way back in for someone who cannot get in, which is the one
+              place it is any use — a user who has forgotten their password is
+              looking at this screen when they find out. */}
+          <Link component={RouterLink} to="/forgot-password" sx={{ fontSize: 14 }}>
+            {t("signIn.forgot")}
+          </Link>
+        </Box>
+
+        <Button
+          type="submit"
+          variant="contained"
+          fullWidth
+          disabled={isSubmitting}
+          endIcon={isSubmitting ? null : <DirectionalIcon toward="forward" aria-hidden />}
+          sx={authSubmitSx}
+        >
           {isSubmitting ? "..." : t("signIn.submit")}
         </Button>
       </Box>
 
-      <Box sx={{ display: "flex", alignItems: "center", my: 3 }}>
-        <Divider sx={dividerSx} />
-        <Typography sx={{ mx: 2, color: "#6e6e6e", fontSize: "0.8rem" }}>{t("or")}</Typography>
-        <Divider sx={dividerSx} />
-      </Box>
+      <AuthDivider>{t("signIn.orWith")}</AuthDivider>
 
       <SocialSignIn mode="signIn" />
 
-      {/* The way back in for someone who cannot get in, which is the one place
-          it is any use — a user who has forgotten their password is looking at
-          this screen when they find out. */}
-      <Typography textAlign="center" mt={3} variant="body2">
-        <Link to="/forgot-password" style={{ color: "#5a5a5a", textDecoration: "none" }}>
-          {t("signIn.forgot")}
-        </Link>
-      </Typography>
-
-      <Typography textAlign="center" mt={2} variant="body2" color="#757575">
+      <Typography textAlign="center" mt={4} fontSize={14} color="text.secondary">
         {t("signIn.noAccount")}{" "}
-        <Link to="/sign-up" style={{ color: "#424242", fontWeight: 500, textDecoration: "none" }}>{t("signIn.toSignUp")}</Link>
+        <Link component={RouterLink} to="/sign-up" sx={{ fontWeight: 700 }}>{t("signIn.toSignUp")}</Link>
       </Typography>
     </AuthLayout>
   );

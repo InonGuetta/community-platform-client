@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { fetchAllMedia, fetchMoreMedia } from "../../../store/slicesAndThunks/mediaSlice/mediaGet";
@@ -15,7 +15,7 @@ import { useDebounced } from "../../../utilities/useDebounced";
 import { openUpload } from "../../../store/slicesAndThunks/uiSlice";
 import { notify } from "../../../store/slicesAndThunks/snackbarSlice";
 import { mediaApi } from "../../../api/mediaApi";
-import { readFilters, writeFilters } from "./archiveFilterParams";
+import { readFilters, writeFilters, datesReversed } from "./archiveFilterParams";
 import { creatorPath } from "../../../utilities/creatorPage";
 import { toggleType, pressAllTypes } from "./componentsArchive/typeSelection";
 import { readSort, DEFAULT_SORT } from "./componentsArchive/sortOptions";
@@ -62,7 +62,7 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
   // Everything arriving here has come from outside the application — see
   // archiveFilterParams.js, where an unusable value becomes "no filter" rather
   // than an error.
-  const initial = useMemo(() => readFilters(searchParams), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [initial] = useState(() => readFilters(searchParams));
 
   // Which media types are shown; empty is all of them — see typeSelection.js.
   const [selectedTypes, setSelectedTypes] = useState(initial.selectedTypes);
@@ -100,6 +100,9 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
   // server-side now, so deriving this from it would leave the menu holding only
   // the creator already chosen — no way across and no way back without clearing.
   const [knownCreators, setKnownCreators] = useState([]);
+  // The day of the oldest lesson the viewer may see: the date filter offers
+  // nothing before it (the owner, 2026-12-16). "" until known, or with none.
+  const [earliestDate, setEarliestDate] = useState("");
   const [deleteTargetId, setDeleteTargetId] = useState(null);
   // The item whose tags are being edited. The whole row, not an id: the dialog
   // seeds itself from tag_ids and titles itself from the title, and looking both
@@ -120,6 +123,13 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
       .creators()
       .then((rows) => setKnownCreators(rows.map((r) => r.name)))
       .catch(() => setKnownCreators([]));
+
+    // Silent too: without it the calendar simply starts nowhere in particular,
+    // as it did before.
+    mediaApi
+      .dateRange()
+      .then((range) => setEarliestDate(range?.earliest ?? ""))
+      .catch(() => setEarliestDate(""));
   }, []);
 
   // The shape of the tree, walked once per tree rather than once per question.
@@ -144,7 +154,11 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
   // was reorganised. Normalising is what turns it into the same lists a sequence
   // of clicks would have produced; see tagStates.js for the three combinations
   // the server cannot answer the way the screen would suggest.
-  useEffect(() => {
+  //
+  // tagSelection is read, not watched: this reacts to the vocabulary changing,
+  // and re-running it on every click would be asking the same question again
+  // with the same answer — so the work is an effect event.
+  const settleSelection = useEffectEvent(() => {
     const pruned = pruneUnknownTags(tagRelations, tagSelection);
     const settled = normalizeSelection(tagRelations, pruned);
     if (sameSelection(settled, tagSelection)) return;
@@ -162,10 +176,9 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
         })
       );
     }
-    // tagSelection is deliberately not a dependency: this reacts to the
-    // vocabulary changing, and re-running it on every click would be asking the
-    // same question again with the same answer.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    settleSelection();
   }, [tagRelations, dispatch]);
 
   // The address, kept in step with the filter.
@@ -217,7 +230,11 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
     [lengthOffered, durationRange]
   );
 
+  // A reversed range is not sent: the fields say what is wrong instead.
+  const dateRangeError = datesReversed(dates);
+
   useEffect(() => {
+    if (dateRangeError) return;
     dispatch(
       fetchAllMedia({
         // Omitted rather than sent empty: an absent parameter is "no filter",
@@ -245,7 +262,7 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
         ...(length.maxDuration !== undefined && { maxDuration: length.maxDuration }),
       })
     );
-  }, [dispatch, selectedTypes, debouncedSearch, creatorFilter, tagIds, excludedTagIds, dates, sortOrder, length]);
+  }, [dispatch, selectedTypes, debouncedSearch, creatorFilter, tagIds, excludedTagIds, dates, dateRangeError, sortOrder, length]);
 
   // The next page of the list on screen (ARCH-1). The thunk reads the filter and
   // the cursor from the store and does nothing at the end of the list or while
@@ -429,7 +446,7 @@ const useArchivePageController = ({ fixedCreator = "" } = {}) => {
     durationRange, handleDurationFilter, lengthOffered,
     creatorFilter, knownCreators, handleCreatorFilter,
     tagIds, excludedTagIds, tagTree, handleCycleTag, handleRemoveTag, handleClearTags,
-    dates, handleDateFilter, handleClearFilters,
+    dates, earliestDate, dateRangeError, handleDateFilter, handleClearFilters,
     handleToggleType, handlePressAllTypes, handleSearch, handleOpenMedia, handleOpenUpload, handleOpenResult,
     handleOpenCreator,
     deleteTargetId, handleDeleteRequest, handleDeleteCancel, handleDeleteConfirm,

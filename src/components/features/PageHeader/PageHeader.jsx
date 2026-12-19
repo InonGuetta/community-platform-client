@@ -11,7 +11,9 @@ export const TITLE_SIZES = {
   archive: { xs: 44, md: 80 },
 };
 
-const PageHeader = ({ kicker, title, subtitle, actions = null, size = "page", align = "start", sx = [] }) => {
+// `lead` is a line above the title in large type rather than the small accent
+// kicker — the archive's greeting, which is meant to be read first.
+const PageHeader = ({ kicker, lead, title, subtitle, actions = null, size = "page", align = "start", sx = [] }) => {
   const centred = align === "center";
   return (
     <Box
@@ -30,6 +32,14 @@ const PageHeader = ({ kicker, title, subtitle, actions = null, size = "page", al
       ]}
     >
       <Box sx={{ minWidth: 0 }}>
+        {lead && (
+          <Typography
+            component="p"
+            sx={{ fontSize: { xs: 21, md: 26 }, fontWeight: 700, lineHeight: 1.25, letterSpacing: "-0.01em", color: "text.primary", mb: { xs: 1, md: 1.5 } }}
+          >
+            {lead}
+          </Typography>
+        )}
         {kicker && (
           <Typography variant="kicker" component="p" sx={{ color: "primary.main", mb: 1.5 }}>
             {kicker}

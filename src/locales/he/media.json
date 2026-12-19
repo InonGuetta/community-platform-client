@@ -19,7 +19,8 @@
     "empty": "לא נמצאה מדיה",
     "noMatches": "לא נמצאו תוצאות מתאימות",
     "loadingMore": "טוען...",
-    "loadMore": "טעינת עוד"
+    "loadMore": "טעינת עוד",
+    "loadFailed": "לא הצלחנו לטעון את התוצאות. נסו שוב, או שנו את הסינון."
   },
   "download": {
     "audio": "הורדת שמע",
@@ -52,6 +53,20 @@
     "settings": "הגדרות",
     "settingsLabel": "הגדרות נגן",
     "speed": "מהירות הפעלה",
-    "lessonFallback": "שיעור"
+    "lessonFallback": "שיעור",
+    "fullscreen": "מסך מלא",
+    "exitFullscreen": "יציאה ממסך מלא"
+  },
+  "bar": {
+    "label": "מתנגן עכשיו",
+    "back": "{{seconds}} שניות אחורה",
+    "forward": "{{seconds}} שניות קדימה",
+    "expand": "פתיחת דף השיעור",
+    "close": "סגירת הנגן",
+    "more": "אפשרויות נוספות",
+    "speedValue": "מהירות: {{rate}}X",
+    "video": "הווידאו של השיעור",
+    "download": "הורדה",
+    "toPlayer": "חזרה לנגן"
   }
 }

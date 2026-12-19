@@ -178,7 +178,7 @@ describe("which tabs a media type offers", () => {
 describe("the lesson header", () => {
   test("leads back to the archive and names the kind of lesson", () => {
     renderPage({ media: { ...audio, creator_name: "הרב כהן" } });
-    expect(screen.getByRole("link", { name: /הארכיון/ })).toHaveAttribute("href", "/archive");
+    expect(screen.getByRole("link", { name: /דף הבית/ })).toHaveAttribute("href", "/archive");
     expect(screen.getByText("שיעור שמע")).toBeInTheDocument();
     expect(screen.getByText(/מרצה:/)).toHaveTextContent("מרצה: הרב כהן");
   });
@@ -343,10 +343,18 @@ describe("the date line", () => {
     expect(screen.getByTestId("media-date")).toHaveTextContent("פורסם בתאריך: 7 בספטמבר 2026");
   });
 
-  // Only a privileged viewer sees a draft at all, and it must not claim to be out.
-  test("a draft says it is one, and when it was uploaded", () => {
-    renderPage({ media: { ...audio, created_at: at, is_published: false } });
+  // Only a privileged viewer sees a draft at all, and it must not claim to be
+  // out. Without the badge (an owner, "תצוגת מנהל" off) the line says so.
+  test("a draft without its badge says it is one, and when it was uploaded", () => {
+    renderPage({ media: { ...audio, created_at: at, is_published: false }, showStatusBadge: false });
     expect(screen.getByTestId("media-date")).toHaveTextContent("טיוטה · הועלה בתאריך: 7 בספטמבר 2026");
+  });
+
+  // QA 2026-11-29 §13: with the badge on screen, "טיוטה" once — the badge's.
+  test("a draft with its badge says טיוטה once", () => {
+    renderPage({ media: { ...audio, created_at: at, is_published: false }, showStatusBadge: true });
+    expect(screen.getByTestId("media-date")).toHaveTextContent(/^הועלה בתאריך: 7 בספטמבר 2026$/);
+    expect(screen.getAllByText(/טיוטה/)).toHaveLength(1);
   });
 
   test("no date, no line", () => {

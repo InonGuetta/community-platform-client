@@ -1,11 +1,14 @@
-import { forwardRef, useImperativeHandle, useRef, useState, useCallback, useEffect } from "react";
-import useMediaSession from "./useMediaSession";
+import { forwardRef, useImperativeHandle, useRef, useState, useCallback, useEffect, useEffectEvent } from "react";
+import usePlayback from "./usePlayback";
+import PageMiniPlayer from "../NowPlaying/PageMiniPlayer";
+import usePageMiniPlayer from "../NowPlaying/usePageMiniPlayer";
 import ReactPlayer from "react-player";
 import Box from "@mui/material/Box";
 import PlayerControls from "./PlayerControls";
 import { mediaTypes } from "../../../utilities/constant";
 import { RADIUS, SHADOW, CARD_SHELL_SX, WHITE } from "../../../theme/tokens";
 import { captionAt } from "../../../utilities/transcriptTiming";
+import { useFullscreen } from "../../../utilities/useFullscreen";
 
 // A video's stage: the picture's own shape. Audio has no stage any more — it
 // is a card under the lesson's cover (D-21).
@@ -35,112 +38,47 @@ const saveCaptionsOn = (on) => {
 // `transcript` is optional and only decides whether a PDF is offered.
 // `captions` is { cues, precise } from utilities/transcriptTiming (PRD MOB-5),
 // or null when the lesson has nothing to caption.
+// `onBackToPlayer` brings this player back into view. Given by the lesson page
+// alone, and with it the small player that comes up as this one is scrolled
+// away (D-149) — a player in a dialog has no page to scroll.
 const MediaPlayer = forwardRef((
-  { url, media, transcript, captions = null, onProgress, onEnded, seekOnReady = 0 },
+  { url, media, transcript, captions = null, onProgress, onEnded, seekOnReady = 0, playOnReady = false, initialRate = null, onLeaveWhilePlaying, onStartPlaying, onBackToPlayer },
   ref
 ) => {
   const mediaType = media?.media_type;
-  const duration = media?.duration_seconds;
-  const playerRef = useRef(null);
-  const [playbackRate, setPlaybackRate] = useState(1);
-  const [isReady, setIsReady] = useState(false);
-  const [playing, setPlaying] = useState(false);
-  const [played, setPlayed] = useState(0);
+  const isVideo = mediaType === mediaTypes.video;
 
-  // Volume and mute are kept apart on purpose. Muting does not touch `volume`,
-  // so unmuting restores exactly the level that was set before — which is what
-  // "click again and the sound comes back as it was" means. A user who instead
-  // drags the slider to zero has genuinely chosen silence, so the speaker
-  // button lifts them back to the last audible level rather than to 0.
-  const [volume, setVolume] = useState(1);
-  const [muted, setMuted] = useState(false);
-  const lastAudibleVolumeRef = useRef(1);
-
-  const handleVolumeChange = useCallback((next) => {
-    setVolume(next);
-    if (next > 0) {
-      lastAudibleVolumeRef.current = next;
-      // Dragging the slider up is itself a request to hear something.
-      setMuted(false);
-    }
-  }, []);
-
-  const handleToggleMute = useCallback(() => {
-    if (muted || volume === 0) {
-      setMuted(false);
-      if (volume === 0) setVolume(lastAudibleVolumeRef.current || 1);
-      return;
-    }
-    lastAudibleVolumeRef.current = volume;
-    setMuted(true);
-  }, [muted, volume]);
-
-  // The file's real length, once the player knows it. The `duration` prop comes
-  // from the database and can be missing or slightly off; this is the value the
-  // scrub bar has to agree with or the thumb lands in the wrong place.
-  const [loadedDuration, setLoadedDuration] = useState(0);
-  const effectiveDuration = loadedDuration || duration || 0;
-
-  // While the user is dragging the scrub bar, the thumb follows the pointer and
-  // NOT the playing position — otherwise every progress tick yanks it back and
-  // the bar becomes impossible to drag.
-  const [scrubbing, setScrubbing] = useState(false);
-  const [scrubValue, setScrubValue] = useState(0);
-
-  // Auto-seek (deep link ?t= or Resume Playback) must happen exactly once, and
-  // only after the media is ready — seekTo before load is a no-op. seekOnReady
-  // can also arrive late (the resume position is fetched async), so we react to
-  // both "became ready" and "value arrived" via an effect. The ref guards
-  // against re-seeking on later renders, which would fight a user who manually
-  // rewinds. It resets per source so a new media item resumes again.
-  const hasAutoSeekedRef = useRef(false);
-  useEffect(() => {
-    hasAutoSeekedRef.current = false;
-    setIsReady(false);
-    setPlaying(false);
-    setPlayed(0);
-    setLoadedDuration(0);
-  }, [url]);
-
-  useEffect(() => {
-    if (isReady && seekOnReady > 0 && !hasAutoSeekedRef.current) {
-      hasAutoSeekedRef.current = true;
-      playerRef.current?.seekTo(seekOnReady, "seconds");
-      setPlayed(seekOnReady);
-    }
-  }, [isReady, seekOnReady]);
-
-  const handleReady = useCallback(() => setIsReady(true), []);
-
-  // Fires on every ReactPlayer tick (~1s). Throttling for any DB persistence is
-  // the caller's responsibility — here we only want the UI to feel real-time.
-  const handleProgress = useCallback(({ playedSeconds }) => {
-    const seconds = Math.floor(playedSeconds);
-    setPlayed(seconds);
-    onProgress?.(seconds);
-  }, [onProgress]);
-
-  const seekTo = useCallback((seconds) => {
-    playerRef.current?.seekTo(seconds, "seconds");
-    setPlayed(seconds);
-  }, []);
+  // Playing, position, volume, speed, resuming and the lock screen — shared
+  // with the bottom player (usePlayback; D-145), so the two cannot drift.
+  // `playOnReady` and `initialRate` arrive when this page takes over a lesson
+  // the bottom player was playing.
+  const playback = usePlayback({ url, media, seekOnReady, playOnReady, initialRate, onProgress, onEnded });
+  const {
+    playerRef, playing, setPlaying, togglePlay, position: played, shownPosition, duration: effectiveDuration,
+    volume, muted, handleVolumeChange, handleToggleMute, playbackRate, setPlaybackRate,
+    seekTo, scrub, commitScrub, playerEvents,
+  } = playback;
 
   useImperativeHandle(ref, () => ({ seekTo }), [seekTo]);
 
-  const isVideo = mediaType === mediaTypes.video;
-
-  // The lock screen, the notification shade and the media keys (PRD MOB-3) —
-  // driving the same state as the bar below. See useMediaSession.
-  useMediaSession({
-    media,
-    active: isReady,
-    playing,
-    position: played,
-    duration: effectiveDuration,
-    playbackRate,
-    onPlayingChange: setPlaying,
-    onSeek: seekTo,
+  // Unmounted while it plays — the reader left the lesson's page — the caller
+  // may carry the lesson on elsewhere (the bottom player), from this second and
+  // at this speed. Read from a ref the cleanup sees at the moment it runs.
+  const leaving = useRef({ playing: false, position: 0, rate: 1, onLeave: null });
+  useEffect(() => {
+    leaving.current = { playing, position: played, rate: playbackRate, onLeave: onLeaveWhilePlaying };
   });
+  useEffect(() => () => {
+    const { playing: wasPlaying, position, rate, onLeave } = leaving.current;
+    if (wasPlaying && onLeave) onLeave({ position, rate });
+  }, []);
+
+  // Each time it starts playing — so the page can close a bottom player that
+  // holds another lesson: two lessons sounding at once is never what was meant.
+  const startedPlaying = useEffectEvent(() => onStartPlaying?.());
+  useEffect(() => {
+    if (playing) startedPlaying();
+  }, [playing]);
 
   // ── The bar getting out of the way ─────────────────────────────────────────
   //
@@ -173,6 +111,34 @@ const MediaPlayer = forwardRef((
 
   const controlsVisible = !isVideo || !playing || controlsBusy || pointerAwake;
 
+  // ── Full screen (a video only) ──────────────────────────────────────────────
+  //
+  // The whole stage goes full screen — picture, captions and our own bar — not
+  // the <video> alone, which would bring back the browser's controls and drop
+  // ours (the settings menu with speed and downloads). A double click on the
+  // picture does the same, as in every player people already use.
+  const stageRef = useRef(null);
+  const fullscreen = useFullscreen(stageRef);
+
+  // ── The small player, once this one is scrolled away (D-149) ────────────────
+  const mini = usePageMiniPlayer({ enabled: Boolean(onBackToPlayer), playing, type: mediaType, boxRef: stageRef });
+  const getVideo = useCallback(() => playerRef.current?.getInternalPlayer?.(), [playerRef]);
+  // Its × is the bottom player's: the lesson stops, it is not only hidden.
+  const closeMini = () => {
+    setPlaying(false);
+    mini.dismiss();
+  };
+  const miniPlayer = mini.shown && (
+    <PageMiniPlayer
+      media={media}
+      transcript={transcript}
+      playback={playback}
+      getVideo={getVideo}
+      onExpand={onBackToPlayer}
+      onClose={closeMini}
+    />
+  );
+
   // ── Captions (PRD MOB-5) ────────────────────────────────────────────────────
   //
   // Drawn by the page rather than as a <track> on the media element: an audio
@@ -200,13 +166,9 @@ const MediaPlayer = forwardRef((
       volume={volume}
       muted={muted}
       playbackRate={playbackRate}
-      onProgress={handleProgress}
-      onDuration={setLoadedDuration}
-      onReady={handleReady}
-      onPlay={() => setPlaying(true)}
-      onPause={() => setPlaying(false)}
-      // The page moves on to the course's next lesson (PRD CRS-3).
-      onEnded={() => { setPlaying(false); onEnded?.(); }}
+      // Progress, duration, ready, play/pause and the end — the last moves the
+      // page on to the course's next lesson (PRD CRS-3).
+      {...playerEvents}
       // An audio lesson as an <audio> element (PRD MOB-3). The stream URL
       // has no extension, so ReactPlayer would otherwise build a <video>
       // for it too — and a phone pauses a VIDEO when the screen locks or
@@ -219,15 +181,15 @@ const MediaPlayer = forwardRef((
   const controls = (
     <PlayerControls
       playing={playing}
-      onTogglePlay={() => setPlaying((p) => !p)}
+      onTogglePlay={togglePlay}
       volume={volume}
       muted={muted}
       onVolumeChange={handleVolumeChange}
       onToggleMute={handleToggleMute}
-      played={scrubbing ? scrubValue : played}
+      played={shownPosition}
       duration={effectiveDuration}
-      onSeek={(v) => { setScrubbing(true); setScrubValue(v); }}
-      onSeekCommit={(v) => { setScrubbing(false); seekTo(v); }}
+      onSeek={scrub}
+      onSeekCommit={commitScrub}
       playbackRate={playbackRate}
       onRateChange={setPlaybackRate}
       media={media}
@@ -238,6 +200,9 @@ const MediaPlayer = forwardRef((
       captionsAvailable={hasCaptions}
       captionsOn={captionsOn}
       onToggleCaptions={toggleCaptions}
+      fullscreenAvailable={isVideo && fullscreen.supported}
+      fullscreenOn={fullscreen.active}
+      onToggleFullscreen={fullscreen.toggle}
     />
   );
 
@@ -251,6 +216,7 @@ const MediaPlayer = forwardRef((
   if (!isVideo) {
     return (
       <Box
+        ref={stageRef}
         data-testid="player-card"
         sx={{
           position: "relative",
@@ -301,6 +267,7 @@ const MediaPlayer = forwardRef((
         )}
 
         {controls}
+        {miniPlayer}
       </Box>
     );
   }
@@ -308,6 +275,8 @@ const MediaPlayer = forwardRef((
   // ── Video: the picture, with the bar floating over its foot ────────────────
   return (
     <Box
+      ref={stageRef}
+      data-testid="player-stage"
       sx={{
         position: "relative",
         width: "100%",
@@ -316,9 +285,14 @@ const MediaPlayer = forwardRef((
         borderRadius: `${RADIUS.hero}px`,
         boxShadow: SHADOW.player,
         overflow: "hidden",
+        // Full screen: the stage is the screen, square-cornered, and the
+        // picture fills it at its own shape (objectFit: contain, below).
+        "&:fullscreen": { borderRadius: 0, display: "flex", alignItems: "stretch" },
+        "&:fullscreen > .player-frame": { aspectRatio: "auto", height: "100%" },
       }}
     >
       <Box
+        className="player-frame"
         onPointerMove={wakeControls}
         // Leaving the picture is as clear a "done with the controls" as running
         // out of time, and waiting the full delay afterwards only leaves the bar
@@ -340,7 +314,8 @@ const MediaPlayer = forwardRef((
             and stops there, so pressing a button in it cannot also toggle
             playback behind it. */}
         <Box
-          onClick={() => setPlaying((p) => !p)}
+          onClick={togglePlay}
+          onDoubleClick={fullscreen.supported ? fullscreen.toggle : undefined}
           sx={{
             position: "absolute",
             inset: 0,
@@ -407,6 +382,7 @@ const MediaPlayer = forwardRef((
           {controls}
         </Box>
       </Box>
+      {miniPlayer}
     </Box>
   );
 });

@@ -17,7 +17,7 @@
   "unsupported": "Este navegador no permite guardar clases para escuchar sin conexión. Prueba un navegador actualizado, como Chrome o Safari.",
   "emptyTitle": "Todavía no has descargado ninguna clase",
   "emptyHow": "En la página de una clase de audio o vídeo, haz clic en «Descargar» y elige «Guardar para escuchar sin conexión».",
-  "toArchive": "Al archivo",
+  "toArchive": "Al inicio",
   "removeAll": {
     "title": "Quitar todas las descargas",
     "confirm": "Quitar todo",

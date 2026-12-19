@@ -20,6 +20,7 @@ import { formatNumber } from "../../../../utilities/formatDate";
 // on the lecturer's page: the lecturer is the page's, so the field choosing one
 // is not offered and does not count as a filter.
 const ArchiveBrowser = ({ archive: a, user, canUpload, onOpenUpload, chooseCreator = true }) => {
+  "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation("archive");
   const deleteTarget = a.filteredMedia.find((i) => i.id === a.deleteTargetId);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -64,7 +65,9 @@ const ArchiveBrowser = ({ archive: a, user, canUpload, onOpenUpload, chooseCreat
             onClearTags={a.handleClearTags}
             uploadedAfter={a.dates.uploadedAfter}
             uploadedBefore={a.dates.uploadedBefore}
+            earliestDate={a.earliestDate}
             onDateFilter={a.handleDateFilter}
+            dateRangeError={a.dateRangeError}
             onClearAll={a.handleClearFilters}
           />
         }
@@ -78,7 +81,7 @@ const ArchiveBrowser = ({ archive: a, user, canUpload, onOpenUpload, chooseCreat
         <Typography variant="display" component="h2" sx={{ fontSize: 28 }}>
           {t("allItems")}
         </Typography>
-        {a.total > 0 && (
+        {a.total > 0 && !a.dateRangeError && (
           <Typography sx={{ fontSize: 14, fontWeight: 500, color: "text.secondary" }} aria-live="polite">
             {t("results", { count: a.total, formatted: formatNumber(a.total) })}
             {a.filteredMedia.length < a.total && t("showing", { n: a.filteredMedia.length })}
@@ -97,6 +100,7 @@ const ArchiveBrowser = ({ archive: a, user, canUpload, onOpenUpload, chooseCreat
         emptyActionLabel={canUpload && onOpenUpload ? t("upload") : undefined}
         onEmptyAction={onOpenUpload}
         filtered={a.hasActiveFilter}
+        problem={a.dateRangeError ? t("filter.dateOrder") : undefined}
         hasMore={a.hasMore}
         loadingMore={a.loadingMore}
         onLoadMore={a.handleLoadMore}

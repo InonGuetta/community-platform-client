@@ -44,6 +44,7 @@ vi.mock("../../../api/mediaApi", () => ({
   mediaApi: {
     tags: async () => TREE,
     creators: async () => [],
+    dateRange: async () => ({ earliest: "2024-03-05" }),
   },
 }));
 
@@ -270,6 +271,13 @@ describe("the length filter", () => {
     expect(api.hasActiveFilter).toBe(true);
   });
 
+  it("a range typed by hand goes out in seconds, and into the address in minutes", async () => {
+    await open();
+    await act(async () => api.handleDurationFilter("15-80"));
+    await waitFor(() => expect(lastRequest()).toMatchObject({ minDuration: 870, maxDuration: 4830 }));
+    await waitFor(() => expect(url()).toContain("len=15-80"));
+  });
+
   it("an open-ended range sends only its one end", async () => {
     await open("/archive?len=xlong");
     expect(lastRequest()).toMatchObject({ minDuration: 3600 });
@@ -381,5 +389,29 @@ describe("a refused edit says why, as text", () => {
     answerThunksWith(refused(ERROR_CODES.FORBIDDEN));
     await act(() => api.handleTogglePublish(ITEM));
     expect(lastToast()).toEqual({ message: messageForError({ code: ERROR_CODES.FORBIDDEN }), severity: "error" });
+  });
+});
+
+// QA 2026-11-29 §3: a reversed range went to the server, came back 400, and
+// left the previous list on screen. Now it is not asked at all.
+describe("a date range turned inside out", () => {
+  const listRequests = () => dispatch.mock.calls.map(([a]) => a).filter((a) => a?.type === "media/fetchAll");
+
+  it("is not sent, and says why", async () => {
+    await open("/archive");
+    dispatch.mockClear();
+    await act(async () => api.handleDateFilter("uploadedAfter", "2026-12-31"));
+    await act(async () => api.handleDateFilter("uploadedBefore", "2026-01-01"));
+    expect(api.dateRangeError).toBe(true);
+    expect(listRequests().some((a) => a.meta.arg.uploadedBefore === "2026-01-01")).toBe(false);
+  });
+
+  it("goes out again once it is put right", async () => {
+    await open("/archive?from=2026-12-31&to=2026-01-01");
+    expect(api.dateRangeError).toBe(true);
+    dispatch.mockClear();
+    await act(async () => api.handleDateFilter("uploadedBefore", "2026-12-31"));
+    expect(api.dateRangeError).toBe(false);
+    expect(listRequests().at(-1).meta.arg).toMatchObject({ uploadedAfter: "2026-12-31", uploadedBefore: "2026-12-31" });
   });
 });

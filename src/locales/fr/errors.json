@@ -71,6 +71,7 @@
     "PHONE_SEND_LIMIT": "Trop de codes ont été envoyés. Réessayez dans {{minutes}} minutes.",
     "PHONE_NOT_VERIFIED": "Ajoutez et vérifiez un numéro de téléphone avant d'activer les notifications par SMS",
     "SMS_FAILED": "Impossible d'envoyer un SMS pour le moment. Réessayez dans un instant.",
-    "SMS_BUDGET_EXCEEDED": "Le plafond mensuel de coût des SMS est atteint. L'envoi sera de nouveau possible le mois prochain."
+    "SMS_BUDGET_EXCEEDED": "Le plafond mensuel de coût des SMS est atteint. L'envoi sera de nouveau possible le mois prochain.",
+    "INVALID_DATE_RANGE": "La date de début est postérieure à la date de fin"
   }
 }

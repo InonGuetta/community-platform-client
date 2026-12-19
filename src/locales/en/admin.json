@@ -37,7 +37,7 @@
     "loadFailed": "The cost data cannot be loaded.",
     "title": "AI cost this month",
     "refresh": "Refresh",
-    "estimate": "An estimate from the usage OpenAI reported and its official price list. The invoice is the final number.",
+    "estimate": "An estimate from the usage the AI providers reported and their official price lists. The invoice is the final number.",
     "ofCapLabel": "{{percent}}% of the monthly cap",
     "ofCap": "Of a cap of {{cap}} · {{percent}}%",
     "capReached": "The monthly cap has been reached. New processing (transcription, summary, Hebrew correction, subheadings) is blocked until next month. The chat keeps working.",

@@ -1,7 +1,8 @@
 {
   "published": "פורסם בתאריך: ",
   "draftUploaded": "טיוטה · הועלה בתאריך: ",
-  "backToArchive": "הארכיון",
+  "uploaded": "הועלה בתאריך: ",
+  "backToArchive": "דף הבית",
   "kicker": {
     "audio": "שיעור שמע",
     "video": "שיעור וידאו",

@@ -112,3 +112,21 @@ describe("the archive in pages", () => {
     expect(store.getState().media.items.map((r) => r.id)).toEqual([2]);
   });
 });
+
+// QA 2026-11-29 §3: a refused filter left the previous list on screen, as if
+// it were this filter's answer.
+describe("a filter the server refuses", () => {
+  it("empties the list rather than leaving the previous filter's", async () => {
+    mediaApi.getAll
+      .mockResolvedValueOnce({ items: rows(1, 24), nextCursor: "c24", total: 35 })
+      .mockRejectedValueOnce({ response: { status: 400, data: { message: "bad", code: "INVALID_DATE_RANGE" } } });
+    const store = makeStore();
+    await store.dispatch(fetchAllMedia({}));
+    await store.dispatch(fetchAllMedia({ uploadedAfter: "2026-12-31", uploadedBefore: "2026-01-01" }));
+    const { media } = store.getState();
+    expect(media.status).toBe("failed");
+    expect(media.items).toEqual([]);
+    expect(media.total).toBeNull();
+    expect(media.nextCursor).toBeNull();
+  });
+});

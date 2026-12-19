@@ -26,7 +26,11 @@ import i18n from "../i18n/i18n";
 export const ERROR_CODES = {
   // Generic — the default on every AppError the server throws.
   NOT_FOUND: "NOT_FOUND",
+  // An /api path no route answers — the server's catch-all.
+  ROUTE_NOT_FOUND: "ROUTE_NOT_FOUND",
   BAD_REQUEST: "BAD_REQUEST",
+  // The archive's "uploaded from" is later than its "until".
+  INVALID_DATE_RANGE: "INVALID_DATE_RANGE",
   UNAUTHORIZED: "UNAUTHORIZED",
   FORBIDDEN: "FORBIDDEN",
   CONFLICT: "CONFLICT",
@@ -138,10 +142,14 @@ export const ERROR_CODES = {
 // middleware translates, `params` the facts its sentence needs ({ max: 20 }),
 // `message` the English fallback for the cases with no code (a thunk's own
 // default, an unrecognised failure) and what the slices store in `state.error`.
+// `status` and `requestId` ride along when there was a response, for the log
+// line (store/middleware/loggerMiddleware.js) — never shown to the reader.
 export const rejectionOf = (err, fallback) => ({
   message: err?.response?.data?.message || fallback,
   code: err?.response?.data?.code,
   ...(err?.response?.data?.params && { params: err.response.data.params }),
+  ...(err?.response?.status && { status: err.response.status }),
+  ...(err?.response?.headers?.["x-request-id"] && { requestId: err.response.headers["x-request-id"] }),
 });
 
 // ── The words ───────────────────────────────────────────────────────────────

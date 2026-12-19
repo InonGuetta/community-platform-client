@@ -1,5 +1,5 @@
 {
-  "appName": "Kol Tevuna",
+  "appName": "Kol HaYeshiva",
   "language": {
     "label": "Langue du site",
     "change": "Changer de langue"
@@ -34,11 +34,30 @@
     "title": "Un problème est survenu",
     "body": "Une erreur inattendue s'est produite au chargement de la page. Recharger la page règle généralement le problème.",
     "reload": "Recharger la page",
-    "toArchive": "Retour aux archives"
+    "toArchive": "Retour à l'accueil"
   },
   "numberField": {
     "between": "La valeur doit être comprise entre {{min}} et {{max}}",
     "atLeast": "Le minimum est {{min}}",
     "atMost": "Le maximum est {{max}}"
+  },
+  "datePicker": {
+    "from": "Du",
+    "to": "Au",
+    "clear": "Effacer",
+    "done": "Terminé",
+    "any": "Toutes les dates",
+    "choose": "Choisir une date",
+    "prevYear": "Année précédente",
+    "nextYear": "Année suivante",
+    "prevMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "time": "Heure",
+    "hour": "Heures",
+    "minute": "Minutes",
+    "open": "Ouvrir le calendrier",
+    "calendar": "Calendrier",
+    "gregorian": "Grégorien",
+    "hebrew": "Hébraïque"
   }
 }

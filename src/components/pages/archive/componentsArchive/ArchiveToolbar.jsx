@@ -44,6 +44,7 @@ const ArchiveToolbar = ({
   panel = null,
   onDismissFilters,
 }) => {
+  "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation("archive");
   const { end } = useDirection();
   const [sortAnchor, setSortAnchor] = useState(null);
@@ -58,7 +59,18 @@ const ArchiveToolbar = ({
   return (
     <>
     <Box ref={sentinelRef} aria-hidden sx={{ height: "1px", mb: "-1px", pointerEvents: "none" }} />
-    <ClickAwayListener onClickAway={() => filtersOpen && onDismissFilters?.()}>
+    {/* On mousedown, not click: a field in the panel (a Select, the date
+        picker) opens its popup on mousedown, and the popup's backdrop — in a
+        portal on <body> — is then under the pointer for the mouseup. The
+        click lands on their common ancestor, <body>, which the listener read
+        as a click outside and shut the panel the moment a field opened. A
+        mousedown inside a portal still bubbles through the React tree, so
+        the popup's own options and backdrop count as inside. */}
+    <ClickAwayListener
+      mouseEvent="onMouseDown"
+      touchEvent="onTouchStart"
+      onClickAway={() => filtersOpen && onDismissFilters?.()}
+    >
       <Box
         onKeyDown={(e) => {
           if (e.key === "Escape" && filtersOpen) onDismissFilters?.();

@@ -19,6 +19,7 @@ import { useTranslation } from "react-i18next";
 // "משתמשים" pill.
 
 const NotificationBell = ({ items, unread, anchor, open, onOpen, onClose, onSelect, onMarkAllRead }) => {
+  "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   // The panel hangs from the bell toward the end of the line — into the page,
   // not off its edge.
   const { end } = useDirection();
@@ -40,7 +41,7 @@ const NotificationBell = ({ items, unread, anchor, open, onOpen, onClose, onSele
           invisible={unread === 0}
           sx={{ "& .MuiBadge-dot": { bgcolor: "surface.danger", width: 8, height: 8, borderRadius: "50%", border: "2px solid", borderColor: "background.default", boxSizing: "content-box" } }}
         >
-          <NotificationsNoneIcon sx={{ fontSize: 20 }} />
+          <NotificationsNoneIcon sx={{ fontSize: 24 }} />
         </Badge>
       </IconButton>
     </Tooltip>

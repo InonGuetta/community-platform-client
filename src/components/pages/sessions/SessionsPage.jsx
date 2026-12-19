@@ -26,6 +26,7 @@ import useSessionsPageController from "./useSessionsPageController";
 import { sessionTypes, sessionTypeLabels } from "../../../utilities/constant";
 import { formatDateTime } from "../../../utilities/formatDate";
 import { useTranslation } from "react-i18next";
+import DateTimeField from "../../features/DatePicker/DateTimeField";
 
 // Enough of a lead that the default is a plan rather than "now", which is what
 // the unscheduled button next to it is already for.
@@ -65,6 +66,7 @@ const SessionCard = ({ title, badges, actions }) => (
 const cardsGrid = { display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", md: "1fr 1fr 1fr" } };
 
 const SessionsPage = () => {
+  "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation(["sessions", "common"]);
   const {
     rooms, upcoming, createDialogOpen, setCreateDialogOpen,
@@ -243,16 +245,13 @@ const SessionsPage = () => {
               ]}
             />
             {form.when === "later" && (
-              <TextField
+              <DateTimeField
                 label={t("create.when")}
-                type="datetime-local"
                 value={form.scheduledAt}
-                onChange={(e) => setForm((p) => ({ ...p, scheduledAt: e.target.value }))}
-                InputLabelProps={{ shrink: true }}
-                inputProps={{ min: nowInput }}
+                onChange={(scheduledAt) => setForm((p) => ({ ...p, scheduledAt }))}
+                min={nowInput}
                 error={scheduledInPast}
                 helperText={scheduledInPast ? t("create.pastTime") : undefined}
-                fullWidth
               />
             )}
           </Box>

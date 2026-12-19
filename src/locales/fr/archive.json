@@ -9,10 +9,15 @@
     "listen": "Écouter",
     "watch": "Regarder",
     "read": "Lire",
-    "details": "Détails du cours"
+    "details": "Détails du cours",
+    "kickerResume": "Reprenez où vous vous êtes arrêté · {{type}}",
+    "labelResume": "Là où vous vous êtes arrêté",
+    "resumeListen": "Continuer l'écoute",
+    "resumeWatch": "Continuer à regarder",
+    "resumeRead": "Continuer la lecture"
   },
   "tabs": {
-    "archive": "Archives",
+    "archive": "Accueil",
     "smartSearch": "Recherche approfondie intelligente"
   },
   "results_one": "Un résultat",
@@ -33,10 +38,24 @@
     "type": "Type de contenu",
     "all": "Tout",
     "creator": "Enseignant / auteur",
+    "creatorPlaceholder": "Rechercher un nom...",
+    "creatorNoMatch": "Aucun nom correspondant",
+    "creatorOpen": "Ouvrir la liste",
+    "creatorClose": "Fermer la liste",
+    "creatorClear": "Effacer le nom",
     "length": "Durée du cours",
+    "lengthCustom": "Saisie manuelle",
+    "lengthFrom": "De",
+    "lengthTo": "À",
+    "lengthAny": "Toutes les durées",
+    "lengthOrder": "La durée minimale dépasse la durée maximale",
+    "lengthMore": "Augmenter : {{field}}",
+    "lengthLess": "Diminuer : {{field}}",
     "from": "Téléversé à partir du",
     "to": "Téléversé jusqu'au",
-    "clearAll": "Tout effacer"
+    "clearAll": "Tout effacer",
+    "dateOrder": "La date de début est postérieure à la date de fin",
+    "dates": "Choisir des dates"
   },
   "selected": {
     "chosenGroup": "Étiquettes choisies pour le filtre",

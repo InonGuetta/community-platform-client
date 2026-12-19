@@ -35,7 +35,10 @@
     "seconds": "{{n}} סעק׳",
     "minutes": "{{n}} מינ׳",
     "hours": "{{h}} שעה",
-    "hoursMinutes": "{{h}} שעה {{m}} מינ׳"
+    "hoursMinutes": "{{h}} שעה {{m}} מינ׳",
+    "from": "פֿון {{from}} און העכער",
+    "upTo": "ביז {{to}}",
+    "between": "{{from}} – {{to}}"
   },
   "place": {
     "page": "ז׳ {{page}}",

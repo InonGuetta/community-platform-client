@@ -93,3 +93,14 @@ test("follows a value the parent sets", () => {
   rerender(<NumberField label="num" value={2} onChange={() => {}} />);
   expect(input().value).toBe("2");
 });
+
+// QA 2026-11-29 §11: an amount of money is not changed behind the reader's back.
+test("clampOnBlur={false} keeps an out-of-range value as typed, with the range shown", async () => {
+  render(<Harness initial="" min={10} max={100000} clampOnBlur={false} allowEmpty />);
+  const user = userEvent.setup();
+  await user.type(input(), "999999");
+  await user.tab();
+  expect(input().value).toBe("999999");
+  expect(out()).toBe("999999");
+  expect(screen.getByText("הערך חייב להיות בין 10 ל־100,000")).toBeInTheDocument();
+});

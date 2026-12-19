@@ -20,6 +20,25 @@ const REJECTED = "/rejected";
 
 const baseType = (type) => type.replace(/\/(pending|fulfilled|rejected)$/, "");
 
+// A rejection's reason as one readable line: the message, then the code, the
+// HTTP status and the request id when there are any. The payload is the object
+// rejectionOf builds, so interpolating it whole printed "[object Object]". A
+// thunk that threw (no payload) has only Redux Toolkit's serialised error.
+export const describeRejection = (action) => {
+  const payload = action?.payload;
+  if (payload && typeof payload === "object") {
+    const facts = [
+      payload.code,
+      payload.status && `HTTP ${payload.status}`,
+      payload.requestId && `req ${payload.requestId}`,
+    ].filter(Boolean);
+    const message = payload.message || action.error?.message || "unknown";
+    return facts.length ? `${message} (${facts.join(", ")})` : message;
+  }
+  if (typeof payload === "string" && payload) return payload;
+  return action?.error?.message || "unknown";
+};
+
 // requestId is Redux Toolkit's own per-thunk id — the way to tell two concurrent
 // runs of the same thunk apart, which is exactly the case that is confusing
 // without it (two media pages loading, one failing).
@@ -43,8 +62,7 @@ export const loggerMiddleware = () => (next) => (action) => {
     startedAt.delete(id);
     // A rejection is worth a warn even in a quiet build: it is the actual
     // failure, and the reason the user is about to see an error toast.
-    const reason = action.payload ?? action.error?.message ?? "unknown";
-    logger.warn(`[redux] ✕ ${baseType(type)}${took} — ${reason}`);
+    logger.warn(`[redux] ✕ ${baseType(type)}${took} — ${describeRejection(action)}`);
   } else if (debugEnabled()) {
     // Plain synchronous actions: the name alone. Guarded because these are the
     // high-frequency ones (a toast opening, a dialog toggling).

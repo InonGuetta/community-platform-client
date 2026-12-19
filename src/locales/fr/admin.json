@@ -37,7 +37,7 @@
     "loadFailed": "Les données de coût ne peuvent pas être chargées.",
     "title": "Coût de l'IA ce mois-ci",
     "refresh": "Actualiser",
-    "estimate": "Estimation d'après l'utilisation déclarée par OpenAI et sa grille tarifaire officielle. La facture fait foi.",
+    "estimate": "Estimation d'après l'utilisation déclarée par les fournisseurs d'IA et leurs grilles tarifaires officielles. La facture fait foi.",
     "ofCapLabel": "{{percent}} % du plafond mensuel",
     "ofCap": "Sur un plafond de {{cap}} · {{percent}} %",
     "capReached": "Le plafond mensuel est atteint. Tout nouveau traitement (transcription, résumé, correction de l'hébreu, intertitres) est bloqué jusqu'au mois prochain. Le chat continue de fonctionner.",

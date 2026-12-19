@@ -2,27 +2,39 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import PlayArrowRoundedIcon from "@mui/icons-material/PlayArrowRounded";
+import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
 import { useTranslation } from "react-i18next";
 import { mediaTypeLabels } from "../../../../utilities/constant";
+import { isPlayableInBar } from "../../../../store/slicesAndThunks/nowPlayingSlice/nowPlayingSlice";
 import { lengthLabel } from "../../../../utilities/durationOptions";
 import { creatorDisplayName } from "../../../../utilities/creatorPage";
-import { RADIUS, HERO, WHITE } from "../../../../theme/tokens";
+import { RADIUS, HERO, WHITE, TILE } from "../../../../theme/tokens";
 
 // The archive's banner (decision 1, step 3): the newest published lesson
-// (featuredItem.js; D-01), on an indigo gradient with rings, radius 28.
+// (featuredItem.js; D-01) or, when the reader has history, the one they left
+// last (`resuming`), on an indigo gradient with rings, radius 28.
 //
-// Both buttons open the lesson (D-02): there is no playing from the archive,
-// so "האזנה" is the way into the lesson page, worded by type — האזנה, צפייה,
-// קריאה. The whole banner opens it too, for a pointer; the buttons are the way
-// in for a keyboard.
+// The play button, worded by type — האזנה, צפייה, קריאה — plays a recording
+// or a video in the bottom player and stays on the archive (D-145; it used to
+// open the lesson page, D-02). A book is read, not played, so for one it still
+// opens the page, and its icon is a book rather than ▶. "פרטי השיעור" opens the lesson page, and so does the whole
+// banner, for a pointer; the buttons are the way in for a keyboard.
 const ACTION_KEY = { audio: "hero.listen", video: "hero.watch", text: "hero.read" };
+// Resuming says so: the media page restores the saved position by itself.
+const RESUME_KEY = { audio: "hero.resumeListen", video: "hero.resumeWatch", text: "hero.resumeRead" };
 
-const ArchiveHero = ({ item, onOpen }) => {
+const ArchiveHero = ({ item, onOpen, onPlay, resuming = false }) => {
+  "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation("archive");
   const open = () => onOpen(item.id);
   const press = (e) => {
     e.stopPropagation();
     open();
+  };
+  const pressPlay = (e) => {
+    e.stopPropagation();
+    if (onPlay && isPlayableInBar(item)) onPlay(item);
+    else open();
   };
   const typeLabel = mediaTypeLabels[item.media_type] || item.media_type;
   const length = item.media_type === "text" ? null : lengthLabel(item.duration_seconds);
@@ -31,7 +43,7 @@ const ArchiveHero = ({ item, onOpen }) => {
   return (
     <Box
       component="section"
-      aria-label={t("hero.label")}
+      aria-label={resuming ? t("hero.labelResume") : t("hero.label")}
       onClick={open}
       sx={{
         position: "relative",
@@ -71,7 +83,7 @@ const ArchiveHero = ({ item, onOpen }) => {
 
       <Box sx={{ position: "relative", height: "100%", display: "flex", flexDirection: "column", justifyContent: "flex-end", p: { xs: 3, md: 5 }, maxWidth: 672, textAlign: "start" }}>
         <Typography variant="kicker" component="p" sx={{ color: HERO.kicker, mb: 1.5 }}>
-          {t("hero.kicker", { type: typeLabel })}
+          {resuming ? t("hero.kickerResume", { type: typeLabel }) : t("hero.kicker", { type: typeLabel })}
         </Typography>
         <Typography
           variant="display"
@@ -88,11 +100,11 @@ const ArchiveHero = ({ item, onOpen }) => {
         )}
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flexWrap: "wrap" }}>
           <Button
-            onClick={press}
-            startIcon={<PlayArrowRoundedIcon />}
-            sx={{ bgcolor: WHITE, color: "text.primary", "&:hover": { bgcolor: WHITE, transform: "scale(1.03)" } }}
+            onClick={pressPlay}
+            startIcon={item.media_type === "text" ? <MenuBookRoundedIcon /> : <PlayArrowRoundedIcon />}
+            sx={{ bgcolor: WHITE, color: TILE.fabInk, "&:hover": { bgcolor: WHITE, transform: "scale(1.03)" } }}
           >
-            {t(ACTION_KEY[item.media_type] || "hero.read")}
+            {t((resuming ? RESUME_KEY : ACTION_KEY)[item.media_type] || (resuming ? "hero.resumeRead" : "hero.read"))}
           </Button>
           <Button
             onClick={press}

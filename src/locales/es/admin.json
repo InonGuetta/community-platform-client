@@ -37,7 +37,7 @@
     "loadFailed": "No se pueden cargar los datos de coste.",
     "title": "Coste de la IA este mes",
     "refresh": "Actualizar",
-    "estimate": "Estimación según el uso que informó OpenAI y su lista de precios oficial. La factura es la cifra definitiva.",
+    "estimate": "Estimación según el uso que informaron los proveedores de IA y sus listas de precios oficiales. La factura es la cifra definitiva.",
     "ofCapLabel": "{{percent}} % del límite mensual",
     "ofCap": "De un límite de {{cap}} · {{percent}} %",
     "capReached": "Se alcanzó el límite mensual. El nuevo procesamiento (transcripción, resumen, corrección del hebreo, subtítulos de sección) queda bloqueado hasta el mes que viene. El chat sigue funcionando.",

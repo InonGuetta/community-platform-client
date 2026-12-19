@@ -277,6 +277,31 @@ describe("the drawer", () => {
   });
 });
 
+// PRD MOB-1: the item is there whether or not the browser has offered to
+// install — it used to vanish wherever the app was installed already.
+describe("installing the app", () => {
+  test("with no offer from the browser, the menu's item explains how", async () => {
+    const user = userEvent.setup();
+    renderHeader("student");
+    const menu = await openAvatarMenu(user);
+    await user.click(within(menu).getByRole("menuitem", { name: "התקנת האפליקציה" }));
+    expect(await screen.findByRole("dialog", { name: "התקנת האפליקציה" })).toHaveTextContent("תפריט הדפדפן");
+  });
+
+  test("with one, it opens the browser's own dialog", async () => {
+    const event = new Event("beforeinstallprompt", { cancelable: true });
+    event.prompt = vi.fn().mockResolvedValue(undefined);
+    event.userChoice = Promise.resolve({ outcome: "accepted" });
+    window.dispatchEvent(event);
+    const user = userEvent.setup();
+    renderHeader("student");
+    const paper = await openDrawer(user);
+    await user.click(within(paper).getByRole("button", { name: "התקנת האפליקציה" }));
+    expect(event.prompt).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog", { name: "התקנת האפליקציה" })).toBeNull();
+  });
+});
+
 describe("waiting role requests (D-08)", () => {
   test("show on the avatar button's name and on the users item", async () => {
     const { notificationsApi } = await import("../../../api/notificationsApi");

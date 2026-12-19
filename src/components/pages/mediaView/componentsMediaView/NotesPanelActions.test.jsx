@@ -48,3 +48,22 @@ test("deleting sends the delete", async () => {
   fireEvent.click(screen.getByLabelText("מחיקת סימנייה"));
   await waitFor(() => expect(bookmarksApi.remove).toHaveBeenCalledWith(4));
 });
+
+// QA 2026-11-29 §4 (the owner's choice): a moment of a recording is saved with
+// words or not at all.
+test("save is off until there are words, and Enter does nothing without them", () => {
+  const onCreateBookmark = vi.fn();
+  const store = configureStore({ reducer: { bookmarks: bookmarksReducer } });
+  render(<Provider store={store}><NotesPanel bookmarks={[]} currentTime={19} onCreateBookmark={onCreateBookmark} onSeek={vi.fn()} /></Provider>);
+  const save = screen.getByRole("button", { name: "שמירה" });
+  const field = screen.getByRole("textbox");
+  expect(save).toBeDisabled();
+  fireEvent.change(field, { target: { value: "   " } });
+  expect(save).toBeDisabled();
+  fireEvent.keyDown(field, { key: "Enter" });
+  expect(onCreateBookmark).not.toHaveBeenCalled();
+  fireEvent.change(field, { target: { value: "  כאן מתחיל " } });
+  expect(save).toBeEnabled();
+  fireEvent.keyDown(field, { key: "Enter" });
+  expect(onCreateBookmark).toHaveBeenCalledWith(19, "כאן מתחיל");
+});

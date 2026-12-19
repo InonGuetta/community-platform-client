@@ -9,10 +9,15 @@
     "listen": "האזנה",
     "watch": "צפייה",
     "read": "קריאה",
-    "details": "פרטי השיעור"
+    "details": "פרטי השיעור",
+    "kickerResume": "המשך מהמקום שעצרת · {{type}}",
+    "labelResume": "המשך מהמקום שעצרת",
+    "resumeListen": "המשך האזנה",
+    "resumeWatch": "המשך צפייה",
+    "resumeRead": "המשך קריאה"
   },
   "tabs": {
-    "archive": "ארכיון",
+    "archive": "בית",
     "smartSearch": "חיפוש עומק חכם"
   },
   "results_one": "תוצאה אחת",
@@ -34,10 +39,24 @@
     "type": "סוג תוכן",
     "all": "הכל",
     "creator": "מרצה / מחבר",
+    "creatorPlaceholder": "חיפוש שם...",
+    "creatorNoMatch": "לא נמצא שם תואם",
+    "creatorOpen": "פתיחת הרשימה",
+    "creatorClose": "סגירת הרשימה",
+    "creatorClear": "ניקוי השם",
     "length": "אורך השיעור",
+    "lengthCustom": "הזנה ידנית",
+    "lengthFrom": "החל מ־",
+    "lengthTo": "עד",
+    "lengthAny": "כל אורך",
+    "lengthOrder": "אורך ההתחלה גדול מאורך הסיום",
+    "lengthMore": "הגדלה: {{field}}",
+    "lengthLess": "הקטנה: {{field}}",
     "from": "הועלה מ־",
     "to": "הועלה עד",
-    "clearAll": "ניקוי הכל"
+    "clearAll": "ניקוי הכל",
+    "dateOrder": "תאריך ההתחלה מאוחר מתאריך הסיום",
+    "dates": "בחירת תאריכים"
   },
   "selected": {
     "chosenGroup": "תגיות שנבחרו לסינון",

@@ -32,7 +32,7 @@ import { RADIUS, SHADOW, MOTION, TILE, WHITE } from "../../../theme/tokens";
 //     lecturer's name sit above that layer (position: relative, z-index 1),
 //     so each stays clickable on its own. No <a> inside an <a>.
 //   * ▶ is a picture of what the tile does, not a second control (D-02: there
-//     is no playing from the grid).
+//     is no playing from the grid). Not on a book: a book is read.
 //   * ♥ is the like (D-18), from the grid's useTileLikes.
 //   * ⋯ is download for everyone and the management actions for managers with
 //     "תצוגת מנהל" on (D-14, D-15) — see tileActions.js.
@@ -45,6 +45,9 @@ import { RADIUS, SHADOW, MOTION, TILE, WHITE } from "../../../theme/tokens";
 const fabSx = {
   position: "absolute",
   zIndex: 1,
+  // The cover lets clicks through to the stretched link (see below); its
+  // buttons take them back.
+  pointerEvents: "auto",
   width: 34,
   height: 34,
   borderRadius: "50%",
@@ -70,14 +73,16 @@ const MediaTile = ({
   item, user, showAdmin = false, liked = false, onToggleLike,
   onDelete, onTogglePublish, onEditTags, onEditDetails, onOpenCreator,
 }) => {
+  "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation("media");
   const menu = useMediaTileMenu({ item, user, showAdmin, onEditDetails, onEditTags, onTogglePublish, onDelete });
   const isVideo = item.media_type === "video";
   const { videoRef, previewing, start: startPreview, stop: stopPreview } = useVideoPreview(isVideo);
   const [popping, setPopping] = useState(false);
 
+  const isBook = item.media_type === "text";
   // A book has no length, whatever the row holds.
-  const length = item.media_type === "text" ? null : lengthLabel(item.duration_seconds);
+  const length = isBook ? null : lengthLabel(item.duration_seconds);
   const typeLabel = mediaTypeLabels[item.media_type] || item.media_type;
   const kicker = length ? t("card.kicker", { type: typeLabel, length }) : typeLabel;
   const creator = item.creator_name ? creatorDisplayName(item.creator_name) : "";
@@ -123,6 +128,12 @@ const MediaTile = ({
           className="MediaTile-cover"
           sx={{
             position: "relative",
+            // The hover lift (transform) makes the cover a stacking context, which
+            // traps its buttons' z-index under the title link's ::after — the ⋯
+            // menu could not be clicked. So the cover sits ABOVE that layer and
+            // passes clicks through to it; only its buttons catch them.
+            zIndex: 2,
+            pointerEvents: "none",
             aspectRatio: "1 / 1",
             borderRadius: `${RADIUS.cover}px`,
             overflow: "hidden",
@@ -191,19 +202,21 @@ const MediaTile = ({
             </ButtonBase>
           )}
 
-          <Box
-            className="MediaTile-play"
-            aria-hidden="true"
-            sx={{
-              position: "absolute", bottom: 10, insetInlineEnd: 10,
-              width: 42, height: 42, borderRadius: "50%",
-              bgcolor: "primary.main", color: "primary.contrastText", boxShadow: SHADOW.play,
-              display: "flex", alignItems: "center", justifyContent: "center",
-              transition: "transform .2s",
-            }}
-          >
-            <PlayArrowRoundedIcon sx={{ fontSize: 24 }} />
-          </Box>
+          {!isBook && (
+            <Box
+              className="MediaTile-play"
+              aria-hidden="true"
+              sx={{
+                position: "absolute", bottom: 10, insetInlineEnd: 10,
+                width: 42, height: 42, borderRadius: "50%",
+                bgcolor: "primary.main", color: "primary.contrastText", boxShadow: SHADOW.play,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                transition: "transform .2s",
+              }}
+            >
+              <PlayArrowRoundedIcon sx={{ fontSize: 24 }} />
+            </Box>
+          )}
         </Box>
 
         <Box sx={{ pt: 1.5, textAlign: "start" }}>
@@ -226,7 +239,7 @@ const MediaTile = ({
               underline="none"
               sx={{
                 // The stretched link: this ::after covers the whole tile.
-                "&::after": { content: '""', position: "absolute", inset: 0, borderRadius: `${RADIUS.tile}px` },
+                "&::after": { content: '""', position: "absolute", inset: 0, zIndex: 1, borderRadius: `${RADIUS.tile}px` },
                 "&:focus-visible": { outline: "none" },
                 "&:focus-visible::after": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: "2px" },
               }}
@@ -241,7 +254,7 @@ const MediaTile = ({
                 aria-label={t("card.allByCreator", { name: item.creator_name })}
                 dir="auto"
                 sx={{
-                  position: "relative", zIndex: 1,
+                  position: "relative", zIndex: 2,
                   mt: 0.25, fontSize: { xs: 13, md: 14 }, color: "text.secondary", textAlign: "start",
                   borderRadius: 1, "&:hover": { color: "text.primary", textDecoration: "underline" },
                 }}

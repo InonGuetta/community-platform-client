@@ -34,7 +34,10 @@
     "seconds": "{{n}} sec",
     "minutes": "{{n}} min",
     "hours": "{{h}} h",
-    "hoursMinutes": "{{h}} h {{m}} min"
+    "hoursMinutes": "{{h}} h {{m}} min",
+    "from": "{{from}} or longer",
+    "upTo": "Up to {{to}}",
+    "between": "{{from}} – {{to}}"
   },
   "place": {
     "page": "p. {{page}}",

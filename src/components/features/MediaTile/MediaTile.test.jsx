@@ -40,6 +40,14 @@ describe("what the tile says", () => {
     expect(screen.getByText("קריאה")).toBeInTheDocument();
   });
 
+  test("▶ is on what is played, and not on a book", () => {
+    for (const [type, marks] of [["audio", 1], ["video", 1], ["text", 0]]) {
+      const { container, unmount } = render(<MediaTile item={{ ...base, media_type: type }} />);
+      expect(container.querySelectorAll(".MediaTile-play"), type).toHaveLength(marks);
+      unmount();
+    }
+  });
+
   test("the title is a heading, and only the first tag is shown", () => {
     renderTile({ item: { ...base, tags: ["תנ״ך", "הלכה"] } });
     expect(screen.getByRole("heading", { name: "שיעור" })).toBeInTheDocument();

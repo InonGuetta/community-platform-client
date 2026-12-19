@@ -1,6 +1,6 @@
 {
   "links": {
-    "archive": "Archives",
+    "archive": "Accueil",
     "ask": "Interroger les archives",
     "myCourses": "Mes cours",
     "sessions": "Séances",
@@ -17,18 +17,21 @@
     "likes": "Contenu que j'ai aimé",
     "saved": "Contenu enregistré",
     "continue": "Reprendre",
-    "downloads": "Écoute hors ligne"
+    "downloads": "Écoute hors ligne",
+    "history": "Historique"
   },
   "shelfEmpty": {
     "likes": "Vous n'avez encore rien aimé",
     "saved": "Vous n'avez encore rien enregistré",
     "savedAllInLists": "Tout ce que vous avez enregistré est rangé dans les listes ci-dessous",
-    "continue": "Vous n'avez encore commencé aucun cours"
+    "continue": "Vous n'avez encore commencé aucun cours",
+    "history": "Vous n'avez encore ouvert aucun cours"
   },
   "shelfSubtitle": {
     "continue": "Reprenez là où vous vous êtes arrêté",
     "likes": "Tout ce que vous avez aimé",
-    "saved": "Tout ce que vous avez enregistré, au même endroit"
+    "saved": "Tout ce que vous avez enregistré, au même endroit",
+    "history": "Tout ce que vous avez consulté, du plus récent au plus ancien"
   },
   "colorMode": {
     "toDark": "Mode sombre"
@@ -56,7 +59,12 @@
     "title": "Installation sur iPhone ou iPad",
     "step1": "1. Dans Safari, touchez le bouton de partage <icon/> en bas de l'écran.",
     "step2": "2. Choisissez « Sur l'écran d'accueil ».",
-    "step3": "3. Touchez « Ajouter ». L'application apparaîtra sur l'écran d'accueil et s'ouvrira sans barre d'adresse."
+    "step3": "3. Touchez « Ajouter ». L'application apparaîtra sur l'écran d'accueil et s'ouvrira sans barre d'adresse.",
+    "browser": {
+      "title": "Installer l'application",
+      "installed": "Si l'application est déjà installée sur cet appareil : cliquez sur « Ouvrir dans l'application » dans la barre d'adresse, ou ouvrez-la depuis la liste de vos applications. Pour la réinstaller, désinstallez-la d'abord depuis le menu ⋮ de sa fenêtre.",
+      "notYet": "Sinon : ouvrez le menu du navigateur et choisissez d'installer le site en tant qu'application, ou « Ajouter à l'écran d'accueil ». Si cette option n'existe pas, essayez avec Chrome ou Edge."
+    }
   },
   "mainNav": "Navigation principale",
   "adminView": "Vue administrateur",
@@ -73,5 +81,9 @@
     "ask": "Interroger",
     "myCourses": "Cours",
     "notebook": "Carnet"
+  },
+  "fullscreen": {
+    "enter": "Plein écran",
+    "exit": "Quitter le plein écran"
   }
 }

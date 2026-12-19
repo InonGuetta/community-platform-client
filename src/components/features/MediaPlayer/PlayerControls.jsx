@@ -22,14 +22,15 @@ import CheckIcon from "@mui/icons-material/Check";
 import SpeedIcon from "@mui/icons-material/Speed";
 import ClosedCaptionIcon from "@mui/icons-material/ClosedCaption";
 import ClosedCaptionOffOutlinedIcon from "@mui/icons-material/ClosedCaptionOffOutlined";
+import FullscreenIcon from "@mui/icons-material/Fullscreen";
+import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
 import { alpha } from "@mui/material/styles";
 import { useDownloadItems } from "../DownloadMenu/downloadOptions";
 import { formatTime } from "../../../utilities/formatTime";
 import { useDirection, menuOrigins } from "../../../i18n/useDirection";
 import { SHADOW } from "../../../theme/tokens";
 import { useTranslation } from "react-i18next";
-
-const SPEED_OPTIONS = [0.5, 1, 1.5, 2];
+import { SPEED_OPTIONS } from "./usePlayback";
 
 // The player's controls, in one of two shapes (D-21, D-94):
 //
@@ -109,6 +110,8 @@ const PlayerControls = ({
   onBusyChange,
   // PRD MOB-5. The button is there only when the lesson has captions to show.
   captionsAvailable = false, captionsOn = false, onToggleCaptions,
+  // A video's full screen — the overlay's last button; absent on the card.
+  fullscreenAvailable = false, fullscreenOn = false, onToggleFullscreen,
 }) => {
   const { t } = useTranslation("media");
   const theme = useTheme();
@@ -189,7 +192,9 @@ const PlayerControls = ({
             flexShrink: 0,
             bgcolor: "primary.main",
             color: "primary.contrastText",
-            boxShadow: SHADOW.play,
+            // In the accent's own colour (D-146): the indigo glow under an
+            // orange button read as a mistake.
+            boxShadow: theme.palette.surface?.playGlow || SHADOW.play,
             "&:hover": { bgcolor: "primary.dark" },
             "& svg": { fontSize: 28 },
           }
@@ -324,6 +329,15 @@ const PlayerControls = ({
     </Tooltip>
   );
 
+  const fullscreenLabel = fullscreenOn ? t("player.exitFullscreen") : t("player.fullscreen");
+  const fullscreenButton = fullscreenAvailable && (
+    <Tooltip title={fullscreenLabel}>
+      <IconButton onClick={onToggleFullscreen} size="small" aria-label={fullscreenLabel} aria-pressed={fullscreenOn} sx={iconSx}>
+        {fullscreenOn ? <FullscreenExitIcon /> : <FullscreenIcon />}
+      </IconButton>
+    </Tooltip>
+  );
+
   const settingsMenu = (
     <Menu
       anchorEl={menuAnchor}
@@ -445,6 +459,7 @@ const PlayerControls = ({
 
       {captionsButton}
       {settingsButton}
+      {fullscreenButton}
       {settingsMenu}
     </Box>
   );

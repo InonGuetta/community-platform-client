@@ -17,7 +17,7 @@
   "unsupported": "Ce navigateur ne permet pas d'enregistrer des cours pour l'écoute hors ligne. Essayez un navigateur récent comme Chrome ou Safari.",
   "emptyTitle": "Vous n'avez encore téléchargé aucun cours",
   "emptyHow": "Sur la page d'un cours audio ou vidéo, cliquez sur « Télécharger » et choisissez « Enregistrer pour écouter hors ligne ».",
-  "toArchive": "Vers les archives",
+  "toArchive": "Vers l'accueil",
   "removeAll": {
     "title": "Retirer tous les téléchargements",
     "confirm": "Tout retirer",

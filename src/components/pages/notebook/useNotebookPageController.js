@@ -11,7 +11,7 @@ import { updateBookmark } from "../../../store/slicesAndThunks/bookmarksSlice/bo
 import { notify } from "../../../store/slicesAndThunks/snackbarSlice";
 import { isSaveShortcut } from "../../../utilities/keyboard";
 import { bookmarkNames } from "../../../utilities/noteSource";
-import { inReadingOrder } from "../../../utilities/bookmarks";
+import { inReadingOrder, bookmarkSectionsByType } from "../../../utilities/bookmarks";
 import { useNoteEditing } from "../../features/Notes/useNoteEditing";
 import { useSourceTrail } from "./useSourceTrail";
 import { useNoteBodies } from "./useNoteBodies";
@@ -20,6 +20,7 @@ import { useNotesExport } from "./useNotesExport";
 import { selectNotesState } from "../../../store/selectors/notesSelectors";
 import { selectBookmarksState } from "../../../store/selectors/bookmarksSelectors";
 import { useTranslation } from "react-i18next";
+import { useBottomChrome } from "../../layout/useBottomChrome";
 
 // Everything the notebook page DOES — what it reads from the store, what it
 // dispatches, and the state of the editors, the selection, the source window and
@@ -139,6 +140,9 @@ export const useNotebookPageController = () => {
     }
     return groups;
   }, [bookmarks, search, t]);
+
+  // The same groups, one section per kind of content, the fullest first.
+  const bookmarkSections = useMemo(() => bookmarkSectionsByType(bookmarkGroups), [bookmarkGroups]);
 
 
   // A note created or picked from the list is scrolled to the top of the view
@@ -286,11 +290,17 @@ export const useNotebookPageController = () => {
   const reportEditorWarning = (message) => dispatch(notify({ message, severity: "warning" }));
   const renameSource = (bookmarkId, name) => dispatch(updateBookmark({ id: bookmarkId, note: name }));
 
+  // The sticky index stops above the dock, and above the bottom player under
+  // it when that is open (D-145).
+  const { dockOffset } = useBottomChrome();
+
   return {
     activeNoteId,
+    dockOffset,
     allVisibleSelected,
     askSources,
     bookmarkGroups,
+    bookmarkSections,
     bookmarks,
     bookmarksStatus,
     cardNodes,

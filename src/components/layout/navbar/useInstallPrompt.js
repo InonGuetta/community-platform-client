@@ -1,28 +1,19 @@
-import { useCallback, useEffect, useState } from "react";
-import { canPromptInstall, subscribeInstall, promptInstall, isStandalone, isIos } from "../../../utilities/installPrompt";
+import { useCallback, useState } from "react";
+import { promptInstall, isStandalone, isIos } from "../../../utilities/installPrompt";
 
-// The menu's "התקנת האפליקציה" (PRD MOB-1): offered when the browser will
-// install the app, or on iOS — where installing is done by hand and the item
-// explains how — and not at all once the app is already running installed.
+// The menu's "התקנת האפליקציה" (PRD MOB-1): always there, except inside the
+// installed app itself. It opens the browser's own dialog — to install the app,
+// or to open it where it is installed already (promptInstall). Where the browser
+// has no dialog to open — iOS, and browsers that install only from their own
+// menu — it explains what to do instead (InstallHelpDialog).
 const useInstallPrompt = () => {
-  const [available, setAvailable] = useState(canPromptInstall);
-  const [iosHelpOpen, setIosHelpOpen] = useState(false);
-
-  useEffect(() => subscribeInstall(() => setAvailable(canPromptInstall())), []);
-
-  const standalone = isStandalone();
-  const ios = isIos();
-  const offer = !standalone && (available || ios);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const install = useCallback(async () => {
-    if (canPromptInstall()) {
-      await promptInstall();
-      return;
-    }
-    if (ios) setIosHelpOpen(true);
-  }, [ios]);
+    if ((await promptInstall()) === "unavailable") setHelpOpen(true);
+  }, []);
 
-  return { offer, install, iosHelpOpen, closeIosHelp: () => setIosHelpOpen(false) };
+  return { offer: !isStandalone(), install, ios: isIos(), helpOpen, closeHelp: () => setHelpOpen(false) };
 };
 
 export default useInstallPrompt;

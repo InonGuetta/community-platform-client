@@ -1,6 +1,6 @@
 {
   "links": {
-    "archive": "Archive",
+    "archive": "Home",
     "ask": "Ask the archive",
     "myCourses": "My courses",
     "sessions": "Sessions",
@@ -17,18 +17,21 @@
     "likes": "Content I liked",
     "saved": "Saved content",
     "continue": "Continue watching",
-    "downloads": "Offline listening"
+    "downloads": "Offline listening",
+    "history": "History"
   },
   "shelfEmpty": {
     "likes": "You haven't liked anything yet",
     "saved": "You haven't saved anything yet",
     "savedAllInLists": "Everything you saved is organised in the lists below",
-    "continue": "You haven't started watching a lesson yet"
+    "continue": "You haven't started watching a lesson yet",
+    "history": "You have not opened a lesson yet"
   },
   "shelfSubtitle": {
     "continue": "Pick up where you left off",
     "likes": "Everything you liked",
-    "saved": "Everything you saved, in one place"
+    "saved": "Everything you saved, in one place",
+    "history": "Everything you were in, most recent first"
   },
   "colorMode": {
     "toDark": "Dark mode"
@@ -56,7 +59,12 @@
     "title": "Installing on iPhone or iPad",
     "step1": "1. In Safari, tap the share button <icon/> at the bottom of the screen.",
     "step2": "2. Choose \"Add to Home Screen\".",
-    "step3": "3. Tap \"Add\". The app will appear on your home screen and open without the address bar."
+    "step3": "3. Tap \"Add\". The app will appear on your home screen and open without the address bar.",
+    "browser": {
+      "title": "Installing the app",
+      "installed": "If the app is already installed on this device: press \"Open in app\" in the address bar, or open it from your list of apps. To install it again, first uninstall it from the ⋮ menu in its window.",
+      "notYet": "If not yet: open the browser's menu and choose to install the site as an app, or \"Add to Home screen\". If there is no such option, try Chrome or Edge."
+    }
   },
   "mainNav": "Main navigation",
   "adminView": "Admin view",
@@ -73,5 +81,9 @@
     "ask": "Ask",
     "myCourses": "Courses",
     "notebook": "Notebook"
+  },
+  "fullscreen": {
+    "enter": "Full screen",
+    "exit": "Exit full screen"
   }
 }

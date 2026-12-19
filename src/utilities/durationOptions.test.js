@@ -1,6 +1,7 @@
 import { describe, test, expect } from "vitest";
 import {
   DURATION_OPTIONS, readDuration, durationParams, lengthApplies, lengthLabel,
+  customDuration, boundsInMinutes, durationRangeLabel,
 } from "./durationOptions";
 
 describe("the length ranges", () => {
@@ -72,5 +73,48 @@ describe("a length as a card says it", () => {
     expect(lengthLabel(null)).toBe(null);
     expect(lengthLabel(undefined)).toBe(null);
     expect(lengthLabel(0)).toBe(null);
+  });
+});
+
+describe("a range typed by hand", () => {
+  test("is written in minutes, an open end left empty", () => {
+    expect(customDuration(15, 80)).toBe("15-80");
+    expect(customDuration(90, 0)).toBe("90-");
+    expect(customDuration(0, 20)).toBe("-20");
+    expect(customDuration(0, 0)).toBe("");
+    expect(customDuration(80, 15)).toBe("");
+  });
+
+  test("is read from an address, and an unusable one is no filter", () => {
+    for (const value of ["15-80", "90-", "-20", "20-20"]) expect(readDuration(value)).toBe(value);
+    for (const value of ["-", "0-0", "80-15", "a-5", "1.5-9", "900", "5-6-7"]) expect(readDuration(value)).toBe("");
+    expect(readDuration("5-99999")).toBe("5-1439");
+  });
+
+  // A card rounds to the minute, so the ends are the cards' minutes.
+  test("takes exactly the recordings whose card says a length in it", () => {
+    const { minDuration, maxDuration } = durationParams("20-20");
+    expect([minDuration, maxDuration]).toEqual([1170, 1230]);
+    expect(lengthLabel(minDuration)).toBe("20 דק׳");
+    expect(lengthLabel(maxDuration - 1)).toBe("20 דק׳");
+    expect(lengthLabel(minDuration - 1)).toBe("19 דק׳");
+    expect(lengthLabel(maxDuration)).toBe("21 דק׳");
+    expect(durationParams("1-")).toEqual({ minDuration: 60 });
+    expect(durationParams("-80")).toEqual({ maxDuration: 4830 });
+  });
+
+  test("starts from the range already chosen", () => {
+    expect(boundsInMinutes("medium")).toEqual({ from: 15, to: 30 });
+    expect(boundsInMinutes("xlong")).toEqual({ from: 60, to: 0 });
+    expect(boundsInMinutes("15-80")).toEqual({ from: 15, to: 80 });
+    expect(boundsInMinutes("")).toEqual({ from: 0, to: 0 });
+  });
+
+  test("is said in the cards' words", () => {
+    expect(durationRangeLabel(15, 80)).toBe("15 דק׳ – 1 שע׳ 20 דק׳");
+    expect(durationRangeLabel(60, 0)).toBe("מ־1 שע׳ ומעלה");
+    expect(durationRangeLabel(0, 20)).toBe("עד 20 דק׳");
+    expect(durationRangeLabel(20, 20)).toBe("20 דק׳");
+    expect(durationRangeLabel(0, 0)).toBe("");
   });
 });

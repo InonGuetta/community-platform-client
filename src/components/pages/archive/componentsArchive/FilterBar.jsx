@@ -1,14 +1,12 @@
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Collapse from "@mui/material/Collapse";
-import MenuItem from "@mui/material/MenuItem";
-import TextField from "@mui/material/TextField";
 import Divider from "@mui/material/Divider";
 import TagDrilldown from "./TagDrilldown";
 import SelectedTags from "./SelectedTags";
 import SectionCard from "../../../features/SectionCard/SectionCard";
+import CreatorField from "./CreatorField";
 import LengthField from "./LengthField";
-import { creatorDisplayName } from "../../../../utilities/creatorPage";
 import { activeFilterCount } from "./filterCount";
 import { HEADER_HEIGHT } from "../../../layout/shellGeometry";
 import { useTranslation } from "react-i18next";
@@ -77,18 +75,7 @@ const FilterBar = ({
           {/* Hidden when there is nothing to choose between — one creator makes
               this a control with a single option, which is noise. */}
           {knownCreators.length > 1 && (
-            <TextField
-              select
-              size="small"
-              value={creatorFilter}
-              onChange={(e) => onCreatorFilter(e.target.value)}
-              label={t("filter.creator")}
-            >
-              <MenuItem value="">{t("filter.all")}</MenuItem>
-              {knownCreators.map((name) => (
-                <MenuItem key={name} value={name}>{creatorDisplayName(name)}</MenuItem>
-              ))}
-            </TextField>
+            <CreatorField value={creatorFilter} names={knownCreators} onChange={onCreatorFilter} />
           )}
 
           {/* How long a recording runs. Not offered with only "קריאה" chosen —

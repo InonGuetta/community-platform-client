@@ -271,6 +271,13 @@ describe("the length filter", () => {
     expect(api.hasActiveFilter).toBe(true);
   });
 
+  it("a range typed by hand goes out in seconds, and into the address in minutes", async () => {
+    await open();
+    await act(async () => api.handleDurationFilter("15-80"));
+    await waitFor(() => expect(lastRequest()).toMatchObject({ minDuration: 870, maxDuration: 4830 }));
+    await waitFor(() => expect(url()).toContain("len=15-80"));
+  });
+
   it("an open-ended range sends only its one end", async () => {
     await open("/archive?len=xlong");
     expect(lastRequest()).toMatchObject({ minDuration: 3600 });

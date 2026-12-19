@@ -31,11 +31,11 @@ describe("the length field", () => {
     return { onDurationFilter };
   };
 
-  test("offers the four ranges and reports the one chosen", () => {
+  test("offers the four ranges, typing one, and reports the one chosen", () => {
     const { onDurationFilter } = openPanel();
     fireEvent.mouseDown(screen.getByRole("combobox", { name: /^אורך השיעור/ }));
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
-      "הכל", "0–15 דקות", "15–30 דקות", "30–60 דקות", "מעל 60 דקות",
+      "הכל", "0–15 דקות", "15–30 דקות", "30–60 דקות", "מעל 60 דקות", "הזנה ידנית",
     ]);
     fireEvent.click(screen.getByRole("option", { name: "30–60 דקות" }));
     expect(onDurationFilter).toHaveBeenCalledWith("long");

@@ -1,7 +1,8 @@
 import { mediaTypes } from "./constant";
 import i18n from "../i18n/i18n";
 
-// The archive's length filter: four ranges, chosen one at a time.
+// The archive's length filter: four ranges, chosen one at a time, or a range
+// typed by hand (the owner, 2026-12-19; see customDuration below).
 //
 // Each range is sent as `minDuration` / `maxDuration` in seconds — the server's
 // lib/validate.js durationRangeFilter, min inclusive and max exclusive — so the
@@ -34,14 +35,67 @@ export const DURATION_OPTIONS = [
 
 const BY_VALUE = new Map(DURATION_OPTIONS.map((option) => [option.value, option]));
 
+// ── A range typed by hand ───────────────────────────────────────────────────
+//
+// Whole minutes, "from-to", either end open: `len=15-80`, `len=90-`, `len=-20`.
+// Minutes and not seconds because that is what was typed and what a card says,
+// and because a shared link is read by people.
+
+/** The longest length the fields hold: 23:59. */
+export const MAX_CUSTOM_MINUTES = 24 * 60 - 1;
+
+const CUSTOM = /^(\d{0,5})-(\d{0,5})$/;
+
+/** Any number of minutes brought into what the fields can hold. */
+export const clampMinutes = (minutes) =>
+  Math.min(MAX_CUSTOM_MINUTES, Math.max(0, Math.trunc(Number(minutes)) || 0));
+
+/** A range the wrong way round, which would match nothing. 0 is an open end. */
+export const durationReversed = (from, to) => Boolean(from && to && from > to);
+
+/** The value for a range of minutes, 0 being an open end. "" when it asks nothing. */
+export const customDuration = (from, to) => {
+  const [low, high] = [clampMinutes(from), clampMinutes(to)];
+  if ((!low && !high) || durationReversed(low, high)) return "";
+  return `${low || ""}-${high || ""}`;
+};
+
+/** `{ from, to }` in minutes when the value is a range typed by hand, else null. */
+export const customBounds = (value) => {
+  const match = CUSTOM.exec(value || "");
+  return match && { from: clampMinutes(match[1]), to: clampMinutes(match[2]) };
+};
+
+/** Where the hand-typed fields start from: the range already chosen, whichever kind. */
+export const boundsInMinutes = (value) => {
+  const option = BY_VALUE.get(value);
+  if (option) return { from: (option.min ?? 0) / MINUTE, to: (option.max ?? 0) / MINUTE };
+  return customBounds(value) ?? { from: 0, to: 0 };
+};
+
 /** A range from outside — an address — reduced to one the field can show, or "". */
-export const readDuration = (value) => (BY_VALUE.has(value) ? value : "");
+export const readDuration = (value) => {
+  if (BY_VALUE.has(value)) return value;
+  const custom = customBounds(value);
+  return custom ? customDuration(custom.from, custom.to) : "";
+};
 
 /**
  * The request parameters for a chosen range: `{ minDuration?, maxDuration? }`,
  * or nothing at all when no range is chosen.
+ *
+ * A hand-typed range includes both its ends AS A CARD SAYS THEM: a card rounds
+ * to the minute (lengthLabel), so "up to 20" takes every recording labelled
+ * "20 min", and "20 to 20" is exactly those. Nothing under a minute is "from 1".
  */
 export const durationParams = (value) => {
+  const custom = customBounds(value);
+  if (custom) {
+    return {
+      ...(custom.from > 0 && { minDuration: Math.max(MINUTE, custom.from * MINUTE - MINUTE / 2) }),
+      ...(custom.to > 0 && { maxDuration: custom.to * MINUTE + MINUTE / 2 }),
+    };
+  }
   const option = BY_VALUE.get(value);
   if (!option) return {};
   return {
@@ -70,4 +124,15 @@ export const lengthLabel = (seconds) => {
   return rest === 0
     ? i18n.t("format:duration.hours", { h: hours })
     : i18n.t("format:duration.hoursMinutes", { h: hours, m: rest });
+};
+
+/**
+ * A range of minutes in words, 0 being an open end: "15 דק׳ – 1 שע׳ 20 דק׳",
+ * "מ־1 שע׳ ומעלה", "עד 20 דק׳". "" when both ends are open.
+ */
+export const durationRangeLabel = (from, to) => {
+  const [low, high] = [lengthLabel(from * MINUTE), lengthLabel(to * MINUTE)];
+  if (low && high) return from === to ? low : i18n.t("format:duration.between", { from: low, to: high });
+  if (low) return i18n.t("format:duration.from", { from: low });
+  return high ? i18n.t("format:duration.upTo", { to: high }) : "";
 };

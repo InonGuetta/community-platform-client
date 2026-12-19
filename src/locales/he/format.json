@@ -34,7 +34,10 @@
     "seconds": "{{n}} שנ׳",
     "minutes": "{{n}} דק׳",
     "hours": "{{h}} שע׳",
-    "hoursMinutes": "{{h}} שע׳ {{m}} דק׳"
+    "hoursMinutes": "{{h}} שע׳ {{m}} דק׳",
+    "from": "מ־{{from}} ומעלה",
+    "upTo": "עד {{to}}",
+    "between": "{{from}} – {{to}}"
   },
   "place": {
     "page": "עמ׳ {{page}}",

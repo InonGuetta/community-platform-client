@@ -7,7 +7,7 @@ import Divider from "@mui/material/Divider";
 import TagDrilldown from "./TagDrilldown";
 import SelectedTags from "./SelectedTags";
 import SectionCard from "../../../features/SectionCard/SectionCard";
-import { DURATION_OPTIONS } from "../../../../utilities/durationOptions";
+import LengthField from "./LengthField";
 import { creatorDisplayName } from "../../../../utilities/creatorPage";
 import { activeFilterCount } from "./filterCount";
 import { HEADER_HEIGHT } from "../../../layout/shellGeometry";
@@ -95,18 +95,7 @@ const FilterBar = ({
               a book has no length — and choosing one leaves books out, which
               the server decides; see utilities/durationOptions.js. */}
           {lengthOffered && (
-            <TextField
-              select
-              size="small"
-              value={durationRange}
-              onChange={(e) => onDurationFilter?.(e.target.value)}
-              label={t("filter.length")}
-            >
-              <MenuItem value="">{t("filter.all")}</MenuItem>
-              {DURATION_OPTIONS.map((option) => (
-                <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>
-              ))}
-            </TextField>
+            <LengthField value={durationRange} onChange={(value) => onDurationFilter?.(value)} />
           )}
 
           {/* "בחירת תאריכים": one field that opens two calendars, "ממתי" and

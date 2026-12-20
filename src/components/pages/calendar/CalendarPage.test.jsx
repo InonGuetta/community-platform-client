@@ -120,7 +120,19 @@ describe("the calendar page", () => {
     expect(screen.getAllByText("הדלקת נרות 30 דקות לפני השקיעה").length).toBeGreaterThan(0);
     unmount();
     renderPage();
-    expect(screen.getByRole("combobox", { name: "עיר" })).toHaveTextContent("חיפה");
+    expect(screen.getByRole("combobox", { name: "עיר" })).toHaveValue("חיפה");
+  });
+
+  it("finds a city by part of its name, however it is spelled", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    const field = screen.getByRole("combobox", { name: "עיר" });
+    await user.clear(field);
+    await user.type(field, "קרית ש");
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["קריית שמונה"]);
+    await user.keyboard("{Enter}");
+    expect(field).toHaveValue("קריית שמונה");
+    expect(localStorage.getItem("zmanimCity")).toBe("kiryatShmona");
   });
 
   it("follows לוח אור החיים when it is chosen, says how each time is reckoned, and remembers it", async () => {

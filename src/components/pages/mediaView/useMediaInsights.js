@@ -240,6 +240,10 @@ const useMediaInsights = (mediaId, media) => {
     generatingHeadings, generateHeadings,
     generatingSummary, generateSummary,
     scanningBook, startBookScan,
+    // A summary asked for, or being written. A book scan replaces the text that
+    // summary reads, so neither starts while the other runs — the server
+    // refuses it too (ALREADY_QUEUED); this keeps the button from offering it.
+    summarizing: generatingSummary || (IN_FLIGHT_STATUSES.has(transcriptStatus) && !pollingStalled),
     canScanBook: isText && media?.file_ext === "pdf" && canEditTranscript,
     isText, keyPointHeadings, canEditTranscript, canGenerateHeadings,
     pollingStalled, retryPolling,

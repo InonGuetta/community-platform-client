@@ -56,6 +56,9 @@ const AISummaryPanel = ({
   // Whether "סריקת הספר" is offered under this panel: a PDF book, to whoever
   // may edit it (useMediaInsights). The low-quality notice points at it.
   canScanBook = false,
+  // The book is being scanned: the scan writes a new summary when it ends, and
+  // a summary started now would read the text it is replacing.
+  scanning = false,
   generating = false,
   onGenerate,
   // Polling gives up after a fixed window. That is surfaced in the transcript
@@ -197,7 +200,7 @@ const AISummaryPanel = ({
           variant={summary ? "soft" : "contained"}
           size="small"
           onClick={onGenerate}
-          disabled={running}
+          disabled={running || scanning}
           startIcon={running ? <CircularProgress size={14} color="inherit" /> : null}
           sx={{ alignSelf: "flex-start" }}
         >

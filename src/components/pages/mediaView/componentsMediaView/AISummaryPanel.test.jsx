@@ -144,3 +144,10 @@ describe("the hint on a book whose text reads badly", () => {
     expect(hint()).toBeNull();
   });
 });
+
+// …and the reverse: the scan writes the summary itself when it ends.
+test("while the book is being scanned, the summary button waits", () => {
+  const onGenerate = vi.fn();
+  render(<AISummaryPanel transcript={{ status: "done", ai_summary: "s" }} isText canGenerate canScanBook scanning onGenerate={onGenerate} />);
+  expect(screen.getByRole("button", { name: i18n.t("lesson:summary.regenerate") })).toBeDisabled();
+});

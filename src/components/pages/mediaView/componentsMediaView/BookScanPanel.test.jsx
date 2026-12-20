@@ -36,3 +36,12 @@ test("finished: no button — unless a better model has been chosen since", () =
   show({ book_scan_status: "done", book_scan_outdated: true });
   expect(screen.getByRole("button")).toBeInTheDocument();
 });
+
+// A scan replaces the text a summary reads: it waits while one is written.
+test("while a summary is being written, the scan waits", () => {
+  const onScan = vi.fn();
+  render(<BookScanPanel transcript={{ status: "analyzing" }} scanning={false} summarizing onScan={onScan} />);
+  fireEvent.click(screen.getByRole("button"));
+  expect(screen.getByRole("button")).toBeDisabled();
+  expect(onScan).not.toHaveBeenCalled();
+});

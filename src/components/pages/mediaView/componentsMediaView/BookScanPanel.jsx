@@ -10,7 +10,10 @@ import { messageForError } from "../../../../utilities/apiError";
 // their pictures, so that highlighting the print copies the right words. At the
 // foot of the summary tab, because it is the text the summary is written from —
 // and a scan writes the summary again.
-const BookScanPanel = ({ transcript, scanning, onScan }) => {
+//
+// `summarizing`: a summary is being written from the text a scan would replace,
+// so the button waits for it (the server refuses it meanwhile, ALREADY_QUEUED).
+const BookScanPanel = ({ transcript, scanning, summarizing = false, onScan }) => {
   "use no memo"; // messageForError reads i18next outside useTranslation's t while rendering
   const { t } = useTranslation("lesson");
   const pages = transcript?.book_scan_pages ?? 0;
@@ -51,7 +54,7 @@ const BookScanPanel = ({ transcript, scanning, onScan }) => {
       )}
 
       {!scanning && (!finished || outdated) && (
-        <Button variant="soft" size="small" onClick={onScan} sx={{ alignSelf: "flex-start" }}>
+        <Button variant="soft" size="small" onClick={onScan} disabled={summarizing} sx={{ alignSelf: "flex-start" }}>
           {failed && done > 0 ? t("bookScan.resume") : t("bookScan.start")}
         </Button>
       )}

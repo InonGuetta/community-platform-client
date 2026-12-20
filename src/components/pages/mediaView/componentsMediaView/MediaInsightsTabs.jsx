@@ -46,7 +46,7 @@ const MediaInsightsTabs = ({
     canEditTranscript, canGenerateHeadings,
     generatingHeadings, generateHeadings,
     generatingSummary, generateSummary,
-    canScanBook, scanningBook, startBookScan,
+    canScanBook, scanningBook, startBookScan, summarizing,
     pollingStalled, retryPolling,
   } = insights;
 
@@ -106,6 +106,7 @@ const MediaInsightsTabs = ({
             // existing button in the transcript tab.
             canGenerate={canEditTranscript && isText}
             canScanBook={canScanBook}
+            scanning={scanningBook}
             generating={generatingSummary}
             onGenerate={generateSummary}
             pollingStalled={pollingStalled}
@@ -115,7 +116,7 @@ const MediaInsightsTabs = ({
         )}
         {activeKey === "summary" && tagSuggestionsPanel}
         {activeKey === "summary" && canScanBook && (
-          <BookScanPanel transcript={transcript} scanning={scanningBook} onScan={startBookScan} />
+          <BookScanPanel transcript={transcript} scanning={scanningBook} summarizing={summarizing} onScan={startBookScan} />
         )}
         {activeKey === "chapters" && (
           <ChaptersPanel

@@ -1,0 +1,57 @@
+import Box from "@mui/material/Box";
+import MenuItem from "@mui/material/MenuItem";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import { useTranslation } from "react-i18next";
+import PageHeader from "../../features/PageHeader/PageHeader";
+import { longDateLabel } from "../../../utilities/calendar";
+import { hebrewDateLabel } from "../../../utilities/hebrewCalendar";
+import { CITIES } from "../../../utilities/zmanim";
+import DayPanel from "./DayPanel";
+import MonthBoard from "./MonthBoard";
+import ShabbatCard from "./ShabbatCard";
+import { useCalendarPageController } from "./useCalendarPageController";
+
+// The Jewish calendar (the owner, 2026-12-20): Hebrew and Gregorian dates side
+// by side, the holidays as kept in Israel, the day's halachic times, and when
+// Shabbat comes in and goes out. All of it is computed in the browser
+// (utilities/jewishHolidays.js, zmanim.js), for the city chosen here.
+const CalendarPage = () => {
+  "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
+  const { t } = useTranslation("calendar");
+  const c = useCalendarPageController();
+
+  return (
+    <Box>
+      <PageHeader
+        kicker={t("kicker")}
+        title={hebrewDateLabel(c.today)}
+        subtitle={
+          <>
+            {longDateLabel(c.today)}
+            {c.afterSunset && (
+              <Box component="span" sx={{ display: "block", fontSize: 16, mt: 0.5 }}>
+                {t("afterSunset", { date: hebrewDateLabel(c.afterSunset) })}
+              </Box>
+            )}
+          </>
+        }
+        actions={
+          <TextField select label={t("city")} value={c.city.id} onChange={(e) => c.chooseCity(e.target.value)} sx={{ minWidth: 200 }}>
+            {CITIES.map(({ id }) => (
+              <MenuItem key={id} value={id}>{t(`cities.${id}`)}</MenuItem>
+            ))}
+          </TextField>
+        }
+      />
+      <ShabbatCard shabbat={c.shabbat} city={c.city} />
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.9fr) minmax(0, 1fr)" }, gap: 3, alignItems: "start", mt: 3 }}>
+        <MonthBoard board={c.board} today={c.today} />
+        <DayPanel day={c.day} city={c.city} />
+      </Box>
+      <Typography sx={{ mt: 3, fontSize: 14, color: "text.secondary" }}>{t("disclaimer")}</Typography>
+    </Box>
+  );
+};
+
+export default CalendarPage;

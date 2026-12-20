@@ -4,7 +4,7 @@ import { pageWidthFor, maxWidthOf } from "./pageWidth";
 // Decision 7 / part B "Layout": which pages are 1180 and which 1080 (D-13).
 
 test("grids, two columns and wide tables are wide", () => {
-  for (const path of ["/archive", "/continue", "/likes", "/saved", "/saved/lists/3", "/creators/x", "/notebook", "/media/9", "/users", "/admin"]) {
+  for (const path of ["/archive", "/continue", "/likes", "/saved", "/saved/lists/3", "/creators/x", "/notebook", "/media/9", "/users", "/admin", "/calendar"]) {
     expect(pageWidthFor(path), path).toBe("wide");
   }
 });

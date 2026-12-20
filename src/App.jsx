@@ -35,6 +35,7 @@ import UsersPage from "./components/pages/users/UsersPage";
 import CoursesPage from "./components/pages/courses/CoursesPage";
 import MyCoursesPage from "./components/pages/courses/MyCoursesPage";
 import AdminDashboard from "./components/pages/admin/AdminDashboard";
+import CalendarPage from "./components/pages/calendar/CalendarPage";
 import DonatePage from "./components/pages/donate/DonatePage";
 import AskArchivePage from "./components/pages/askArchive/AskArchivePage";
 import DonateResultPage from "./components/pages/donate/DonateResultPage";
@@ -264,6 +265,7 @@ const App = () => {
               the reader's progress. The lecturer arranges the order here too. */}
           <Route path="/my-courses/:id" element={<ProtectedRoute><CourseTrackPage /></ProtectedRoute>} />
           <Route path="/admin" element={<ProtectedRoute allowedRoles={["admin"]}><AdminDashboard /></ProtectedRoute>} />
+          <Route path="/calendar" element={<ProtectedRoute><CalendarPage /></ProtectedRoute>} />
           <Route path="/donate" element={<ProtectedRoute><DonatePage /></ProtectedRoute>} />
           {/* Where Stripe returns a donor after their bank's check (PRD PAY-1). */}
           <Route path="/donate/result" element={<ProtectedRoute><DonateResultPage /></ProtectedRoute>} />

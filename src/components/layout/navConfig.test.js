@@ -9,8 +9,8 @@ import { PERSONAL_SHELVES } from "./personalShelves";
 
 const ids = (items) => items.map((item) => item.id);
 
-test("the five primary links, in the header's order", () => {
-  expect(PRIMARY_LINKS.map((l) => l.to)).toEqual(["/archive", "/ask", "/my-courses", "/sessions", "/donate"]);
+test("the six primary links, in the header's order", () => {
+  expect(PRIMARY_LINKS.map((l) => l.to)).toEqual(["/archive", "/ask", "/my-courses", "/sessions", "/calendar", "/donate"]);
 });
 
 test("the dock is three of them", () => {

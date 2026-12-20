@@ -1,11 +1,10 @@
 import Box from "@mui/material/Box";
 import ButtonBase from "@mui/material/ButtonBase";
-import IconButton from "@mui/material/IconButton";
 import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
-import DirectionalIcon from "../DirectionalIcon/DirectionalIcon";
 import { weekdayLetters, weekStartFor, todayIso } from "../../../utilities/calendar";
-import { GREGORIAN } from "./calendarSystems";
+import { clampView, GREGORIAN } from "./calendarSystems";
+import Stepper from "./Stepper";
 
 // One month of the site's date picker (the owner's design, 2026-12-03): a
 // title ("ממתי"), the year and the month each with its own arrows, the
@@ -21,20 +20,6 @@ import { GREGORIAN } from "./calendarSystems";
 // arrows go: a year back from March with November the first month lands on
 // November, and the arrow at the edge is greyed out.
 
-const Stepper = ({ label, onPrev, onNext, prevLabel, nextLabel, prevDisabled = false, nextDisabled = false }) => (
-  <Box sx={{ display: "flex", alignItems: "center", gap: 0.25 }}>
-    <IconButton size="small" onClick={onPrev} disabled={prevDisabled} aria-label={prevLabel} sx={{ color: "text.secondary" }}>
-      <DirectionalIcon toward="back" shape="chevron" fontSize="small" />
-    </IconButton>
-    <Typography component="span" sx={{ fontSize: 16, fontWeight: 700, minWidth: 56, textAlign: "center" }} aria-live="polite">
-      {label}
-    </Typography>
-    <IconButton size="small" onClick={onNext} disabled={nextDisabled} aria-label={nextLabel} sx={{ color: "text.secondary" }}>
-      <DirectionalIcon toward="forward" shape="chevron" fontSize="small" />
-    </IconButton>
-  </Box>
-);
-
 const MonthCalendar = ({ title, view, onView, value = "", onSelect, isDisabled = () => false, rangeFrom = "", rangeTo = "", minMonth = null, maxMonth = null, system = GREGORIAN }) => {
   "use no memo"; // month and weekday names come from Intl in i18next's language (calendar.js) while rendering: compiled, they would keep the old one
   const { t, i18n } = useTranslation("common");
@@ -45,11 +30,7 @@ const MonthCalendar = ({ title, view, onView, value = "", onSelect, isDisabled =
   const { key } = system;
   const atStart = Boolean(minMonth) && key(view) <= key(minMonth);
   const atEnd = Boolean(maxMonth) && key(view) >= key(maxMonth);
-  const move = (target) => {
-    if (minMonth && key(target) < key(minMonth)) return onView(minMonth);
-    if (maxMonth && key(target) > key(maxMonth)) return onView(maxMonth);
-    return onView(target);
-  };
+  const move = (target) => onView(clampView(system, target, minMonth, maxMonth));
   const monthLabel = system.monthLabel(view);
   const yearLabel = system.yearLabel(view);
 

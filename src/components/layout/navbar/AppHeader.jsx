@@ -28,7 +28,7 @@ import { BrandWaveIcon } from "./dockIcons";
 // owner's request). At the start the brand; in the
 // middle of the bar the places everyone browses, "ארכיון" to "תרומה", centred
 // on the bar itself rather than pushed against the brand; at the end the full
-// screen button, the bell and the avatar, which opens the avatar menu. Below md the five links
+// screen button, the bell and the avatar, which opens the avatar menu. Below md the six links
 // give way to a hamburger that opens the side drawer — the only menu on a phone
 // (decision 2). Everything else the old bar held (the personal shelves, the
 // management links, the language, the colour mode, installing, signing out) is
@@ -144,7 +144,7 @@ const PendingHeader = () => (
 const PrimaryLinks = ({ links, pathname }) => {
   const { t } = useTranslation("nav");
   return (
-    <Box component="nav" aria-label={t("mainNav")} sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", justifyContent: "center", gap: { md: 3, lg: 4 } }}>
+    <Box component="nav" aria-label={t("mainNav")} sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", justifyContent: "center", gap: { md: 2, lg: 4 } }}>
       {links.map((link) => {
         const active = isActive(link, pathname);
         return (
@@ -154,7 +154,8 @@ const PrimaryLinks = ({ links, pathname }) => {
             to={link.to}
             aria-current={active ? "page" : undefined}
             sx={{
-              fontSize: 18,
+              // Six links in French are wider than a 900px bar has room for at 18.
+              fontSize: { md: 16, lg: 18 },
               whiteSpace: "nowrap",
               textDecoration: "none",
               color: active ? "text.primary" : "surface.ink2",

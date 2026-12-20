@@ -78,4 +78,8 @@ test("worded in Hebrew with letters, in English with digits", async () => {
   expect(hebrewDateLabel("2026-09-26")).toBe("15 Tishri 5787");
   expect(hebrewMonthGrid("2026-09-12", 0)[6].day).toBe(1);
   expect(hebrewDateLabel("")).toBe("");
+  for (const language of ["fr", "es"]) {
+    await i18n.changeLanguage(language);
+    expect(hebrewDateLabel("2026-09-26"), language).toMatch(/5787$/);
+  }
 });

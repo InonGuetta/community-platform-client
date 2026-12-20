@@ -1,0 +1,47 @@
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import { useTranslation } from "react-i18next";
+import SectionCard from "../../features/SectionCard/SectionCard";
+import { longDateLabel } from "../../../utilities/calendar";
+import { addDays } from "../../../utilities/hebrewCalendar";
+import { formatZman } from "../../../utilities/zmanim";
+
+const Time = ({ label, time, date, note }) => (
+  <Box component="li" sx={{ minWidth: 0 }}>
+    <Typography sx={{ fontSize: 15, fontWeight: 600, color: "text.secondary" }}>{label}</Typography>
+    <Typography variant="display" component="p" sx={{ fontSize: { xs: 32, md: 44 }, my: 0.5 }}>{formatZman(time.at, time.roundUp)}</Typography>
+    <Typography sx={{ fontSize: 14 }}>{date}</Typography>
+    <Typography sx={{ fontSize: 13, color: "text.secondary" }}>{note}</Typography>
+  </Box>
+);
+
+// This week's Shabbat: in, out, and out by Rabbenu Tam. When a holiday touches
+// it, the whole stretch of holy days (shabbatOf), and the card says so.
+const ShabbatCard = ({ shabbat, city }) => {
+  "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
+  const { t } = useTranslation("calendar");
+  const alone = shabbat.eve === addDays(shabbat.shabbat, -1) && shabbat.last === shabbat.shabbat;
+  const context = alone ? undefined : "holiday";
+
+  return (
+    <SectionCard title={t("shabbat.title", { context })}>
+      <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" }, gap: { xs: 2, sm: 3 } }}>
+        <Time
+          label={t("shabbat.begins", { context })}
+          time={shabbat.begins}
+          date={longDateLabel(shabbat.eve)}
+          note={t("shabbat.beginsNote", { minutes: city.candles })}
+        />
+        <Time label={t("shabbat.ends", { context })} time={shabbat.ends} date={longDateLabel(shabbat.last)} note={t("shabbat.endsNote")} />
+        <Time
+          label={t("shabbat.endsRabbenuTam", { context })}
+          time={shabbat.endsRabbenuTam}
+          date={longDateLabel(shabbat.last)}
+          note={t("shabbat.endsRabbenuTamNote")}
+        />
+      </Box>
+    </SectionCard>
+  );
+};
+
+export default ShabbatCard;

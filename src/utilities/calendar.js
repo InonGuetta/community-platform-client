@@ -71,3 +71,11 @@ export const shortDateLabel = (iso) => {
   return new Intl.DateTimeFormat(intlLocale(), { day: "numeric", month: "short", year: "numeric" })
     .format(new Date(parts.year, parts.month - 1, parts.day, 12));
 };
+
+// "יום ראשון, 20 בדצמבר 2026".
+export const longDateLabel = (iso) => {
+  const parts = parseIso(iso);
+  if (!parts) return "";
+  return new Intl.DateTimeFormat(intlLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+    .format(new Date(parts.year, parts.month - 1, parts.day, 12));
+};

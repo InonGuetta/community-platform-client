@@ -92,9 +92,9 @@ const openDrawer = async (user = userEvent.setup()) => {
 const drawerHrefs = (paper) => within(paper).getAllByRole("link").map((a) => a.getAttribute("href"));
 
 describe("the header", () => {
-  test("holds the brand and exactly the five places everyone browses", () => {
+  test("holds the brand and exactly the six places everyone browses", () => {
     renderHeader("admin");
-    expect(headerLinks()).toEqual(["/archive", "/archive", "/ask", "/my-courses", "/sessions", "/donate"]);
+    expect(headerLinks()).toEqual(["/archive", "/archive", "/ask", "/my-courses", "/sessions", "/calendar", "/donate"]);
   });
 
   test("the page you are on is marked, and the course management page marks nothing", () => {
@@ -238,8 +238,8 @@ describe("מצב כהה", () => {
 
 describe("the drawer", () => {
   // Decision 3: the drawer and the avatar menu are one list. Every place the
-  // menu offers is in the drawer, and the drawer adds the five primary links.
-  test("offers everything the avatar menu does, plus the five primary links", async () => {
+  // menu offers is in the drawer, and the drawer adds the six primary links.
+  test("offers everything the avatar menu does, plus the six primary links", async () => {
     const user = userEvent.setup();
     renderHeader("admin");
     const fromMenu = new Set(menuHrefs(await openAvatarMenu(user)));
@@ -247,7 +247,7 @@ describe("the drawer", () => {
 
     const fromDrawer = new Set(drawerHrefs(await openDrawer(user)));
     for (const href of fromMenu) expect(fromDrawer, href).toContain(href);
-    for (const to of ["/archive", "/ask", "/my-courses", "/sessions", "/donate"]) expect(fromDrawer).toContain(to);
+    for (const to of ["/archive", "/ask", "/my-courses", "/sessions", "/calendar", "/donate"]) expect(fromDrawer).toContain(to);
     expect(within(document.querySelector(".MuiDrawer-paper")).getByRole("button", { name: "העלאת מדיה" })).toBeInTheDocument();
   });
 

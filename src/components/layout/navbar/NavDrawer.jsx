@@ -31,7 +31,7 @@ import SwitchMark from "./SwitchMark";
 // (the right in Hebrew, D-05), full height, over a dimmed and blurred page.
 //
 // Its groups come from the same navConfig as the avatar menu (decision 3):
-// the personal shelves and the account, the five places to browse, "תצוגת
+// the personal shelves and the account, the six places to browse, "תצוגת
 // מנהל" and what it shows, the language, installing, "מצב כהה", signing out.
 // UI_UX_FIXES 3.6: the avatar opens this same drawer on a phone, so there are
 // two surfaces there (this and the dock), not three. Each destination shows its

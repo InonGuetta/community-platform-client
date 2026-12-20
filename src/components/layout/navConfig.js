@@ -3,6 +3,7 @@ import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import QuestionAnswerOutlinedIcon from "@mui/icons-material/QuestionAnswerOutlined";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import VolunteerActivismOutlinedIcon from "@mui/icons-material/VolunteerActivismOutlined";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import PeopleOutlineIcon from "@mui/icons-material/PeopleOutline";
@@ -31,7 +32,7 @@ import { ArchiveDockIcon, AskDockIcon, CoursesDockIcon, NotebookDockIcon } from 
 //   alsoOn  — path prefixes that light the item too: a lesson (/media/:id) is
 //             opened from the archive, so the archive stays lit (UI_UX_FIXES 3.1)
 
-// The five places everyone browses (component 1). Order is the header's, the
+// The six places everyone browses (component 1). Order is the header's, the
 // drawer's, and the dock's for the three that are in it.
 export const PRIMARY_LINKS = [
   { id: "archive", labelKey: "links.archive", to: "/archive", Icon: HomeOutlinedIcon, alsoOn: ["/media"] },
@@ -40,6 +41,7 @@ export const PRIMARY_LINKS = [
   // on /courses, the management page, where nothing is lit.
   { id: "myCourses", labelKey: "links.myCourses", to: "/my-courses", match: "prefix", Icon: SchoolOutlinedIcon },
   { id: "sessions", labelKey: "links.sessions", to: "/sessions", Icon: EventOutlinedIcon },
+  { id: "calendar", labelKey: "links.calendar", to: "/calendar", Icon: CalendarMonthOutlinedIcon },
   { id: "donate", labelKey: "links.donate", to: "/donate", Icon: VolunteerActivismOutlinedIcon },
 ];
 

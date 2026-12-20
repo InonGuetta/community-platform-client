@@ -52,6 +52,14 @@ export const CALENDAR_SYSTEMS = { gregorian: GREGORIAN, hebrew: HEBREW };
 // The later of two views of one system (`b` may be null).
 export const laterView = (system, a, b) => (b && system.key(b) > system.key(a) ? b : a);
 
+// `view` held between two others of its system (either may be null): a step past
+// the end lands on it.
+export const clampView = (system, view, min, max) => {
+  if (min && system.key(view) < system.key(min)) return min;
+  if (max && system.key(view) > system.key(max)) return max;
+  return view;
+};
+
 // Which calendar the reader last chose, remembered in this browser. In a try,
 // because localStorage can throw, and can hold anything.
 const KEY = "datePickerCalendar";

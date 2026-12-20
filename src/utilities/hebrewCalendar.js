@@ -116,7 +116,8 @@ const inLetters = () => i18n.language === "he" || i18n.language === "yi";
 
 const localeWithHebrewCalendar = () => [].concat(intlLocale()).map((locale) => `${locale}-u-ca-hebrew`);
 
-const hebrewDayLabel = (day) => (inLetters() ? hebrewNumeral(day, { marks: false }) : day);
+// A day of the month as a calendar's square shows it: "י" or 10.
+export const hebrewDayLabel = (day) => (inLetters() ? hebrewNumeral(day, { marks: false }) : day);
 
 // The month's name in the interface's language: "טבת", "אדר ב׳", "Tevet".
 export const hebrewMonthName = (iso) =>
@@ -131,7 +132,9 @@ export const hebrewYearLabel = (iso) => {
 export const hebrewDateLabel = (iso) => {
   if (!parseIso(iso)) return "";
   if (!inLetters()) {
-    return new Intl.DateTimeFormat(localeWithHebrewCalendar(), { day: "numeric", month: "long", year: "numeric" }).format(dateOf(iso));
+    // Without the era some languages add to it ("5787 A. M." in French and Spanish).
+    return new Intl.DateTimeFormat(localeWithHebrewCalendar(), { day: "numeric", month: "long", year: "numeric" })
+      .formatToParts(dateOf(iso)).filter((part) => part.type !== "era").map((part) => part.value).join("").trim();
   }
   const { day, year } = hebrewParts(iso);
   const month = hebrewMonthName(iso);

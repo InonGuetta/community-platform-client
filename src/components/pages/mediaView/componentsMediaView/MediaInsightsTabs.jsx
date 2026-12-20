@@ -105,6 +105,7 @@ const MediaInsightsTabs = ({
             // what "generate summary" should mean. Audio keeps its
             // existing button in the transcript tab.
             canGenerate={canEditTranscript && isText}
+            canScanBook={canScanBook}
             generating={generatingSummary}
             onGenerate={generateSummary}
             pollingStalled={pollingStalled}

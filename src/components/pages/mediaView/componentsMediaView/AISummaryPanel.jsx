@@ -53,6 +53,9 @@ const AISummaryPanel = ({
   // three-hour lecture. Audio keeps its existing entry point ("הפעל תמלול" in
   // the transcript tab); only a document, which has no such tab, gets one here.
   canGenerate = false,
+  // Whether "סריקת הספר" is offered under this panel: a PDF book, to whoever
+  // may edit it (useMediaInsights). The low-quality notice points at it.
+  canScanBook = false,
   generating = false,
   onGenerate,
   // Polling gives up after a fixed window. That is surfaced in the transcript
@@ -97,9 +100,10 @@ const AISummaryPanel = ({
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
       <Typography variant="display" component="h3" sx={{ fontSize: 24 }}>{t("summary.title")}</Typography>
 
-      {/* A book only: a recording's transcript is never OCR. canGenerate is
-          exactly "may re-process this document", so it is also who can fix it. */}
-      {isText && <TextQualityNotice quality={transcript?.text_quality} canFix={canGenerate && transcript?.book_scan_status !== "done"} />}
+      {/* A book only: a recording's transcript is never OCR. The way to fix
+          it is "סריקת הספר" below — offered only for a PDF, so the notice
+          points at it only when the panel is there. */}
+      {isText && <TextQualityNotice quality={transcript?.text_quality} canFix={canScanBook && transcript?.book_scan_status !== "done"} />}
 
       {running && (
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, py: 1, color: "text.secondary" }}>

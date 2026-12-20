@@ -122,3 +122,25 @@ describe("key points", () => {
     expect(list.querySelectorAll("li")).toHaveLength(2);
   });
 });
+
+// The notice on a badly read book points at "סריקת הספר" — which exists only
+// for a PDF. A .docx or .txt editor was sent to a button that is not there.
+describe("the hint on a book whose text reads badly", () => {
+  const poor = { status: "done", ai_summary: "s", text_quality: 40 };
+  const hint = () => screen.queryByText(/סריקת הספר/);
+
+  test("points at the scan when the scan is offered", () => {
+    render(<AISummaryPanel transcript={poor} isText canGenerate canScanBook />);
+    expect(hint()).toBeInTheDocument();
+  });
+
+  test("says nothing of it for a book that cannot be scanned", () => {
+    render(<AISummaryPanel transcript={poor} isText canGenerate />);
+    expect(hint()).toBeNull();
+  });
+
+  test("nor once the book has been scanned", () => {
+    render(<AISummaryPanel transcript={{ ...poor, book_scan_status: "done" }} isText canGenerate canScanBook />);
+    expect(hint()).toBeNull();
+  });
+});

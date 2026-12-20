@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { fetchTranscript, searchTranscripts } from "./transcriptGet";
-import { updateTranscript, fixHebrewTranscript, generateKeyPointHeadings } from "./transcriptPut";
+import { updateTranscript, fixHebrewTranscript, generateKeyPointHeadings, scanBook } from "./transcriptPut";
 import { statuses } from "../../../utilities/constant";
 
 // Every one of these endpoints returns the transcript row via RETURNING *,
@@ -43,6 +43,10 @@ const transcriptSlice = createSlice({
       })
 
       .addCase(fixHebrewTranscript.fulfilled, (state, action) => {
+        mergeTranscript(state, action.payload);
+      })
+
+      .addCase(scanBook.fulfilled, (state, action) => {
         mergeTranscript(state, action.payload);
       })
 

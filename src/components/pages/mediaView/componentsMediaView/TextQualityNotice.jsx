@@ -8,8 +8,8 @@ import { useTranslation } from "react-i18next";
 // `quality` is that percentage, or null when it was never measured.
 //
 // The reader is told the consequence, which is what they can act on: the
-// summary, the search and the chat know only the part that reads. Whoever can
-// re-upload the book is also told how to fix it. A warning, not a block — a
+// summary, the search and the chat know only the part that reads. Whoever may
+// scan the book ("סריקת הספר") is also told to. A warning, not a block — a
 // book that is a quarter readable is still a quarter useful.
 const TextQualityNotice = ({ quality, canFix = false, sx }) => {
   const { t } = useTranslation("lesson");

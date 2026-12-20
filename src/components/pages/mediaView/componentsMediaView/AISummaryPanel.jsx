@@ -99,7 +99,7 @@ const AISummaryPanel = ({
 
       {/* A book only: a recording's transcript is never OCR. canGenerate is
           exactly "may re-process this document", so it is also who can fix it. */}
-      {isText && <TextQualityNotice quality={transcript?.text_quality} canFix={canGenerate} />}
+      {isText && <TextQualityNotice quality={transcript?.text_quality} canFix={canGenerate && transcript?.book_scan_status !== "done"} />}
 
       {running && (
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, py: 1, color: "text.secondary" }}>

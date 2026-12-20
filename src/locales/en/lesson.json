@@ -53,7 +53,9 @@
     "hebrewFixed": "The Hebrew was corrected",
     "hebrewFixFailed": "Hebrew correction failed",
     "headingsMade": "The subheadings were created",
-    "headingsFailed": "Creating the subheadings failed"
+    "headingsFailed": "Creating the subheadings failed",
+    "bookScanned": "The book has been scanned",
+    "bookScanFailed": "Scanning the book failed"
   },
   "notes": {
     "title": "Bookmarks and notes",
@@ -239,9 +241,21 @@
     "marked": "The marked passage",
     "note": "Note (optional)"
   },
+  "bookScan": {
+    "title": "Scan the book",
+    "what": "Reads the book's pages from their images, so that highlighting the printed words and copying them gives the correct text. Search, the summary and the chat use it too. A 500-page book takes about half an hour and ends with a new summary.",
+    "start": "Scan the book",
+    "resume": "Continue the scan",
+    "starting": "Starting the scan...",
+    "progress": "{{done}} of {{pages}} pages scanned",
+    "done": "The book has been scanned. You can highlight the printed words and copy them.",
+    "outdated": "The book has been scanned. A different model has been set for reading books since, and you can scan it again with that one.",
+    "failed": "The scan failed.",
+    "kept": "{{done}} of {{pages}} pages have already been scanned and saved."
+  },
   "textQuality": {
     "readable": "Only about {{quality}}% of the text extracted from the book is readable, probably because of faulty text recognition (OCR) in the file. The summary, search and chat cover only the readable part.",
-    "howToFix": " To improve this, upload a PDF with better text recognition."
+    "howToFix": " To improve this, press \"Scan the book\" below."
   },
   "transcript": {
     "title": "Transcript",

@@ -3,6 +3,7 @@ import { test, expect, describe, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor, act, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { mediaApi } from "../../../../api/mediaApi";
+import { transcriptsApi } from "../../../../api/transcriptsApi";
 import { pdfStates } from "../../../../utilities/constant";
 import { scrollTopForMark, zoomedScrollTop } from "../../../../utilities/pageAnchors";
 import { clampZoom } from "./PdfToolbar";
@@ -83,7 +84,7 @@ const makeDoc = (numPages = 5) => ({
   numPages,
   destroy: vi.fn(),
   getPage: vi.fn(async (n) => ({
-    getViewport: ({ scale }) => ({ width: 600 * scale, height: 800 * scale }),
+    getViewport: ({ scale }) => ({ width: 600 * scale, height: 800 * scale, scale }),
     render: vi.fn((args) => {
       const task = { n, args, promise: Promise.resolve(), cancel: vi.fn() };
       renders.push(task);
@@ -228,9 +229,9 @@ test("only pages near the viewport are drawn, and they let go when they leave", 
   await waitFor(() => expect(pdfjs.TextLayer).toHaveBeenCalledTimes(1));
   const canvas = pageEl(2).querySelector("canvas");
   const words = pageEl(2).querySelector(".textLayer");
-  expect(doc.getPage.mock.calls.map(([n]) => n)).toEqual([1, 2]);
+  expect(new Set(doc.getPage.mock.calls.map(([n]) => n))).toEqual(new Set([1, 2]));
   expect(renders).toHaveLength(1);
-  expect(renders[0].args.viewport).toEqual({ width: 600, height: 800 });
+  expect(renders[0].args.viewport).toEqual({ width: 600, height: 800, scale: 1 });
   expect(renders[0].args.transform).toBeNull();
   expect([canvas.width, canvas.height]).toEqual([600, 800]);
   expect(pdfjs.TextLayer.mock.calls[0][0].container).toBe(words);
@@ -240,6 +241,51 @@ test("only pages near the viewport are drawn, and they let go when they leave", 
   expect([canvas.width, canvas.height]).toEqual([0, 0]);
   expect(words.textContent).toBe("");
   expect(renders[0].cancel).toHaveBeenCalled();
+});
+
+// "סריקת הספר" (PRD PIPE-14): the words to select are the scan's, not the PDF's.
+describe("a scanned book", () => {
+  const scannedPage = { width: 1600, height: 2133, lines: [{ y: 100, h: 20, words: [["בראשית", 900, 80], ["ברא", 800, 60]] }] };
+  const withPoints = (doc) => {
+    const { getPage } = doc;
+    doc.getPage = vi.fn(async (n) => {
+      const page = await getPage(n);
+      return { ...page, getViewport: (o) => ({ ...page.getViewport(o), rotation: 0, convertToPdfPoint: (x, y) => [x, y] }) };
+    });
+    return doc;
+  };
+  const layers = () => pdfjs.TextLayer.mock.calls.map(([options]) => options.textContentSource.items.map((i) => i.str));
+
+  test("a page's words come from its scan; a page not read yet keeps the PDF's own", async () => {
+    const bookPage = vi.spyOn(transcriptsApi, "bookPage").mockImplementation(async (_id, n) => (n === 2 ? scannedPage : { lines: null }));
+    openWith(withPoints(makeDoc(5)));
+    await renderViewer({ scan: "partial" });
+    await report(nearObserver(), [2], true);
+    await waitFor(() => expect(layers()).toEqual([["בראשית ", "ברא"]]));
+    await report(nearObserver(), [3], true);
+    await waitFor(() => expect(layers()).toEqual([["בראשית ", "ברא"], []]));
+    expect(bookPage.mock.calls).toEqual([[7, 2], [7, 3]]);
+  });
+
+  test("when the scan finishes, the page on the screen gets its words without being drawn again", async () => {
+    const bookPage = vi.spyOn(transcriptsApi, "bookPage").mockResolvedValue(scannedPage);
+    openWith(withPoints(makeDoc(5)));
+    const { rerender } = await renderViewer();
+    await report(nearObserver(), [2], true);
+    await waitFor(() => expect(layers()).toEqual([[]]));
+    expect(bookPage).not.toHaveBeenCalled();
+    rerender(<PdfViewer media={{ id: 7 }} scan="done" />);
+    await waitFor(() => expect(layers().at(-1)).toEqual(["בראשית ", "ברא"]));
+    expect(renders).toHaveLength(1);
+  });
+
+  test("a scan that cannot be read leaves the PDF's own words", async () => {
+    vi.spyOn(transcriptsApi, "bookPage").mockRejectedValue(new Error("offline"));
+    openWith(withPoints(makeDoc(5)));
+    await renderViewer({ scan: "done" });
+    await report(nearObserver(), [2], true);
+    await waitFor(() => expect(layers()).toEqual([[]]));
+  });
 });
 
 test("the page being read is the topmost one on screen, reported outward", async () => {
@@ -404,6 +450,20 @@ describe("marking a passage", () => {
 
     fireEvent.click(within(panel()).getByRole("button", { name: "ביטול" }));
     expect(panel()).toBeNull();
+  });
+
+  // Highlighting is also how the print is copied: the panel neither takes the
+  // focus — Ctrl+C would copy the empty field — nor opens, and moves the page,
+  // while the mouse is still dragging.
+  test("it waits for the drag to end, and leaves the focus and the selection alone", async () => {
+    openWith(makeDoc(5));
+    await renderMarkable(vi.fn());
+    fireEvent.pointerDown(pageEl(2));
+    await select(ANCHOR);
+    expect(panel()).toBeNull();
+    fireEvent.pointerUp(document);
+    expect(panel()).toBeInTheDocument();
+    expect(noteField()).not.toHaveFocus();
   });
 
   test("saving sends the page, the rectangle, the words and the note, then clears", async () => {

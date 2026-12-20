@@ -18,7 +18,7 @@ describe("the warning on a book with broken text", () => {
 
   test("whoever can re-upload it is told how to fix it", () => {
     render(<TextQualityNotice quality={24} canFix />);
-    expect(screen.getByTestId("text-quality-notice")).toHaveTextContent("העלו קובץ PDF עם זיהוי טקסט טוב יותר");
+    expect(screen.getByTestId("text-quality-notice")).toHaveTextContent("לחצו על \"סריקת הספר\" שלמטה");
   });
 
   test("a readable book, and one never measured, say nothing", () => {

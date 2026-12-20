@@ -93,7 +93,7 @@ const PdfViewer = lazy(() => import("./PdfViewer"));
 // text renders identically sandboxed. It stays in, so the exception is exactly
 // one format wide.
 const SANDBOXED_FORMATS = { pdf: false };
-const TextViewer = ({ media, onAddBookmark, bookmarks, jumpTo, onPageChange }) => {
+const TextViewer = ({ media, scan, onAddBookmark, bookmarks, jumpTo, onPageChange }) => {
   "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation("lesson");
   const [loaded, setLoaded] = useState(false);
@@ -167,6 +167,7 @@ const TextViewer = ({ media, onAddBookmark, bookmarks, jumpTo, onPageChange }) =
         >
           <PdfViewer
             media={media}
+            scan={scan}
             onAddBookmark={onAddBookmark}
             bookmarks={bookmarks}
             jumpTo={jumpTo}

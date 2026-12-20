@@ -62,7 +62,11 @@ const BookmarkNotePanel = ({
       {/* What is about to be saved, in the reader's own words rather than a
           description of them. The visual selection is gone by the time they are
           typing — focusing a field collapses it — so this is what says which
-          mark the note belongs to. */}
+          mark the note belongs to.
+
+          The field does not take the focus on its own for the same reason: a
+          reader who highlighted a line to copy it would have pressed Ctrl+C on
+          an empty field, and copied nothing. */}
       <Typography
         variant="body2"
         color="text.secondary"
@@ -79,7 +83,6 @@ const BookmarkNotePanel = ({
         onChange={(e) => onNoteChange(e.target.value)}
         size="small"
         fullWidth
-        autoFocus
         onKeyDown={(e) => {
           if (e.key === "Enter") { e.preventDefault(); onSave(); }
           if (e.key === "Escape") { e.preventDefault(); onCancel(); }

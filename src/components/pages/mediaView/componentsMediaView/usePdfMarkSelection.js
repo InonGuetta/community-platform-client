@@ -31,9 +31,14 @@ export const usePdfMarkSelection = ({ containerRef, onAddBookmark, ready }) => {
     const box = containerRef.current;
     if (!box || !onAddBookmark) return undefined;
 
+    // While the button is down the selection is still being made, and the panel
+    // — which brings itself into view — would move the page under the pointer.
+    let dragging = false;
+
     // selectionchange rather than mouseup, so selecting with Shift+arrows works
     // too — a keyboard user gets no mouse event at all.
     const onSelectionChange = () => {
+      if (dragging) return;
       const anchor = pageAnchorFromSelection(document.getSelection());
       // A cleared selection must not close a panel the reader is typing into.
       // Putting it away is Cancel's job, and Escape's.
@@ -50,8 +55,23 @@ export const usePdfMarkSelection = ({ containerRef, onAddBookmark, ready }) => {
       });
     };
 
+    const onPointerDown = () => { dragging = true; };
+    const onPointerUp = () => {
+      if (!dragging) return;
+      dragging = false;
+      onSelectionChange();
+    };
+
     document.addEventListener("selectionchange", onSelectionChange);
-    return () => document.removeEventListener("selectionchange", onSelectionChange);
+    box.addEventListener("pointerdown", onPointerDown);
+    // On the document: a drag often ends outside the page it began on.
+    const ends = ["pointerup", "pointercancel"];
+    ends.forEach((type) => document.addEventListener(type, onPointerUp));
+    return () => {
+      document.removeEventListener("selectionchange", onSelectionChange);
+      box.removeEventListener("pointerdown", onPointerDown);
+      ends.forEach((type) => document.removeEventListener(type, onPointerUp));
+    };
   }, [containerRef, onAddBookmark, ready]);
 
   const dismiss = useCallback(() => {

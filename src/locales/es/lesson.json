@@ -53,7 +53,9 @@
     "hebrewFixed": "Se corrigió el hebreo",
     "hebrewFixFailed": "La corrección del hebreo falló",
     "headingsMade": "Se crearon los subtítulos de sección",
-    "headingsFailed": "No se pudieron crear los subtítulos de sección"
+    "headingsFailed": "No se pudieron crear los subtítulos de sección",
+    "bookScanned": "El libro se escaneó",
+    "bookScanFailed": "El escaneo del libro falló"
   },
   "notes": {
     "title": "Marcadores y notas",
@@ -239,9 +241,21 @@
     "marked": "El fragmento marcado",
     "note": "Nota (opcional)"
   },
+  "bookScan": {
+    "title": "Escanear el libro",
+    "what": "Lee las páginas del libro a partir de su imagen, de modo que al resaltar las palabras impresas y copiarlas se obtiene el texto correcto. La búsqueda, el resumen y el chat también lo usan. Un libro de 500 páginas tarda alrededor de media hora, y al final se escribe un resumen nuevo.",
+    "start": "Escanear el libro",
+    "resume": "Continuar el escaneo",
+    "starting": "El escaneo está empezando...",
+    "progress": "{{done}} de {{pages}} páginas escaneadas",
+    "done": "El libro está escaneado. Puedes resaltar las palabras impresas y copiarlas.",
+    "outdated": "El libro está escaneado. Desde entonces se eligió otro modelo para leer libros, y puedes volver a escanearlo con él.",
+    "failed": "El escaneo falló.",
+    "kept": "{{done}} de {{pages}} páginas ya están escaneadas y guardadas."
+  },
   "textQuality": {
     "readable": "Solo alrededor del {{quality}} % del texto extraído del libro es legible, probablemente por un reconocimiento de texto (OCR) defectuoso en el archivo. El resumen, la búsqueda y el chat solo cubren la parte legible.",
-    "howToFix": " Para mejorarlo, sube un PDF con un mejor reconocimiento de texto."
+    "howToFix": " Para mejorarlo, pulsa «Escanear el libro» más abajo."
   },
   "transcript": {
     "title": "Transcripción",

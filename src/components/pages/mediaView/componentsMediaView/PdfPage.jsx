@@ -4,7 +4,9 @@ import Typography from "@mui/material/Typography";
 import * as pdfjs from "pdfjs-dist";
 import { logger } from "../../../../utilities/logger";
 import { outputScaleFor } from "../../../../utilities/canvasScale";
+import { scannedTextContent } from "../../../../utilities/scannedPage";
 import { PAGE_GAP } from "./pdfLayout";
+import { useScannedPage } from "./useScannedPage";
 import { SHADOW, WHITE } from "../../../../theme/tokens";
 
 // A highlighter over a scan, not a sticker on top of one.
@@ -58,6 +60,9 @@ const textLayerSx = {
     transformOrigin: "0% 0%",
   },
   "& ::selection": { bgcolor: "rgba(0, 90, 255, 0.28)" },
+  // A line's end is a <br> of no place of its own: selected, it showed as a spot
+  // at the edge of the page.
+  "& br::selection": { bgcolor: "transparent" },
 };
 
 /**
@@ -66,8 +71,11 @@ const textLayerSx = {
  * Draws only while it is near the viewport and lets go of the bitmap when it is
  * not — 547 canvases at full size is hundreds of megabytes, so this is what
  * makes a real sefer openable at all.
+ *
+ * The words come from the scan of the book when there is one, and otherwise from
+ * the PDF's own text layer.
  */
-const PdfPage = ({ pdf, pageNumber, scale, width, height, observe, marks, flashed }) => {
+const PdfPage = ({ pdf, mediaId, scan, pageNumber, scale, width, height, observe, marks, flashed }) => {
   const wrapperRef = useRef(null);
   const canvasRef = useRef(null);
   const textRef = useRef(null);
@@ -83,7 +91,6 @@ const PdfPage = ({ pdf, pageNumber, scale, width, height, observe, marks, flashe
     // may already be null — and then the bitmap is never released, which on a
     // 547-page book is the exact leak this whole arrangement exists to prevent.
     const canvas = canvasRef.current;
-    const textContainer = textRef.current;
 
     (async () => {
       try {
@@ -109,18 +116,6 @@ const PdfPage = ({ pdf, pageNumber, scale, width, height, observe, marks, flashe
           transform: output === 1 ? null : [output, 0, 0, output, 0, 0],
         });
         await task.promise;
-        if (cancelled) return;
-
-        // Rebuilt rather than reused: the spans carry positions computed for one
-        // scale, so a zoom leaves every word in the wrong place otherwise.
-        if (!textContainer) return;
-        textContainer.replaceChildren();
-        const layer = new pdfjs.TextLayer({
-          textContentSource: await page.getTextContent(),
-          container: textContainer,
-          viewport,
-        });
-        await layer.render();
       } catch (err) {
         // A cancelled render is the ordinary outcome of scrolling or zooming
         // while one is in flight, not a fault.
@@ -135,9 +130,41 @@ const PdfPage = ({ pdf, pageNumber, scale, width, height, observe, marks, flashe
       task?.cancel();
       // Releasing the bitmap is the point of the whole arrangement.
       if (canvas) { canvas.width = 0; canvas.height = 0; }
-      textContainer?.replaceChildren();
     };
   }, [visible, pdf, pageNumber, scale]);
+
+  // The words, apart from the drawing: when a scan finishes they change, and the
+  // picture does not.
+  const scanned = useScannedPage({ mediaId, pageNumber, scan, wanted: visible });
+  useEffect(() => {
+    const textContainer = textRef.current;
+    if (!visible || !pdf || !textContainer || scanned === undefined) return;
+    let cancelled = false;
+
+    (async () => {
+      try {
+        const page = await pdf.getPage(pageNumber);
+        const viewport = page.getViewport({ scale });
+        // A page turned on its side is measured the other way round: its own
+        // layer, right or wrong, is at least in place.
+        const textContentSource = scanned && !viewport.rotation
+          ? scannedTextContent(scanned, viewport)
+          : await page.getTextContent();
+        if (cancelled) return;
+        // Rebuilt rather than reused: the spans carry positions computed for one
+        // scale, so a zoom leaves every word in the wrong place otherwise.
+        textContainer.replaceChildren();
+        await new pdfjs.TextLayer({ textContentSource, container: textContainer, viewport }).render();
+      } catch (err) {
+        if (!cancelled) logger.warn(`[pdf] page ${pageNumber} has no text layer: ${err.message}`);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      textContainer.replaceChildren();
+    };
+  }, [visible, pdf, pageNumber, scale, scanned]);
 
   return (
     <Box

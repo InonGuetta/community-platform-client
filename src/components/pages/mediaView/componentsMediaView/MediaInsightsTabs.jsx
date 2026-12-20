@@ -4,6 +4,7 @@ import Tab from "@mui/material/Tab";
 import Tabs from "@mui/material/Tabs";
 import SegmentedControl from "../../../features/SegmentedControl/SegmentedControl";
 import AISummaryPanel from "./AISummaryPanel";
+import BookScanPanel from "./BookScanPanel";
 import ChaptersPanel from "./ChaptersPanel";
 import TranscriptEditor from "../../../features/TranscriptEditor/TranscriptEditor";
 import FollowAlongTranscript from "./FollowAlongTranscript";
@@ -45,6 +46,7 @@ const MediaInsightsTabs = ({
     canEditTranscript, canGenerateHeadings,
     generatingHeadings, generateHeadings,
     generatingSummary, generateSummary,
+    canScanBook, scanningBook, startBookScan,
     pollingStalled, retryPolling,
   } = insights;
 
@@ -111,6 +113,9 @@ const MediaInsightsTabs = ({
           />
         )}
         {activeKey === "summary" && tagSuggestionsPanel}
+        {activeKey === "summary" && canScanBook && (
+          <BookScanPanel transcript={transcript} scanning={scanningBook} onScan={startBookScan} />
+        )}
         {activeKey === "chapters" && (
           <ChaptersPanel
             keyPointHeadings={keyPointHeadings}

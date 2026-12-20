@@ -1,7 +1,8 @@
-// The two on-demand AI actions on a transcript — "תיקון עברית" and "כותרות
-// משנה" — run on the server's queue (PRD PIPE-5) and report back through the
-// transcript row: `hebrew_fix_status` and `headings_status`, each
-// queued → running → done | error (server migration 039).
+// The on-demand AI actions on a transcript — "תיקון עברית", "כותרות משנה" and
+// "סריקת הספר" — run on the server's queue (PRD PIPE-5, PIPE-14) and report back
+// through the transcript row: `hebrew_fix_status`, `headings_status` and
+// `book_scan_status`, each queued → running → done | error (server migrations
+// 039 and 057).
 //
 // These are the rules the page reads them by, in one place.
 
@@ -20,8 +21,9 @@ export const aiActionOutcome = (previous, next) => {
   return null;
 };
 
-// The two actions, as the transcript row names their columns.
+// The actions, as the transcript row names their columns.
 export const AI_ACTION_FIELDS = Object.freeze({
   hebrewFix: { status: "hebrew_fix_status", error: "hebrew_fix_error" },
   headings: { status: "headings_status", error: "headings_error" },
+  bookScan: { status: "book_scan_status", error: "book_scan_error" },
 });

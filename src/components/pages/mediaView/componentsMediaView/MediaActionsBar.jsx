@@ -26,8 +26,12 @@ import { useTranslation } from "react-i18next";
 // copies of a pill row drift the first time one of them is adjusted.
 //
 // Redesign v4 (screen 20): a row of `soft` pills under a hairline. Four equal
-// cells across the whole width (UI_UX_FIXES 1.5): the icon leading the label on
-// a desktop, above a small label on a phone, so the row never wraps. "אהבתי" turns `tinted-success` once pressed (D-25).
+// cells across the whole width (UI_UX_FIXES 1.5), on one line that never wraps.
+// "אהבתי" turns `tinted-success` once pressed (D-25).
+//
+// Its size follows the ROW's own width, not the window's (D-154): on a wide
+// screen the row sits in a narrow column, and sized by the window its save pill
+// cut its own bookmark off. See rowSx.
 
 // Saving is a split control: the wide half toggles the general save, the narrow
 // half opens the lists. One soft pill drawn on the CONTAINER rather than on each
@@ -43,23 +47,57 @@ const savePillSx = {
   color: "text.primary",
 };
 
-// Both halves light up on their own under the pointer, so it is visible that
-// the caret is a target of its own and a click there will not toggle the save.
-// What every cell of the row shares: it fills its grid cell, and on a phone the
-// icon sits above a small label.
-const cellSx = (theme) => ({
-  width: "100%",
-  minWidth: 0,
-  [theme.breakpoints.down("md")]: {
-    flexDirection: "column",
-    gap: theme.spacing(0.25),
-    paddingInline: theme.spacing(0.5),
-    fontSize: 12,
-    lineHeight: 1.3,
-    "& .MuiButton-startIcon": { margin: 0 },
+// The smallest and largest text, in px, with the icon beside the label and with
+// it above. Every other measure of the row is in em, so it all scales together.
+const BESIDE = { min: 13, max: 15 };
+const ABOVE = { min: 9, max: 13 };
+// The row's width in em, measured in Chrome in the five languages: what a
+// letter of the labels takes, plus the icons, paddings, gaps and caret.
+const EM_PER_LETTER = 0.55;
+const BESIDE_EM = 17;
+const ABOVE_EM = 5.8;
+
+const fitText = (em, { min, max }) => `clamp(${min}px, ${(100 / em).toFixed(2)}cqi, ${max}px)`;
+
+// Where the icon goes beside the label: from the width at which these labels
+// still fit that way. It depends on the language — "Télécharger" is twice
+// "הורדה" — so it is worked out from the labels and not a fixed number.
+const besideQuery = (letters) =>
+  `@container (min-width: ${Math.ceil((letters * EM_PER_LETTER + BESIDE_EM) * BESIDE.min)}px)`;
+
+// Four equal cells; one grows past its quarter only when its own content needs
+// it (the save pill, which also holds the caret), so nothing is ever cut.
+const rowSx = (letters) => ({
+  display: "grid",
+  gridTemplateColumns: "repeat(4, minmax(max-content, 1fr))",
+  gap: "0.5em",
+  fontSize: fitText(letters * EM_PER_LETTER + ABOVE_EM, ABOVE),
+  [besideQuery(letters)]: {
+    gap: "0.7em",
+    fontSize: fitText(letters * EM_PER_LETTER + BESIDE_EM, BESIDE),
   },
 });
 
+// What every cell of the row shares.
+const cellSx = (letters) => ({
+  minWidth: 0,
+  fontSize: "inherit",
+  whiteSpace: "nowrap",
+  flexDirection: "column",
+  gap: "0.2em",
+  paddingInline: "0.3em",
+  "& .MuiButton-startIcon": { margin: 0 },
+  "& .MuiButton-startIcon > *:nth-of-type(1)": { fontSize: "1.6em" },
+  [besideQuery(letters)]: {
+    flexDirection: "row",
+    gap: "0.4em",
+    paddingInline: "0.75em",
+    "& .MuiButton-startIcon > *:nth-of-type(1)": { fontSize: "1.35em" },
+  },
+});
+
+// Both halves light up on their own under the pointer, so it is visible that
+// the caret is a target of its own and a click there will not toggle the save.
 const saveHalfSx = {
   borderRadius: 0,
   color: "inherit",
@@ -90,84 +128,87 @@ const MediaActionsBar = ({
   const [downloadAnchor, setDownloadAnchor] = useState(null);
   const [saveAnchor, setSaveAnchor] = useState(null);
 
+  // Counted over the longer word of each pair, so pressing like or save never
+  // changes the size of the row.
+  const longer = (a, b) => Math.max(t(a).length, t(b).length);
+  const letters =
+    longer("actions.like", "actions.liked") +
+    longer("actions.save", "actions.saved") +
+    t("actions.download").length +
+    t("actions.share").length;
+  const cell = cellSx(letters);
+
   return (
     <>
       {/* flexShrink: 0 so that, pinned under a scrolling panel, a long summary
           or chapter list never pushes these actions out of reach. */}
       <Divider sx={{ mt: 3, flexShrink: 0 }} />
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
-          gap: { xs: 1, md: 1.5 },
-          pt: 2.5,
-          flexShrink: 0,
-        }}
-      >
-        <Button
-          onClick={onToggleLike}
-          variant={isLiked ? "tinted-success" : "soft"}
-          aria-pressed={isLiked}
-          startIcon={isLiked ? <likeIcons.on /> : <likeIcons.off />}
-          fullWidth
-          sx={cellSx}
-        >
-          {isLiked ? t("actions.liked") : t("actions.like")}
-        </Button>
-
-        {/* Saving is two actions that belong together, so they share one pill
-            rather than taking two slots in the row: the common case (keep this
-            lecture) is a single click on the wide half, and filing it into a
-            list of the user's own is the caret next to it. A menu on the whole
-            pill would have put a choice in front of the common case every time;
-            two separate pills would have said they were unrelated. */}
-        <Box sx={savePillSx}>
+      <Box sx={{ containerType: "inline-size", pt: 2.5, flexShrink: 0 }}>
+        <Box sx={rowSx(letters)}>
           <Button
-            onClick={onToggleSave}
-            aria-pressed={isSaved}
-            startIcon={isSaved ? <saveIcons.on /> : <saveIcons.off />}
-            sx={(theme) => ({
-              ...saveHalfSx,
-              ...cellSx(theme),
-              flex: 1,
-              [theme.breakpoints.up("md")]: { paddingInlineStart: theme.spacing(2.5), paddingInlineEnd: theme.spacing(1.5) },
-              "& .MuiButton-startIcon svg": { color: SAVE_COLOUR },
-            })}
+            onClick={onToggleLike}
+            variant={isLiked ? "tinted-success" : "soft"}
+            aria-pressed={isLiked}
+            startIcon={isLiked ? <likeIcons.on /> : <likeIcons.off />}
+            fullWidth
+            sx={cell}
           >
-            {isSaved ? t("actions.saved") : t("actions.save")}
+            {isLiked ? t("actions.liked") : t("actions.like")}
           </Button>
-          <Divider orientation="vertical" flexItem sx={{ my: 1.25 }} />
-          <Tooltip title={t("actions.addToList")}>
-            <IconButton
-              onClick={(e) => setSaveAnchor(e.currentTarget)}
-              aria-haspopup="menu"
-              aria-label={t("actions.addToList")}
-              sx={{ ...saveHalfSx, paddingInlineStart: 0.75, paddingInlineEnd: 1.25 }}
-            >
-              <ExpandLessIcon />
-            </IconButton>
-          </Tooltip>
-        </Box>
 
-        <Button
-          onClick={(e) => setDownloadAnchor(e.currentTarget)}
-          aria-haspopup="menu"
-          variant="soft"
-          startIcon={<FileDownloadOutlinedIcon />}
-          fullWidth
-          sx={cellSx}
-        >
-          {t("actions.download")}
-        </Button>
-        <Button
-          onClick={() => setShareOpen(true)}
-          variant="soft"
-          startIcon={<ShareOutlinedIcon />}
-          fullWidth
-          sx={cellSx}
-        >
-          {t("actions.share")}
-        </Button>
+          {/* Saving is two actions that belong together, so they share one pill
+              rather than taking two slots in the row: the common case (keep this
+              lecture) is a single click on the wide half, and filing it into a
+              list of the user's own is the caret next to it. A menu on the whole
+              pill would have put a choice in front of the common case every time;
+              two separate pills would have said they were unrelated. */}
+          <Box sx={savePillSx}>
+            <Button
+              onClick={onToggleSave}
+              aria-pressed={isSaved}
+              startIcon={isSaved ? <saveIcons.on /> : <saveIcons.off />}
+              sx={{
+                ...cell,
+                ...saveHalfSx,
+                flex: 1,
+                "& .MuiButton-startIcon svg": { color: SAVE_COLOUR },
+              }}
+            >
+              {isSaved ? t("actions.saved") : t("actions.save")}
+            </Button>
+            <Divider orientation="vertical" flexItem sx={{ my: 1.25 }} />
+            <Tooltip title={t("actions.addToList")}>
+              <IconButton
+                onClick={(e) => setSaveAnchor(e.currentTarget)}
+                aria-haspopup="menu"
+                aria-label={t("actions.addToList")}
+                sx={{ ...saveHalfSx, fontSize: "inherit", paddingBlock: 0, paddingInlineStart: "0.2em", paddingInlineEnd: "0.5em" }}
+              >
+                <ExpandLessIcon sx={{ fontSize: "1.5em" }} />
+              </IconButton>
+            </Tooltip>
+          </Box>
+
+          <Button
+            onClick={(e) => setDownloadAnchor(e.currentTarget)}
+            aria-haspopup="menu"
+            variant="soft"
+            startIcon={<FileDownloadOutlinedIcon />}
+            fullWidth
+            sx={cell}
+          >
+            {t("actions.download")}
+          </Button>
+          <Button
+            onClick={() => setShareOpen(true)}
+            variant="soft"
+            startIcon={<ShareOutlinedIcon />}
+            fullWidth
+            sx={cell}
+          >
+            {t("actions.share")}
+          </Button>
+        </Box>
       </Box>
 
       <SaveMenu

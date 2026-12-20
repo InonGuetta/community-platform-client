@@ -6,6 +6,7 @@ import { ThemeProvider } from "@mui/material/styles";
 import i18n, { changeLanguage } from "../../../i18n/i18n";
 import { buildTheme } from "../../../theme/theme";
 import { holidaysOn } from "../../../utilities/jewishHolidays";
+import { PARASHOT } from "../../../utilities/parasha";
 import CalendarPage from "./CalendarPage";
 import { monthEvents } from "./useCalendarPageController";
 
@@ -33,7 +34,7 @@ describe("the calendar page", () => {
     expect(screen.getByRole("heading", { level: 1, name: "י׳ בטבת תשפ״ז" })).toBeInTheDocument();
     expect(screen.queryByText(/אחרי השקיעה: אור/)).toBeNull();
 
-    const shabbat = screen.getByRole("heading", { name: "זמני השבת" }).closest("section");
+    const shabbat = screen.getByRole("heading", { name: "זמני השבת · פרשת ויחי" }).closest("section");
     expect(within(shabbat).getByText("כניסת השבת").closest("li")).toHaveTextContent("16:01");
     expect(within(shabbat).getByText("צאת השבת").closest("li")).toHaveTextContent("17:22");
     expect(within(shabbat).getByText("צאת השבת לפי רבנו תם").closest("li")).toHaveTextContent("17:55");
@@ -67,6 +68,8 @@ describe("the calendar page", () => {
     await user.click(cell(/^ט״ז בטבת תשפ״ז/));
     expect(screen.getByRole("heading", { level: 2, name: "ט״ז בטבת תשפ״ז" })).toBeInTheDocument();
     expect(row("כניסה ויציאה", "צאת השבת או החג")).toHaveTextContent("17:22");
+    expect(cell(/^ט״ז בטבת תשפ״ז, .*פרשת ויחי/)).toHaveTextContent("ויחי");
+    expect(screen.getByText("פרשת ויחי")).toBeInTheDocument();
     // Another day has no "next" time.
     expect(screen.queryByText("הבא")).toBeNull();
   });
@@ -118,12 +121,16 @@ describe("the calendar page", () => {
     renderPage();
     await act(() => changeLanguage("en"));
     expect(screen.getByRole("heading", { level: 1, name: "10 Tevet 5787" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Shabbat times" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Shabbat times · Parashat Vayechi" })).toBeInTheDocument();
     expect(cell(/^10 Tevet 5787, .*December.*Fast of 10 Tevet/)).toBeInTheDocument();
   });
 });
 
 describe("the month's holidays", () => {
+  it("every portion has a name", () => {
+    for (const id of PARASHOT) expect(i18n.exists(`calendar:parashot.${id}`, { lng: "he" }), id).toBe(true);
+  });
+
   it("every code has a name", () => {
     const codes = new Set();
     for (let day = new Date(2026, 0, 1, 12); day.getFullYear() < 2028; day.setDate(day.getDate() + 1)) {

@@ -4,6 +4,7 @@ import { CALENDAR_SYSTEMS, clampView, readCalendarKind, rememberCalendarKind } f
 import { monthName, parseIso, weekdayLetters, weekStartFor } from "../../../utilities/calendar";
 import { addDays, hebrewDayLabel, hebrewMonthName, hebrewParts } from "../../../utilities/hebrewCalendar";
 import { holidaysOn, isShabbat } from "../../../utilities/jewishHolidays";
+import { parashaOn } from "../../../utilities/parasha";
 import { boundariesOn, cityById, israelToday, shabbatOf, sunset, zmanimFor } from "../../../utilities/zmanim";
 
 // How far the calendar goes. The end is not a round number on purpose: browsers
@@ -92,6 +93,7 @@ export const useCalendarPageController = () => {
     other: otherDay(kind, cell.iso),
     holidays: holidaysOn(cell.iso),
     shabbat: isShabbat(cell.iso),
+    parasha: parashaOn(cell.iso),
     // The one time a printed calendar puts in the square: when the holy day
     // comes in, or goes out.
     boundary: boundariesOn(cell.iso, city).find((b) => ["candles", "candlesNight", "restEnds"].includes(b.id)) ?? null,
@@ -115,6 +117,7 @@ export const useCalendarPageController = () => {
   };
 
   const zmanim = zmanimFor(selected, city);
+  const shabbat = shabbatOf(today, city);
 
   return {
     today,
@@ -122,7 +125,7 @@ export const useCalendarPageController = () => {
     afterSunset: now >= sunset(today, city) ? addDays(today, 1) : null,
     city,
     chooseCity: (id) => { setCityId(id); rememberCity(id); },
-    shabbat: shabbatOf(today, city),
+    shabbat: { ...shabbat, parasha: parashaOn(shabbat.shabbat) },
     board: {
       kind,
       switchKind,
@@ -137,6 +140,7 @@ export const useCalendarPageController = () => {
       stepYear: (delta) => move(system.addYears(view, delta)),
       goToday: () => { setChosen(null); setShown(null); },
       events: monthEvents(days),
+      parashot: days.filter((d) => d.parasha.length > 0),
       selected,
       selectDay,
     },
@@ -144,6 +148,7 @@ export const useCalendarPageController = () => {
       iso: selected,
       isToday: selected === today,
       holidays: holidaysOn(selected),
+      parasha: parashaOn(selected),
       boundaries: boundariesOn(selected, city),
       zmanim,
       nextId: selected === today ? zmanim.find((z) => z.at > now)?.id ?? null : null,

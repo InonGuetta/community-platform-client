@@ -7,7 +7,7 @@ import { longDateLabel } from "../../../utilities/calendar";
 import { hebrewDateLabel } from "../../../utilities/hebrewCalendar";
 import { formatZman } from "../../../utilities/zmanim";
 import { RADIUS } from "../../../theme/tokens";
-import { holidayLabel, holidayTone } from "./calendarText";
+import { holidayLabel, holidayTone, parashaLabel } from "./calendarText";
 
 const Row = ({ name, note, at, roundUp, next = null, strong = false }) => (
   <Box
@@ -50,9 +50,10 @@ const DayPanel = ({ day, city }) => {
   return (
     <SectionCard title={hebrewDateLabel(day.iso)}>
       <Typography sx={{ mt: -2, color: "text.secondary", fontWeight: 500 }}>{longDateLabel(day.iso)}</Typography>
-      {(day.isToday || day.holidays.length > 0) && (
+      {(day.isToday || day.holidays.length > 0 || day.parasha.length > 0) && (
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 2 }}>
           {day.isToday && <StatusBadge>{t("today")}</StatusBadge>}
+          {day.parasha.length > 0 && <StatusBadge tone="indigo">{parashaLabel(t, day.parasha)}</StatusBadge>}
           {day.holidays.map((h) => <StatusBadge key={h.code} tone={holidayTone(h.kind)}>{holidayLabel(t, h)}</StatusBadge>)}
         </Box>
       )}

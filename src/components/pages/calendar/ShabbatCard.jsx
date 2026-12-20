@@ -5,6 +5,7 @@ import SectionCard from "../../features/SectionCard/SectionCard";
 import { longDateLabel } from "../../../utilities/calendar";
 import { addDays } from "../../../utilities/hebrewCalendar";
 import { formatZman } from "../../../utilities/zmanim";
+import { parashaLabel } from "./calendarText";
 
 const Time = ({ label, time, date, note }) => (
   <Box component="li" sx={{ minWidth: 0 }}>
@@ -24,7 +25,7 @@ const ShabbatCard = ({ shabbat, city }) => {
   const context = alone ? undefined : "holiday";
 
   return (
-    <SectionCard title={t("shabbat.title", { context })}>
+    <SectionCard title={[t("shabbat.title", { context }), parashaLabel(t, shabbat.parasha)].filter(Boolean).join(" · ")}>
       <Box component="ul" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3, minmax(0, 1fr))" }, gap: { xs: 2, sm: 3 } }}>
         <Time
           label={t("shabbat.begins", { context })}

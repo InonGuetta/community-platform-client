@@ -7,10 +7,10 @@ import { longDateLabel } from "../../../utilities/calendar";
 import { hebrewDateLabel } from "../../../utilities/hebrewCalendar";
 import { formatZman } from "../../../utilities/zmanim";
 import { RADIUS } from "../../../theme/tokens";
-import { holidayLabel, holidayTone } from "./calendarText";
+import { holidayLabel, holidayTone, parashaLabel, parashaName } from "./calendarText";
 
 // One day of the month: its number in the calendar the month is laid out by,
-// the other calendar's beside it, the holiday, and when Shabbat or yom tov
+// the other calendar's beside it, the Shabbat's portion, the holiday, and when Shabbat or yom tov
 // comes in or goes out. On a phone a square has room for the numbers and a dot;
 // the rest is in the day's panel and in the list under the month.
 const DayCell = ({ cell, selected, isToday, onSelect }) => {
@@ -21,6 +21,7 @@ const DayCell = ({ cell, selected, isToday, onSelect }) => {
   const name = [
     hebrewDateLabel(iso),
     longDateLabel(iso),
+    parashaLabel(t, cell.parasha),
     ...holidays.map((h) => holidayLabel(t, h)),
     boundary && `${t(`boundaries.${boundary.id}`)} ${time}`,
   ].filter(Boolean).join(", ");
@@ -75,6 +76,11 @@ const DayCell = ({ cell, selected, isToday, onSelect }) => {
             {cell.other}
           </Box>
         </Box>
+        {cell.parasha.length > 0 && (
+          <Box component="span" sx={{ display: { xs: "none", sm: "block" }, mt: 0.25, fontSize: 12, lineHeight: 1.25, fontWeight: 700, overflowWrap: "anywhere" }}>
+            {parashaName(t, cell.parasha)}
+          </Box>
+        )}
         {holidays.length > 0 && (
           <Box
             component="span"

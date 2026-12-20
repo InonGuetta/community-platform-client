@@ -9,10 +9,31 @@ import Stepper from "../../features/DatePicker/Stepper";
 import { shortDateLabel } from "../../../utilities/calendar";
 import { RADIUS } from "../../../theme/tokens";
 import DayCell from "./DayCell";
-import { holidayLabel, holidayTone } from "./calendarText";
+import { holidayLabel, holidayTone, parashaName } from "./calendarText";
 
-// The month, laid out by either calendar, each day carrying both dates; and the
-// month's holidays in a list under it.
+// A heading and rows that open a day: [{ key, iso, name, color, dates }].
+const DayList = ({ title, rows, onSelect, sx }) => (
+  <Box sx={sx}>
+    <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800, mt: 3, mb: 0.5, px: 1 }}>{title}</Typography>
+    <Box component="ul" aria-label={title} sx={{ listStyle: "none", m: 0, p: 0 }}>
+      {rows.map((row) => (
+        <Box component="li" key={row.key}>
+          <ButtonBase
+            onClick={() => onSelect(row.iso)}
+            sx={{ width: "100%", justifyContent: "space-between", gap: 2, textAlign: "start", fontFamily: "inherit", p: 1, borderRadius: `${RADIUS.cover}px`, "&:hover": { bgcolor: "surface.fill" } }}
+          >
+            <Box component="span" sx={{ fontSize: 15, fontWeight: 600, color: row.color }}>{row.name}</Box>
+            <Box component="span" sx={{ fontSize: 14, color: "text.secondary", textAlign: "end" }}>{row.dates}</Box>
+          </ButtonBase>
+        </Box>
+      ))}
+    </Box>
+  </Box>
+);
+
+// The month, laid out by either calendar, each day carrying both dates; and
+// under it its holidays, and on a phone, whose squares have no room for a name,
+// its Shabbatot's portions.
 const MonthBoard = ({ board, today }) => {
   "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
   const { t } = useTranslation("calendar");
@@ -69,22 +90,23 @@ const MonthBoard = ({ board, today }) => {
         ))}
       </Box>
 
-      <Typography component="h3" sx={{ fontSize: 17, fontWeight: 800, mt: 3, mb: 0.5, px: 1 }}>{t("monthEvents")}</Typography>
-      <Box component="ul" aria-label={t("monthEvents")} sx={{ listStyle: "none", m: 0, p: 0 }}>
-        {events.map((e) => (
-          <Box component="li" key={`${e.code}-${e.from}`}>
-            <ButtonBase
-              onClick={() => board.selectDay(e.from)}
-              sx={{ width: "100%", justifyContent: "space-between", gap: 2, textAlign: "start", fontFamily: "inherit", p: 1, borderRadius: `${RADIUS.cover}px`, "&:hover": { bgcolor: "surface.fill" } }}
-            >
-              <Box component="span" sx={{ fontSize: 15, fontWeight: 600, color: `badge.${holidayTone(e.kind)}.fg` }}>{holidayLabel(t, e)}</Box>
-              <Box component="span" sx={{ fontSize: 14, color: "text.secondary", textAlign: "end" }}>
-                {e.from === e.to ? shortDateLabel(e.from) : `${shortDateLabel(e.from)} – ${shortDateLabel(e.to)}`}
-              </Box>
-            </ButtonBase>
-          </Box>
-        ))}
-      </Box>
+      <DayList
+        title={t("monthEvents")}
+        onSelect={board.selectDay}
+        rows={events.map((e) => ({
+          key: `${e.code}-${e.from}`,
+          iso: e.from,
+          name: holidayLabel(t, e),
+          color: `badge.${holidayTone(e.kind)}.fg`,
+          dates: e.from === e.to ? shortDateLabel(e.from) : `${shortDateLabel(e.from)} – ${shortDateLabel(e.to)}`,
+        }))}
+      />
+      <DayList
+        title={t("monthParashot")}
+        onSelect={board.selectDay}
+        rows={board.parashot.map(({ iso, parasha }) => ({ key: iso, iso, name: parashaName(t, parasha), color: "text.primary", dates: shortDateLabel(iso) }))}
+        sx={{ display: { sm: "none" } }}
+      />
     </SectionCard>
   );
 };

@@ -26,7 +26,7 @@ import { BrandWaveIcon } from "./dockIcons";
 // The top header (design/REDESIGN_V4.md, component 1): sticky, glass, 72px
 // (48 in the design; 60, then 72 with everything in it a fifth larger, at the
 // owner's request). At the start the brand; in the
-// middle of the bar the places everyone browses, "ארכיון" to "תרומה", centred
+// middle of the bar the places everyone browses, "ארכיון" to "לוח שנה", centred
 // on the bar itself rather than pushed against the brand; at the end the full
 // screen button, the bell and the avatar, which opens the avatar menu. Below md the six links
 // give way to a hamburger that opens the side drawer — the only menu on a phone

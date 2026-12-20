@@ -41,8 +41,8 @@ export const PRIMARY_LINKS = [
   // on /courses, the management page, where nothing is lit.
   { id: "myCourses", labelKey: "links.myCourses", to: "/my-courses", match: "prefix", Icon: SchoolOutlinedIcon },
   { id: "sessions", labelKey: "links.sessions", to: "/sessions", Icon: EventOutlinedIcon },
-  { id: "calendar", labelKey: "links.calendar", to: "/calendar", Icon: CalendarMonthOutlinedIcon },
   { id: "donate", labelKey: "links.donate", to: "/donate", Icon: VolunteerActivismOutlinedIcon },
+  { id: "calendar", labelKey: "links.calendar", to: "/calendar", Icon: CalendarMonthOutlinedIcon },
 ];
 
 const primaryById = Object.fromEntries(PRIMARY_LINKS.map((link) => [link.id, link]));

@@ -94,7 +94,7 @@ const drawerHrefs = (paper) => within(paper).getAllByRole("link").map((a) => a.g
 describe("the header", () => {
   test("holds the brand and exactly the six places everyone browses", () => {
     renderHeader("admin");
-    expect(headerLinks()).toEqual(["/archive", "/archive", "/ask", "/my-courses", "/sessions", "/calendar", "/donate"]);
+    expect(headerLinks()).toEqual(["/archive", "/archive", "/ask", "/my-courses", "/sessions", "/donate", "/calendar"]);
   });
 
   test("the page you are on is marked, and the course management page marks nothing", () => {
@@ -247,7 +247,7 @@ describe("the drawer", () => {
 
     const fromDrawer = new Set(drawerHrefs(await openDrawer(user)));
     for (const href of fromMenu) expect(fromDrawer, href).toContain(href);
-    for (const to of ["/archive", "/ask", "/my-courses", "/sessions", "/calendar", "/donate"]) expect(fromDrawer).toContain(to);
+    for (const to of ["/archive", "/ask", "/my-courses", "/sessions", "/donate", "/calendar"]) expect(fromDrawer).toContain(to);
     expect(within(document.querySelector(".MuiDrawer-paper")).getByRole("button", { name: "העלאת מדיה" })).toBeInTheDocument();
   });
 

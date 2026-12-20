@@ -48,18 +48,104 @@ const LUACH_SHORT = {
   beitShemesh: "05:31 06:32 16:43 15:51 12:08 16:54", modiin: "05:32 06:33 16:42 15:50 12:07 16:54", tiberias: "05:36 06:36 16:35 15:44 12:05 16:46",
   safed: "05:30 06:31 16:40 15:48 12:06 16:51", eilat: "05:29 06:30 16:45 15:53 12:08 16:57",
 };
+// Every other city in the luach, 21.12.2026 (11 Tevet): the same six times.
+const LUACH_MORE = {
+  evenYehuda: "05:36 06:36 16:41 15:49 12:08 16:52",
+  ofakim: "05:33 06:34 16:45 15:53 12:10 16:56",
+  orYehuda: "05:36 06:36 16:41 15:49 12:09 16:52",
+  orAkiva: "05:37 06:37 16:39 15:48 12:08 16:51",
+  alonShvut: "05:28 06:30 16:45 15:53 12:08 16:57",
+  elad: "05:34 06:34 16:42 15:50 12:08 16:53",
+  elkana: "05:33 06:34 16:42 15:50 12:08 16:53",
+  efrat: "05:28 06:30 16:45 15:53 12:07 16:57",
+  ariel: "05:31 06:32 16:43 15:51 12:07 16:54",
+  ashkelon: "05:36 06:36 16:43 15:51 12:10 16:55",
+  beerYaakov: "05:35 06:35 16:42 15:50 12:09 16:53",
+  beitEl: "05:29 06:30 16:44 15:52 12:07 16:55",
+  beitShean: "05:35 06:36 16:36 15:45 12:06 16:48",
+  beitarIllit: "05:29 06:30 16:45 15:52 12:08 16:56",
+  batYam: "05:36 06:36 16:42 15:50 12:09 16:53",
+  givatZeev: "05:29 06:31 16:44 15:52 12:07 16:56",
+  givatayim: "05:35 06:36 16:42 15:50 12:09 16:53",
+  gedera: "05:35 06:35 16:42 15:51 12:09 16:54",
+  ganYavne: "05:35 06:36 16:43 15:51 12:09 16:54",
+  dimona: "05:28 06:30 16:46 15:53 12:08 16:57",
+  hodHasharon: "05:35 06:36 16:41 15:49 12:08 16:52",
+  herzliya: "05:36 06:36 16:41 15:49 12:09 16:52",
+  zichronYaakov: "05:35 06:36 16:41 15:49 12:08 16:52",
+  hadera: "05:36 06:37 16:40 15:48 12:08 16:51",
+  holon: "05:36 06:36 16:42 15:50 12:09 16:53",
+  hatzor: "05:33 06:33 16:38 15:47 12:06 16:50",
+  tiratCarmel: "05:37 06:37 16:39 15:48 12:08 16:50",
+  yavne: "05:36 06:36 16:42 15:50 12:09 16:53",
+  yehud: "05:35 06:35 16:41 15:50 12:08 16:53",
+  yokneam: "05:35 06:35 16:40 15:48 12:08 16:51",
+  yeruham: "05:29 06:30 16:46 15:54 12:08 16:58",
+  kochavYaakov: "05:29 06:30 16:44 15:51 12:07 16:55",
+  kfarChabad: "05:35 06:36 16:41 15:50 12:09 16:53",
+  kfarSaba: "05:35 06:36 16:41 15:49 12:08 16:52",
+  karmiel: "05:34 06:35 16:39 15:48 12:07 16:51",
+  lod: "05:35 06:35 16:42 15:50 12:08 16:53",
+  migdalHaemek: "05:34 06:35 16:40 15:48 12:07 16:51",
+  modiinIllit: "05:32 06:33 16:43 15:51 12:08 16:54",
+  mazkeretBatya: "05:34 06:35 16:42 15:50 12:09 16:53",
+  maaleAdumim: "05:29 06:30 16:43 15:51 12:07 16:55",
+  maalot: "05:33 06:34 16:40 15:48 12:07 16:51",
+  mitzpeRamon: "05:27 06:29 16:49 15:56 12:09 17:00",
+  nahariya: "05:38 06:38 16:38 15:46 12:08 16:49",
+  nofHagalil: "05:32 06:33 16:40 15:48 12:07 16:52",
+  nessZiona: "05:35 06:36 16:42 15:50 12:09 16:53",
+  netivot: "05:33 06:35 16:45 15:53 12:10 16:56",
+  akko: "05:38 06:38 16:38 15:46 12:08 16:49",
+  emanuel: "05:32 06:33 16:42 15:50 12:07 16:54",
+  afula: "05:35 06:35 16:38 15:47 12:07 16:50",
+  ofra: "05:29 06:30 16:44 15:51 12:07 16:55",
+  arad: "05:28 06:29 16:45 15:53 12:07 16:57",
+  pardesHana: "05:36 06:36 16:40 15:48 12:08 16:51",
+  kedumim: "05:32 06:33 16:42 15:50 12:07 16:53",
+  komemiyut: "05:34 06:35 16:43 15:51 12:09 16:55",
+  katzrin: "05:32 06:33 16:38 15:46 12:05 16:49",
+  kiryatOno: "05:35 06:36 16:41 15:50 12:09 16:53",
+  kiryatArba: "05:28 06:29 16:46 15:53 12:08 16:57",
+  kiryatAta: "05:37 06:37 16:39 15:47 12:08 16:50",
+  kiryatBialik: "05:37 06:37 16:38 15:47 12:08 16:49",
+  kiryatGat: "05:33 06:34 16:44 15:51 12:09 16:55",
+  kiryatTivon: "05:35 06:35 16:40 15:48 12:08 16:51",
+  kiryatYam: "05:38 06:38 16:38 15:47 12:08 16:49",
+  kiryatYearim: "05:30 06:31 16:44 15:52 12:08 16:56",
+  kiryatMotzkin: "05:37 06:38 16:38 15:47 12:08 16:49",
+  kiryatMalachi: "05:35 06:35 16:43 15:51 12:09 16:54",
+  kiryatEkron: "05:35 06:35 16:42 15:50 12:09 16:53",
+  kiryatShmona: "05:34 06:35 16:37 15:45 12:06 16:48",
+  karneiShomron: "05:33 06:33 16:42 15:50 12:08 16:53",
+  roshHaayin: "05:34 06:35 16:41 15:50 12:08 16:53",
+  roshPina: "05:33 06:33 16:39 15:47 12:06 16:50",
+  rishonLezion: "05:35 06:36 16:42 15:50 12:09 16:53",
+  rehovot: "05:35 06:35 16:42 15:50 12:09 16:54",
+  rechasim: "05:36 06:36 16:39 15:47 12:08 16:50",
+  ramla: "05:35 06:35 16:42 15:50 12:09 16:53",
+  ramatGan: "05:35 06:36 16:41 15:50 12:09 16:53",
+  raanana: "05:36 06:36 16:41 15:49 12:09 16:52",
+  sderot: "05:34 06:35 16:44 15:52 12:10 16:55",
+  shoham: "05:34 06:35 16:41 15:50 12:08 16:53",
+  shilo: "05:30 06:31 16:43 15:51 12:07 16:54",
+};
 const shown = (iso, city = jerusalem, method = undefined) => boundariesOn(iso, city, method).map((b) => `${b.id} ${formatZman(b.at, b.roundUp)}`);
 const minuteOf = (clock) => secondsOfDay(clock) * 60;
 const nearLuach = (at, clock) => Math.abs(secondsOfDay(seconds.format(at)) - minuteOf(clock)) <= 90;
 
-test("the luach: every city's times, 10 Tevet 5787", () => {
+test("the luach: every city's times, 10 and 11 Tevet 5787", () => {
   const short = ["alot72", "sunrise", "sunset", "plag", "minchaGedola", "tzeit"];
   const tables = { ...Object.fromEntries(Object.entries(LUACH_SHORT).map(([id, line]) => [id, Object.fromEntries(line.split(" ").map((c, i) => [short[i], c]))])), ...LUACH };
-  expect(Object.keys(tables)).toHaveLength(CITIES.length);
-  for (const [id, times] of Object.entries(tables)) {
-    const mine = Object.fromEntries(zmanimFor("2026-12-20", cityById(id), "zmaniyot").map((z) => [z.id, z.at]));
-    for (const [zman, clock] of Object.entries(times)) {
-      expect(nearLuach(mine[zman], clock), `${id} ${zman} ${seconds.format(mine[zman])} vs ${clock}`).toBe(true);
+  const more = Object.fromEntries(Object.entries(LUACH_MORE).map(([id, line]) => [id, Object.fromEntries(line.split(" ").map((c, i) => [short[i], c]))]));
+  // Every city on the page is in the luach, and no city twice.
+  expect([...Object.keys(tables), ...Object.keys(more)].sort()).toEqual(CITIES.map((c) => c.id).sort());
+  for (const [iso, table] of [["2026-12-20", tables], ["2026-12-21", more]]) {
+    for (const [id, times] of Object.entries(table)) {
+      const mine = Object.fromEntries(zmanimFor(iso, cityById(id), "zmaniyot").map((z) => [z.id, z.at]));
+      for (const [zman, clock] of Object.entries(times)) {
+        expect(nearLuach(mine[zman], clock), `${id} ${zman} ${seconds.format(mine[zman])} vs ${clock}`).toBe(true);
+      }
     }
   }
 });

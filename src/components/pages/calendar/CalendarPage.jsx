@@ -6,7 +6,8 @@ import { useTranslation } from "react-i18next";
 import PageHeader from "../../features/PageHeader/PageHeader";
 import { longDateLabel } from "../../../utilities/calendar";
 import { hebrewDateLabel } from "../../../utilities/hebrewCalendar";
-import { CITIES, DAWN_METHODS } from "../../../utilities/zmanim";
+import { DAWN_METHODS } from "../../../utilities/zmanim";
+import CityField from "./CityField";
 import DayPanel from "./DayPanel";
 import MonthBoard from "./MonthBoard";
 import ShabbatCard from "./ShabbatCard";
@@ -39,11 +40,7 @@ const CalendarPage = () => {
         }
         actions={
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
-            <TextField select label={t("city")} value={c.city.id} onChange={(e) => c.chooseCity(e.target.value)} sx={{ minWidth: 200 }}>
-              {CITIES.map(({ id }) => (
-                <MenuItem key={id} value={id}>{t(`cities.${id}`)}</MenuItem>
-              ))}
-            </TextField>
+            <CityField value={c.city.id} onChange={c.chooseCity} />
             <TextField select label={t("method")} value={c.method} onChange={(e) => c.chooseMethod(e.target.value)} sx={{ minWidth: 260, maxWidth: "100%" }}>
               {DAWN_METHODS.map((id) => (
                 <MenuItem key={id} value={id}>{t(`methods.${id}`)}</MenuItem>

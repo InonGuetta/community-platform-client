@@ -123,21 +123,37 @@ describe("the calendar page", () => {
     expect(screen.getByRole("combobox", { name: "עיר" })).toHaveTextContent("חיפה");
   });
 
-  it("reckons dawn by seasonal minutes when that is chosen, and remembers it", async () => {
+  it("follows לוח אור החיים when it is chosen, says how each time is reckoned, and remembers it", async () => {
     const user = userEvent.setup();
     const { unmount } = renderPage();
     await user.click(screen.getByRole("combobox", { name: "שיטת חישוב" }));
-    await user.click(screen.getByRole("option", { name: "לוח אור החיים (דקות זמניות)" }));
-    expect(row("זמני היום", "90 דקות זמניות לפני הנץ, שמינית היום")).toHaveTextContent("05:18");
-    expect(row("זמני היום", "72 דקות זמניות לפני הנץ, עשירית היום")).toHaveTextContent("05:33");
-    expect(within(screen.getByRole("list", { name: "זמני היום" })).getAllByText("היום מחושב מ־72 דקות זמניות לפני הנץ עד 72 דקות זמניות אחרי השקיעה")).toHaveLength(2);
-    expect(row("כניסה ויציאה", "מעלות השחר, 90 דקות זמניות לפני הנץ")).toHaveTextContent("05:18");
-    // The Gra's times do not move.
-    expect(row("זמני היום", "סוף זמן קריאת שמע, הגר״א")).toHaveTextContent("09:05");
+    await user.click(screen.getByRole("option", { name: "לוח אור החיים (פסקי הגר״ע יוסף)" }));
+    // The luach's own table for the day: 05:28, 05:33, 06:29, 16:44, 16:55,
+    // 17:45 — the same but where it rounds to the nearest minute and this
+    // page the careful way.
+    expect(row("זמני היום", "72 דקות זמניות לפני הנץ, עשירית היום")).toHaveTextContent("05:27");
+    expect(row("זמני היום", "66 דקות זמניות לפני הנץ")).toHaveTextContent("05:33");
+    expect(row("זמני היום", "הנץ החמה")).toHaveTextContent("06:30");
+    expect(row("זמני היום", "שקיעת החמה")).toHaveTextContent("16:44");
+    expect(row("זמני היום", "13.5 דקות זמניות אחרי השקיעה")).toHaveTextContent("16:56");
+    expect(row("זמני היום", "צאת הכוכבים לפי רבנו תם")).toHaveTextContent("17:46");
+    expect(row("זמני היום", "שעה ורבע זמניות לפני צאת הכוכבים")).toHaveTextContent("15:52");
+    expect(row("זמני היום", "חצי שעה זמנית אחרי חצות, ולא פחות מ־30 דקות")).toHaveTextContent("12:07");
+    expect(within(screen.getByRole("list", { name: "זמני היום" })).getAllByText("לפי גובה העיר")).toHaveLength(2);
+    // The fast, from dawn to 20 minutes after sunset (the luach: 05:28–17:04).
+    expect(row("כניסה ויציאה", "מעלות השחר, 72 דקות זמניות לפני הנץ")).toHaveTextContent("05:27");
+    expect(row("כניסה ויציאה", "20 דקות אחרי השקיעה")).toHaveTextContent("17:05");
+    // This week's Shabbat (the luach: 16:07, 17:17, 17:49).
+    const shabbat = screen.getByRole("heading", { name: "זמני השבת · פרשת ויחי" }).closest("section");
+    expect(within(shabbat).getByText("כניסת השבת").closest("li")).toHaveTextContent("16:06");
+    expect(within(shabbat).getByText("30 דקות אחרי השקיעה").closest("li")).toHaveTextContent("17:18");
+    expect(within(shabbat).getByText("72 דקות זמניות אחרי השקיעה").closest("li")).toHaveTextContent("17:49");
+    expect(screen.getByText(/לפי שיטת לוח אור החיים, על פי פסקי הגר״ע יוסף/)).toBeInTheDocument();
+
     expect(localStorage.getItem("zmanimMethod")).toBe("zmaniyot");
     unmount();
     renderPage();
-    expect(screen.getByRole("combobox", { name: "שיטת חישוב" })).toHaveTextContent("לוח אור החיים (דקות זמניות)");
+    expect(screen.getByRole("combobox", { name: "שיטת חישוב" })).toHaveTextContent("לוח אור החיים (פסקי הגר״ע יוסף)");
   });
 
   it("is worded in the interface's language, dates and all", async () => {

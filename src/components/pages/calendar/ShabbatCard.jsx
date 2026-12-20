@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import SectionCard from "../../features/SectionCard/SectionCard";
 import { longDateLabel } from "../../../utilities/calendar";
 import { addDays } from "../../../utilities/hebrewCalendar";
-import { formatZman } from "../../../utilities/zmanim";
+import { candleMinutes, formatZman } from "../../../utilities/zmanim";
 import { parashaLabel } from "./calendarText";
 
 const Time = ({ label, time, date, note }) => (
@@ -17,8 +17,9 @@ const Time = ({ label, time, date, note }) => (
 );
 
 // This week's Shabbat: in, out, and out by Rabbenu Tam. When a holiday touches
-// it, the whole stretch of holy days (shabbatOf), and the card says so.
-const ShabbatCard = ({ shabbat, city }) => {
+// it, the whole stretch of holy days (shabbatOf), and the card says so. The
+// notes say how each time is reckoned under the chosen method.
+const ShabbatCard = ({ shabbat, city, method }) => {
   "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
   const { t } = useTranslation("calendar");
   const alone = shabbat.eve === addDays(shabbat.shabbat, -1) && shabbat.last === shabbat.shabbat;
@@ -31,14 +32,14 @@ const ShabbatCard = ({ shabbat, city }) => {
           label={t("shabbat.begins", { context })}
           time={shabbat.begins}
           date={longDateLabel(shabbat.eve)}
-          note={t("shabbat.beginsNote", { minutes: city.candles })}
+          note={t("shabbat.beginsNote", { minutes: candleMinutes(city, method) })}
         />
-        <Time label={t("shabbat.ends", { context })} time={shabbat.ends} date={longDateLabel(shabbat.last)} note={t("shabbat.endsNote")} />
+        <Time label={t("shabbat.ends", { context })} time={shabbat.ends} date={longDateLabel(shabbat.last)} note={t("shabbat.endsNote", { context: method })} />
         <Time
           label={t("shabbat.endsRabbenuTam", { context })}
           time={shabbat.endsRabbenuTam}
           date={longDateLabel(shabbat.last)}
-          note={t("shabbat.endsRabbenuTamNote")}
+          note={t("shabbat.endsRabbenuTamNote", { context: method })}
         />
       </Box>
     </SectionCard>

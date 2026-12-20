@@ -6,10 +6,11 @@
   "method": "Método de cálculo",
   "methods": {
     "degrees": "Luaj Éretz Israel (grados solares)",
-    "zmaniyot": "Luaj Or HaJaim (minutos proporcionales)"
+    "zmaniyot": "Luaj Or HaJaim (dictámenes del Rav Ovadia Yosef)"
   },
   "monthEvents": "Fechas del mes",
   "disclaimer": "Los horarios se calculan para la ciudad a nivel del mar y se muestran en la hora de Israel. Conviene dejar unos minutos de margen y, ante una duda práctica, consultar a un rabino.",
+  "disclaimer_zmaniyot": "Los horarios siguen el Luaj Or HaJaim, según los dictámenes del Rav Ovadia Yosef: salida y puesta del sol según la altura de la ciudad, y los demás horarios en minutos proporcionales. Se muestran en la hora de Israel y redondeados con rigor, por lo que pueden diferir en un minuto del calendario impreso. Ante una duda práctica, consulte a un rabino.",
   "cities": {
     "jerusalem": "Jerusalén",
     "telAviv": "Tel Aviv",
@@ -34,9 +35,11 @@
     "ends": "Salida de Shabat",
     "ends_holiday": "Salida de Shabat y la festividad",
     "endsNote": "Tres estrellas pequeñas",
+    "endsNote_zmaniyot": "30 minutos después de la puesta del sol",
     "endsRabbenuTam": "Salida de Shabat (Rabenu Tam)",
     "endsRabbenuTam_holiday": "Salida de Shabat y la festividad (Rabenu Tam)",
-    "endsRabbenuTamNote": "72 minutos después de la puesta del sol"
+    "endsRabbenuTamNote": "72 minutos después de la puesta del sol",
+    "endsRabbenuTamNote_zmaniyot": "72 minutos proporcionales después de la puesta del sol"
   },
   "boundaries": {
     "title": "Entrada y salida",
@@ -47,7 +50,17 @@
     "fastBegins": "Comienzo del ayuno",
     "fastEnds": "Fin del ayuno",
     "byDawnNote_degrees": "Desde el alba, con el sol a 19,75° bajo el horizonte",
-    "byDawnNote_zmaniyot": "Desde el alba, 90 minutos proporcionales antes de la salida del sol"
+    "byDawnNote_zmaniyot": "Desde el alba, 72 minutos proporcionales antes de la salida del sol",
+    "notes": {
+      "fastEnds_degrees": "Salida de las estrellas, tres estrellas medianas",
+      "fastEnds_zmaniyot": "20 minutos después de la puesta del sol",
+      "restEnds_degrees": "Tres estrellas pequeñas",
+      "restEnds_zmaniyot": "30 minutos después de la puesta del sol",
+      "restEndsRabbenuTam_degrees": "72 minutos después de la puesta del sol",
+      "restEndsRabbenuTam_zmaniyot": "72 minutos proporcionales después de la puesta del sol",
+      "candlesNight_degrees": "Tras la salida del Shabat o de la fiesta, de una llama encendida",
+      "candlesNight_zmaniyot": "Tras la salida del Shabat o de la fiesta, 30 minutos después de la puesta, de una llama encendida"
+    }
   },
   "zmanim": {
     "title": "Horarios del día",
@@ -76,13 +89,20 @@
       "alot72_degrees": "Sol a 16,1° bajo el horizonte, equivalente a 72 minutos",
       "alot72_zmaniyot": "72 minutos proporcionales antes de la salida, un décimo del día",
       "misheyakir": "Sol a 11,5° bajo el horizonte",
-      "tzeit": "Tres estrellas medianas",
-      "rabbenuTam": "72 minutos después de la puesta del sol",
-      "chatzotLayla": "La noche que sigue a este día",
+      "misheyakir_zmaniyot": "66 minutos proporcionales antes de la salida del sol",
+      "sunrise_zmaniyot": "Según la altura de la ciudad",
       "shemaMga_degrees": "Día desde 16,1° antes de la salida hasta 16,1° después de la puesta",
       "shemaMga_zmaniyot": "Día desde 72 minutos proporcionales antes de la salida hasta 72 después de la puesta",
       "tefilaMga_degrees": "Día desde 16,1° antes de la salida hasta 16,1° después de la puesta",
-      "tefilaMga_zmaniyot": "Día desde 72 minutos proporcionales antes de la salida hasta 72 después de la puesta"
+      "tefilaMga_zmaniyot": "Día desde 72 minutos proporcionales antes de la salida hasta 72 después de la puesta",
+      "minchaGedola_zmaniyot": "Media hora proporcional después del mediodía, al menos 30 minutos",
+      "plag_zmaniyot": "Una hora y cuarto proporcionales antes de la salida de las estrellas",
+      "sunset_zmaniyot": "Según la altura de la ciudad",
+      "tzeit": "Tres estrellas medianas",
+      "tzeit_zmaniyot": "13,5 minutos proporcionales después de la puesta del sol",
+      "rabbenuTam": "72 minutos después de la puesta del sol",
+      "rabbenuTam_zmaniyot": "72 minutos proporcionales después de la puesta del sol",
+      "chatzotLayla": "La noche que sigue a este día"
     }
   },
   "holidays": {

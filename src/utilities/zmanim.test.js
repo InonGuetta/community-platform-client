@@ -1,62 +1,92 @@
 import { test, expect } from "vitest";
-import { boundariesOn, CITIES, cityById, DAWN_METHODS, formatZman, israelToday, methodById, shabbatOf, zmanimFor } from "./zmanim";
+import { boundariesOn, candleMinutes, CITIES, cityById, DAWN_METHODS, formatZman, israelToday, methodById, shabbatOf, zmanimFor } from "./zmanim";
 import { addDays } from "./hebrewCalendar";
 import { sunCrossing } from "./solarTimes";
 
-// Held to @hebcal/core 6.17's answers for the same place (it is GPL, so only
-// the numbers are here). Over 2026–2027 in Jerusalem, Haifa and Eilat the two
-// agreed to the second — by both methods of reckoning dawn, the seasonal
-// minutes worked out from its sunrise and sunset.
+// "degrees" is held to @hebcal/core 6.17's answers for the same place (it is
+// GPL, so only the numbers are here): over 2026–2027 in Jerusalem, Haifa and
+// Eilat the two agreed to the second.
 
 const jerusalem = cityById("jerusalem");
 const seconds = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 const secondsOfDay = (clock) => clock.split(":").reduce((sum, n) => sum * 60 + Number(n), 0);
 
 const REFERENCE = {
-  "2026-12-20": {
-    same: { sunrise: "06:34:24", shemaGra: "09:05:32", chatzot: "11:36:40", sunset: "16:38:55", tzeit: "17:11:27", rabbenuTam: "17:50:55", chatzotLayla: "23:36:55" },
-    degrees: { alot90: "04:58:35", alot72: "05:16:32", shemaMga: "08:26:35", tefilaMga: "09:29:57" },
-    zmaniyot: { alot90: "05:18:50", alot72: "05:33:56", shemaMga: "08:35:18", tefilaMga: "09:35:45" },
-  },
+  "2026-12-20": { alot90: "04:58:35", alot72: "05:16:32", sunrise: "06:34:24", shemaMga: "08:26:35", shemaGra: "09:05:32", tefilaMga: "09:29:57", chatzot: "11:36:40", sunset: "16:38:55", tzeit: "17:11:27", rabbenuTam: "17:50:55", chatzotLayla: "23:36:55" },
   // Summer time, and a midnight that falls on the next civil day.
-  "2026-06-21": {
-    same: { sunrise: "05:34:08", shemaGra: "09:07:32", chatzot: "12:40:56", sunset: "19:47:45", tzeit: "20:22:00", rabbenuTam: "20:59:45", chatzotLayla: "00:41:03" },
-    degrees: { alot90: "03:42:37", alot72: "04:06:26", shemaMga: "08:23:41", tefilaMga: "09:49:26" },
-    zmaniyot: { alot90: "03:47:25", alot72: "04:08:46", shemaMga: "08:24:51", tefilaMga: "09:50:13" },
-  },
+  "2026-06-21": { alot90: "03:42:37", alot72: "04:06:26", sunrise: "05:34:08", shemaMga: "08:23:41", shemaGra: "09:07:32", tefilaMga: "09:49:26", chatzot: "12:40:56", sunset: "19:47:45", tzeit: "20:22:00", rabbenuTam: "20:59:45", chatzotLayla: "00:41:03" },
 };
 
-test("the day's times, winter and summer, by each method", () => {
-  for (const [iso, { same, ...byMethod }] of Object.entries(REFERENCE)) {
-    for (const method of DAWN_METHODS) {
-      const mine = Object.fromEntries(zmanimFor(iso, jerusalem, method).map((z) => [z.id, seconds.format(z.at)]));
-      for (const [id, clock] of Object.entries({ ...same, ...byMethod[method] })) {
-        expect(Math.abs(secondsOfDay(mine[id]) - secondsOfDay(clock)), `${iso} ${method} ${id} ${mine[id]}`).toBeLessThanOrEqual(2);
-      }
+test("degrees: the day's times, winter and summer", () => {
+  for (const [iso, times] of Object.entries(REFERENCE)) {
+    const mine = Object.fromEntries(zmanimFor(iso, jerusalem, "degrees").map((z) => [z.id, seconds.format(z.at)]));
+    for (const [id, clock] of Object.entries(times)) {
+      expect(Math.abs(secondsOfDay(mine[id]) - secondsOfDay(clock)), `${iso} ${id} ${mine[id]}`).toBeLessThanOrEqual(2);
     }
   }
 });
 
-test("degrees unless the seasonal minutes are chosen", () => {
+test("degrees unless the luach is chosen", () => {
   expect(DAWN_METHODS[0]).toBe("degrees");
   expect(methodById("zmaniyot")).toBe("zmaniyot");
   expect([methodById(null), methodById("fixed")]).toEqual(["degrees", "degrees"]);
   expect(zmanimFor("2026-12-20", jerusalem)).toEqual(zmanimFor("2026-12-20", jerusalem, "degrees"));
 });
 
-// 10 Tevet 5787. 72 seasonal minutes are a tenth of a 603-minute day, an hour
-// and three minutes, not the 72 clock minutes (05:24 in Tel Aviv).
-test("10 Tevet 5787 by seasonal minutes", () => {
-  const at = (city, id) => formatZman(zmanimFor("2026-12-20", cityById(city), "zmaniyot").find((z) => z.id === id).at);
-  expect([at("telAviv", "alot72"), at("bneiBrak", "alot72"), at("jerusalem", "alot72")]).toEqual(["05:36", "05:36", "05:33"]);
-  expect([at("telAviv", "alot90"), at("jerusalem", "alot90")]).toEqual(["05:21", "05:18"]);
+// "zmaniyot" is held to לוח אור החיים's own tables for 10 Tevet 5787
+// (karvenu.co.il, read 2026-12-20). The luach rounds to the nearest minute and
+// this page the careful way, so a time may be a minute off on the strict side;
+// the exact instant is within a minute and a half of the luach's.
+const LUACH = {
+  jerusalem: { alot72: "05:28", misheyakir: "05:33", sunrise: "06:29", shemaMga: "08:32", shemaGra: "09:03", tefilaMga: "09:34", tefilaGra: "09:54", chatzot: "11:37", minchaGedola: "12:07", minchaKetana: "14:36", plag: "15:51", sunset: "16:44", tzeit: "16:55", rabbenuTam: "17:45" },
+  telAviv: { alot72: "05:35", misheyakir: "05:41", sunrise: "06:36", shemaMga: "08:37", shemaGra: "09:07", tefilaMga: "09:37", tefilaGra: "09:58", chatzot: "11:38", minchaGedola: "12:08", minchaKetana: "14:35", plag: "15:49", sunset: "16:41", tzeit: "16:52", rabbenuTam: "17:41" },
+};
+// Every other city: dawn, sunrise, sunset, plag, mincha gedola, nightfall.
+const LUACH_SHORT = {
+  haifa: "05:33 06:34 16:41 15:49 12:08 16:53", bneiBrak: "05:35 06:35 16:41 15:49 12:08 16:52", petahTikva: "05:35 06:35 16:41 15:49 12:08 16:52",
+  beerSheva: "05:31 06:32 16:45 15:52 12:08 16:56", ashdod: "05:35 06:36 16:42 15:51 12:09 16:54", netanya: "05:36 06:36 16:40 15:48 12:08 16:51",
+  beitShemesh: "05:31 06:32 16:43 15:51 12:08 16:54", modiin: "05:32 06:33 16:42 15:50 12:07 16:54", tiberias: "05:36 06:36 16:35 15:44 12:05 16:46",
+  safed: "05:30 06:31 16:40 15:48 12:06 16:51", eilat: "05:29 06:30 16:45 15:53 12:08 16:57",
+};
+const shown = (iso, city = jerusalem, method = undefined) => boundariesOn(iso, city, method).map((b) => `${b.id} ${formatZman(b.at, b.roundUp)}`);
+const minuteOf = (clock) => secondsOfDay(clock) * 60;
+const nearLuach = (at, clock) => Math.abs(secondsOfDay(seconds.format(at)) - minuteOf(clock)) <= 90;
+
+test("the luach: every city's times, 10 Tevet 5787", () => {
+  const short = ["alot72", "sunrise", "sunset", "plag", "minchaGedola", "tzeit"];
+  const tables = { ...Object.fromEntries(Object.entries(LUACH_SHORT).map(([id, line]) => [id, Object.fromEntries(line.split(" ").map((c, i) => [short[i], c]))])), ...LUACH };
+  expect(Object.keys(tables)).toHaveLength(CITIES.length);
+  for (const [id, times] of Object.entries(tables)) {
+    const mine = Object.fromEntries(zmanimFor("2026-12-20", cityById(id), "zmaniyot").map((z) => [z.id, z.at]));
+    for (const [zman, clock] of Object.entries(times)) {
+      expect(nearLuach(mine[zman], clock), `${id} ${zman} ${seconds.format(mine[zman])} vs ${clock}`).toBe(true);
+    }
+  }
 });
 
-test("the method moves dawn and the Magen Avraham, and nothing else", () => {
-  const byDegrees = zmanimFor("2026-12-20", jerusalem, "degrees");
-  const bySeasons = zmanimFor("2026-12-20", jerusalem, "zmaniyot");
-  const moved = byDegrees.filter((z, i) => z.at !== bySeasons[i].at).map((z) => z.id);
-  expect(moved).toEqual(["alot90", "alot72", "shemaMga", "tefilaMga"]);
+test("the luach: its rules, in seasonal minutes", () => {
+  const z = Object.fromEntries(zmanimFor("2026-12-20", jerusalem, "zmaniyot").map((x) => [x.id, x.at]));
+  const minute = (z.sunset - z.sunrise) / 720;
+  const close = (a, b) => expect(Math.abs(a - b)).toBeLessThan(1000);
+  close(z.sunrise - z.alot72, 72 * minute);
+  close(z.sunrise - z.alot90, 90 * minute);
+  close(z.sunrise - z.misheyakir, 66 * minute);
+  close(z.tzeit - z.sunset, 13.5 * minute);
+  close(z.rabbenuTam - z.sunset, 72 * minute);
+  close(z.tzeit - z.plag, 75 * minute);
+  // In winter half a seasonal hour is less than 30 minutes, so 30.
+  close(z.minchaGedola - z.chatzot, 30 * 60_000);
+  const summer = Object.fromEntries(zmanimFor("2026-06-21", jerusalem, "zmaniyot").map((x) => [x.id, x.at]));
+  close(summer.minchaGedola - summer.chatzot, (summer.sunset - summer.sunrise) / 24);
+});
+
+test("the luach: Shabbat, candles and fasts", () => {
+  expect(shown("2026-12-20", jerusalem, "zmaniyot")).toEqual(["fastBegins 05:27", "fastEnds 17:05"]);
+  expect(shown("2026-12-25", jerusalem, "zmaniyot")).toEqual(["candles 16:06"]);
+  // 20 minutes, not Haifa's own 30; the luach rounds to 16:24.
+  expect(shown("2026-12-25", cityById("haifa"), "zmaniyot")).toEqual(["candles 16:23"]);
+  expect(shown("2026-12-26", jerusalem, "zmaniyot")).toEqual(["restEnds 17:18", "restEndsRabbenuTam 17:49"]);
+  expect([candleMinutes(cityById("haifa"), "zmaniyot"), candleMinutes(cityById("haifa"), "degrees"), candleMinutes(jerusalem, "zmaniyot")]).toEqual([20, 30, 40]);
 });
 
 test("every city's times run in order, all year, by each method", () => {
@@ -87,7 +117,6 @@ test("Israel's day, not the machine's", () => {
   expect(israelToday(Date.UTC(2026, 11, 20, 22, 1))).toBe("2026-12-21");
 });
 
-const shown = (iso, city = jerusalem, method = undefined) => boundariesOn(iso, city, method).map((b) => `${b.id} ${formatZman(b.at, b.roundUp)}`);
 
 test("Shabbat comes in by the city's custom and goes out twice", () => {
   expect(shown("2026-12-25")).toEqual(["candles 16:01"]);
@@ -109,7 +138,6 @@ test("yom tov after Shabbat is lit for only after nightfall", () => {
 test("fasts: from dawn, and Tisha B'Av from the evening before", () => {
   // The 90 minutes' dawn, by the chosen method.
   expect(shown("2026-12-20")).toEqual(["fastBegins 04:58", "fastEnds 17:12"]);
-  expect(shown("2026-12-20", jerusalem, "zmaniyot")).toEqual(["fastBegins 05:18", "fastEnds 17:12"]);
   // 9 Av 5785 was Shabbat, so the fast began as Shabbat went out.
   expect(boundariesOn("2025-08-02", jerusalem).map((b) => b.id)).toEqual(["fastBegins", "restEnds", "restEndsRabbenuTam"]);
   expect(boundariesOn("2025-08-03", jerusalem).map((b) => b.id)).toEqual(["fastEnds"]);

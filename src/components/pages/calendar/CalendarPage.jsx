@@ -16,7 +16,7 @@ import { useCalendarPageController } from "./useCalendarPageController";
 // by side, the holidays as kept in Israel, the day's halachic times, and when
 // Shabbat comes in and goes out. All of it is computed in the browser
 // (utilities/jewishHolidays.js, zmanim.js), for the city chosen here and by the
-// method of reckoning dawn chosen beside it.
+// method of reckoning chosen beside it.
 const CalendarPage = () => {
   "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
   const { t } = useTranslation("calendar");
@@ -52,12 +52,12 @@ const CalendarPage = () => {
           </Box>
         }
       />
-      <ShabbatCard shabbat={c.shabbat} city={c.city} />
+      <ShabbatCard shabbat={c.shabbat} city={c.city} method={c.method} />
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.9fr) minmax(0, 1fr)" }, gap: 3, alignItems: "start", mt: 3 }}>
         <MonthBoard board={c.board} today={c.today} />
         <DayPanel day={c.day} city={c.city} />
       </Box>
-      <Typography sx={{ mt: 3, fontSize: 14, color: "text.secondary" }}>{t("disclaimer")}</Typography>
+      <Typography sx={{ mt: 3, fontSize: 14, color: "text.secondary" }}>{t("disclaimer", { context: c.method })}</Typography>
     </Box>
   );
 };

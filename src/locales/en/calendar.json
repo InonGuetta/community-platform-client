@@ -6,10 +6,11 @@
   "method": "Calculation method",
   "methods": {
     "degrees": "Luach Eretz Yisrael (solar degrees)",
-    "zmaniyot": "Luach Or HaChaim (seasonal minutes)"
+    "zmaniyot": "Luach Or HaChaim (Rav Ovadia Yosef's rulings)"
   },
   "monthEvents": "This month's dates",
   "disclaimer": "Times are computed for the city at sea level and shown in Israel time. Allow a few extra minutes, and ask a rabbi about any practical question.",
+  "disclaimer_zmaniyot": "Times follow Luach Or HaChaim, after Rav Ovadia Yosef's rulings: sunrise and sunset by the city's height, the other times in seasonal minutes. They are shown in Israel time and rounded the stringent way, so they may differ by a minute from the printed calendar. Ask a rabbi about any practical question.",
   "cities": {
     "jerusalem": "Jerusalem",
     "telAviv": "Tel Aviv",
@@ -34,9 +35,11 @@
     "ends": "Shabbat ends",
     "ends_holiday": "Shabbat and holiday end",
     "endsNote": "Three small stars",
+    "endsNote_zmaniyot": "30 minutes after sunset",
     "endsRabbenuTam": "Shabbat ends (Rabbenu Tam)",
     "endsRabbenuTam_holiday": "Shabbat and holiday end (Rabbenu Tam)",
-    "endsRabbenuTamNote": "72 minutes after sunset"
+    "endsRabbenuTamNote": "72 minutes after sunset",
+    "endsRabbenuTamNote_zmaniyot": "72 seasonal minutes after sunset"
   },
   "boundaries": {
     "title": "Beginning and end",
@@ -47,7 +50,17 @@
     "fastBegins": "Fast begins",
     "fastEnds": "Fast ends",
     "byDawnNote_degrees": "From dawn, the sun 19.75° below the horizon",
-    "byDawnNote_zmaniyot": "From dawn, 90 seasonal minutes before sunrise"
+    "byDawnNote_zmaniyot": "From dawn, 72 seasonal minutes before sunrise",
+    "notes": {
+      "fastEnds_degrees": "Nightfall, three medium stars",
+      "fastEnds_zmaniyot": "20 minutes after sunset",
+      "restEnds_degrees": "Three small stars",
+      "restEnds_zmaniyot": "30 minutes after sunset",
+      "restEndsRabbenuTam_degrees": "72 minutes after sunset",
+      "restEndsRabbenuTam_zmaniyot": "72 seasonal minutes after sunset",
+      "candlesNight_degrees": "Once Shabbat or the holiday is out, from an existing flame",
+      "candlesNight_zmaniyot": "Once Shabbat or the holiday is out, 30 minutes after sunset, from an existing flame"
+    }
   },
   "zmanim": {
     "title": "Times of the day",
@@ -76,13 +89,20 @@
       "alot72_degrees": "Sun 16.1° below the horizon, standing for 72 minutes",
       "alot72_zmaniyot": "72 seasonal minutes before sunrise, a tenth of the day",
       "misheyakir": "Sun 11.5° below the horizon",
-      "tzeit": "Three medium stars",
-      "rabbenuTam": "72 minutes after sunset",
-      "chatzotLayla": "The night after this day",
+      "misheyakir_zmaniyot": "66 seasonal minutes before sunrise",
+      "sunrise_zmaniyot": "By the city's height",
       "shemaMga_degrees": "Day from 16.1° before sunrise to 16.1° after sunset",
       "shemaMga_zmaniyot": "Day from 72 seasonal minutes before sunrise to 72 after sunset",
       "tefilaMga_degrees": "Day from 16.1° before sunrise to 16.1° after sunset",
-      "tefilaMga_zmaniyot": "Day from 72 seasonal minutes before sunrise to 72 after sunset"
+      "tefilaMga_zmaniyot": "Day from 72 seasonal minutes before sunrise to 72 after sunset",
+      "minchaGedola_zmaniyot": "Half a seasonal hour after midday, at least 30 minutes",
+      "plag_zmaniyot": "A seasonal hour and a quarter before nightfall",
+      "sunset_zmaniyot": "By the city's height",
+      "tzeit": "Three medium stars",
+      "tzeit_zmaniyot": "13.5 seasonal minutes after sunset",
+      "rabbenuTam": "72 minutes after sunset",
+      "rabbenuTam_zmaniyot": "72 seasonal minutes after sunset",
+      "chatzotLayla": "The night after this day"
     }
   },
   "holidays": {

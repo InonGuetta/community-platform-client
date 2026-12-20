@@ -5,7 +5,7 @@ import SectionCard from "../../features/SectionCard/SectionCard";
 import StatusBadge from "../../features/StatusBadge/StatusBadge";
 import { longDateLabel } from "../../../utilities/calendar";
 import { hebrewDateLabel } from "../../../utilities/hebrewCalendar";
-import { formatZman } from "../../../utilities/zmanim";
+import { candleMinutes, formatZman } from "../../../utilities/zmanim";
 import { RADIUS } from "../../../theme/tokens";
 import { holidayLabel, holidayTone, parashaLabel } from "./calendarText";
 
@@ -46,6 +46,12 @@ const List = ({ label, children }) => (
 const DayPanel = ({ day, city }) => {
   "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
   const { t } = useTranslation("calendar");
+  // How each time is reckoned under the chosen method (`_degrees`, `_zmaniyot`).
+  const boundaryNote = (b) => {
+    if (b.id === "candles") return t("shabbat.beginsNote", { minutes: candleMinutes(city, day.method) });
+    if (b.byDawn) return t("boundaries.byDawnNote", { context: day.method });
+    return t(`boundaries.notes.${b.id}`, { context: day.method, defaultValue: "" });
+  };
 
   return (
     <SectionCard title={hebrewDateLabel(day.iso)}>
@@ -64,7 +70,7 @@ const DayPanel = ({ day, city }) => {
               <Row
                 key={b.id}
                 name={t(`boundaries.${b.id}`)}
-                note={b.id === "candles" ? t("shabbat.beginsNote", { minutes: city.candles }) : b.byDawn ? t("boundaries.byDawnNote", { context: day.method }) : null}
+                note={boundaryNote(b)}
                 at={b.at}
                 roundUp={b.roundUp}
                 strong
@@ -80,8 +86,8 @@ const DayPanel = ({ day, city }) => {
             <Row
               key={z.id}
               name={t(`zmanim.names.${z.id}`)}
-              // Dawn and the Magen Avraham's times are worded by the chosen
-              // method (`_degrees`, `_zmaniyot`); the rest have one note or none.
+              // Worded by the chosen method where it has a note of its own
+              // (`_degrees`, `_zmaniyot`); otherwise the one note, or none.
               note={t(`zmanim.notes.${z.id}`, { context: day.method, defaultValue: "" })}
               at={z.at}
               roundUp={z.roundUp}

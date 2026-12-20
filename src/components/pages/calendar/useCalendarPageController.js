@@ -14,7 +14,7 @@ import { boundariesOn, cityById, israelToday, methodById, shabbatOf, sunset, zma
 const FIRST_DAY = "1900-01-01";
 const LAST_DAY = "2045-08-31";
 
-// The city, and how dawn is reckoned (zmanim.js → DAWN_METHODS), are kept in
+// The city, and the method of reckoning (zmanim.js → DAWN_METHODS), are kept in
 // this browser. A value that is no longer offered falls back to the first.
 const readChoice = (key, byId) => () => {
   try {
@@ -102,7 +102,7 @@ export const useCalendarPageController = () => {
     parasha: parashaOn(cell.iso),
     // The one time a printed calendar puts in the square: when the holy day
     // comes in, or goes out.
-    boundary: boundariesOn(cell.iso, city).find((b) => ["candles", "candlesNight", "restEnds"].includes(b.id)) ?? null,
+    boundary: boundariesOn(cell.iso, city, method).find((b) => ["candles", "candlesNight", "restEnds"].includes(b.id)) ?? null,
   }));
   const days = cells.filter((cell) => cell.inMonth);
 
@@ -123,12 +123,12 @@ export const useCalendarPageController = () => {
   };
 
   const zmanim = zmanimFor(selected, city, method);
-  const shabbat = shabbatOf(today, city);
+  const shabbat = shabbatOf(today, city, method);
 
   return {
     today,
     // After sunset the Hebrew date is already the next day's.
-    afterSunset: now >= sunset(today, city) ? addDays(today, 1) : null,
+    afterSunset: now >= sunset(today, city, method) ? addDays(today, 1) : null,
     city,
     chooseCity: (id) => { setCityId(id); remember(CITY_KEY, id); },
     method,

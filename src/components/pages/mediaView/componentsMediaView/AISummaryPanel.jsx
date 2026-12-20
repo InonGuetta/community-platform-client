@@ -8,6 +8,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import TextQualityNotice from "./TextQualityNotice";
 import { processingReasonText } from "../../../../utilities/processingReason";
 import { useTranslation } from "react-i18next";
+import { bookScanPagesLeft } from "../../../../utilities/aiActionState";
 
 // The panel used to render `null` whenever there was no summary — which was
 // tolerable when a summary arrived a minute after a lecture was transcribed, and
@@ -106,7 +107,7 @@ const AISummaryPanel = ({
       {/* A book only: a recording's transcript is never OCR. The way to fix
           it is "סריקת הספר" below — offered only for a PDF, so the notice
           points at it only when the panel is there. */}
-      {isText && <TextQualityNotice quality={transcript?.text_quality} canFix={canScanBook && transcript?.book_scan_status !== "done"} />}
+      {isText && <TextQualityNotice quality={transcript?.text_quality} canFix={canScanBook && (transcript?.book_scan_status !== "done" || bookScanPagesLeft(transcript) > 0)} />}
 
       {running && (
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, py: 1, color: "text.secondary" }}>

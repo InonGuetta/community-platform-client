@@ -250,6 +250,7 @@
     "progress": "{{done}} de {{pages}} páginas escaneadas",
     "done": "El libro está escaneado. Puedes resaltar las palabras impresas y copiarlas.",
     "outdated": "El libro está escaneado. Desde entonces se eligió otro modelo para leer libros, y puedes volver a escanearlo con él.",
+    "partial": "El libro está escaneado, pero {{left}} de sus {{pages}} páginas no se pudieron leer y conservan el texto antiguo del archivo. Puedes continuar el escaneo, y intentará leer solo esas.",
     "failed": "El escaneo falló.",
     "kept": "{{done}} de {{pages}} páginas ya están escaneadas y guardadas."
   },

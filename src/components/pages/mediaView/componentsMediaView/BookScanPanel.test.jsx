@@ -45,3 +45,13 @@ test("while a summary is being written, the scan waits", () => {
   expect(screen.getByRole("button")).toBeDisabled();
   expect(onScan).not.toHaveBeenCalled();
 });
+
+// Pages the model would not read kept the PDF's text; the server counts them out
+// of book_scan_done and lets the scan go on. Before, "done" meant no button, and
+// those pages kept the broken text for good.
+test("finished with pages the model would not read: how many, and going on", () => {
+  const onScan = show({ book_scan_status: "done", book_scan_outdated: false, book_scan_pages: 547, book_scan_done: 527 });
+  expect(screen.getByText(/20.*547/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "המשך הסריקה" }));
+  expect(onScan).toHaveBeenCalledTimes(1);
+});

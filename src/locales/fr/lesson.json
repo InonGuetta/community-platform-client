@@ -250,6 +250,7 @@
     "progress": "{{done}} pages numérisées sur {{pages}}",
     "done": "Le livre est numérisé. Vous pouvez surligner les mots imprimés et les copier.",
     "outdated": "Le livre est numérisé. Un autre modèle a été choisi depuis pour lire les livres, et vous pouvez le numériser à nouveau avec celui-ci.",
+    "partial": "Le livre est numérisé, mais {{left}} de ses {{pages}} pages n'ont pas pu être lues et gardent l'ancien texte du fichier. Vous pouvez poursuivre la numérisation : elle essaiera de lire seulement celles-ci.",
     "failed": "La numérisation a échoué.",
     "kept": "{{done}} pages sur {{pages}} sont déjà numérisées et enregistrées."
   },

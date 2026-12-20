@@ -5,6 +5,7 @@ import Button from "@mui/material/Button";
 import LinearProgress from "@mui/material/LinearProgress";
 import { useTranslation } from "react-i18next";
 import { messageForError } from "../../../../utilities/apiError";
+import { bookScanPagesLeft } from "../../../../utilities/aiActionState";
 
 // "סריקת הספר" (PRD PIPE-14), for whoever may edit the book: reads its pages off
 // their pictures, so that highlighting the print copies the right words. At the
@@ -22,6 +23,8 @@ const BookScanPanel = ({ transcript, scanning, summarizing = false, onScan }) =>
   const failed = status === "error" && !scanning;
   const finished = status === "done" && !scanning;
   const outdated = finished && transcript?.book_scan_outdated;
+  // Pages the model would not read keep the PDF's text: going on reads those.
+  const left = finished ? bookScanPagesLeft(transcript) : 0;
 
   return (
     <Box data-testid="book-scan" sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 4, pt: 3, borderTop: 1, borderColor: "divider" }}>
@@ -49,13 +52,16 @@ const BookScanPanel = ({ transcript, scanning, summarizing = false, onScan }) =>
 
       {!scanning && (
         <Typography variant="body2" color="text.secondary">
-          {finished ? t(outdated ? "bookScan.outdated" : "bookScan.done") : t("bookScan.what")}
+          {!finished && t("bookScan.what")}
+          {finished && outdated && t("bookScan.outdated")}
+          {finished && !outdated && left > 0 && t("bookScan.partial", { left, pages })}
+          {finished && !outdated && left === 0 && t("bookScan.done")}
         </Typography>
       )}
 
-      {!scanning && (!finished || outdated) && (
+      {!scanning && (!finished || outdated || left > 0) && (
         <Button variant="soft" size="small" onClick={onScan} disabled={summarizing} sx={{ alignSelf: "flex-start" }}>
-          {failed && done > 0 ? t("bookScan.resume") : t("bookScan.start")}
+          {(failed && done > 0) || (left > 0 && !outdated) ? t("bookScan.resume") : t("bookScan.start")}
         </Button>
       )}
     </Box>

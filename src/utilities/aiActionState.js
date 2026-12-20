@@ -27,3 +27,11 @@ export const AI_ACTION_FIELDS = Object.freeze({
   headings: { status: "headings_status", error: "headings_error" },
   bookScan: { status: "book_scan_status", error: "book_scan_error" },
 });
+
+// A finished book scan that left pages the model would not read: those kept the
+// PDF's own text, and the server counts them out of `book_scan_done` (and lets
+// the scan be pressed again, which reads only them).
+export const bookScanPagesLeft = (transcript) =>
+  transcript?.book_scan_status === "done"
+    ? Math.max(0, (transcript.book_scan_pages ?? 0) - (transcript.book_scan_done ?? 0))
+    : 0;

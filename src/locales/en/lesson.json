@@ -250,6 +250,7 @@
     "progress": "{{done}} of {{pages}} pages scanned",
     "done": "The book has been scanned. You can highlight the printed words and copy them.",
     "outdated": "The book has been scanned. A different model has been set for reading books since, and you can scan it again with that one.",
+    "partial": "The book has been scanned, but {{left}} of its {{pages}} pages could not be read and keep the file's old text. You can continue the scan, and it will try to read only those.",
     "failed": "The scan failed.",
     "kept": "{{done}} of {{pages}} pages have already been scanned and saved."
   },

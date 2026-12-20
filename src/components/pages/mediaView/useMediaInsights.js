@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchTranscript } from "../../../store/slicesAndThunks/transcriptSlice/transcriptGet";
 import {
   generateKeyPointHeadings,
+  scanBook,
   triggerTranscriptPipeline,
 } from "../../../store/slicesAndThunks/transcriptSlice/transcriptPut";
 import { selectTranscriptByMediaId } from "../../../store/selectors/transcriptSelectors";
@@ -87,11 +88,12 @@ const useMediaInsights = (mediaId, media) => {
   //
   // A self-scheduling timeout rather than setInterval: the delay changes between
   // ticks, and this way a slow response can never overlap the next request.
-  // Also while either AI action is queued or running (PRD PIPE-5): they are
+  // Also while any AI action is queued or running (PRD PIPE-5): they are
   // done by the LLM worker now, and the row is how the page learns the result.
   const hebrewFixStatus = transcript?.[AI_ACTION_FIELDS.hebrewFix.status];
   const headingsStatus = transcript?.[AI_ACTION_FIELDS.headings.status];
-  const aiBusy = isAiActionBusy(hebrewFixStatus) || isAiActionBusy(headingsStatus);
+  const bookScanStatus = transcript?.[AI_ACTION_FIELDS.bookScan.status];
+  const aiBusy = [hebrewFixStatus, headingsStatus, bookScanStatus].some(isAiActionBusy);
   // The status alone, not the row: see the dependencies below. (No row means no
   // status, which is not in flight — the same early return as before.)
   const transcriptStatus = transcript?.status;
@@ -150,7 +152,7 @@ const useMediaInsights = (mediaId, media) => {
   // minutes, and the reader may be looking at another tab of the page. Only a
   // CHANGE from busy is announced — a row first seen already finished (a visit
   // long after the run) is not news.
-  const previousAi = useRef({ mediaId, hebrewFix: hebrewFixStatus, headings: headingsStatus });
+  const previousAi = useRef({ mediaId, hebrewFix: hebrewFixStatus, headings: headingsStatus, bookScan: bookScanStatus });
   // The transcript is read for the error code only, at the moment a status
   // changes — an effect event, so the row is not a dependency: depending on it
   // would re-run the effect below on every poll.
@@ -163,15 +165,16 @@ const useMediaInsights = (mediaId, media) => {
     };
     say(aiActionOutcome(before.hebrewFix, hebrewFixStatus), i18n.t("lesson:aiActions.hebrewFixed"), i18n.t("lesson:aiActions.hebrewFixFailed"), AI_ACTION_FIELDS.hebrewFix.error);
     say(aiActionOutcome(before.headings, headingsStatus), i18n.t("lesson:aiActions.headingsMade"), i18n.t("lesson:aiActions.headingsFailed"), AI_ACTION_FIELDS.headings.error);
+    say(aiActionOutcome(before.bookScan, bookScanStatus), i18n.t("lesson:aiActions.bookScanned"), i18n.t("lesson:aiActions.bookScanFailed"), AI_ACTION_FIELDS.bookScan.error);
   });
   useEffect(() => {
     const before = previousAi.current;
-    previousAi.current = { mediaId, hebrewFix: hebrewFixStatus, headings: headingsStatus };
+    previousAi.current = { mediaId, hebrewFix: hebrewFixStatus, headings: headingsStatus, bookScan: bookScanStatus };
     if (before.mediaId !== mediaId) return;
     announce(before);
-  }, [mediaId, hebrewFixStatus, headingsStatus]);
+  }, [mediaId, hebrewFixStatus, headingsStatus, bookScanStatus]);
 
-  // ── The two on-demand AI actions ───────────────────────────────────────────
+  // ── The on-demand AI actions ───────────────────────────────────────────
 
   // "Generating" is the ROW's word, not this page's: the work is on the server's
   // queue, so it is still generating after a reload, in another tab, or for a
@@ -187,6 +190,17 @@ const useMediaInsights = (mediaId, media) => {
     setRequestingHeadings(true);
     await dispatch(generateKeyPointHeadings(loadedId));
     setRequestingHeadings(false);
+  }, [dispatch, loadedId]);
+
+  // The answer holds the row with its status at 'queued', which is what starts the
+  // polling above. For a book no one asked a summary of there was no row before.
+  const [requestingScan, setRequestingScan] = useState(false);
+  const scanningBook = requestingScan || isAiActionBusy(bookScanStatus);
+  const startBookScan = useCallback(async () => {
+    if (!loadedId) return;
+    setRequestingScan(true);
+    await dispatch(scanBook(loadedId));
+    setRequestingScan(false);
   }, [dispatch, loadedId]);
 
   // Books have no transcription step to piggyback on, so the summary needs its
@@ -225,6 +239,8 @@ const useMediaInsights = (mediaId, media) => {
     transcript,
     generatingHeadings, generateHeadings,
     generatingSummary, generateSummary,
+    scanningBook, startBookScan,
+    canScanBook: isText && media?.file_ext === "pdf" && canEditTranscript,
     isText, keyPointHeadings, canEditTranscript, canGenerateHeadings,
     pollingStalled, retryPolling,
   };

@@ -53,7 +53,9 @@
     "hebrewFixed": "L'hébreu a été corrigé",
     "hebrewFixFailed": "La correction de l'hébreu a échoué",
     "headingsMade": "Les intertitres ont été créés",
-    "headingsFailed": "La création des intertitres a échoué"
+    "headingsFailed": "La création des intertitres a échoué",
+    "bookScanned": "Le livre a été numérisé",
+    "bookScanFailed": "La numérisation du livre a échoué"
   },
   "notes": {
     "title": "Signets et notes",
@@ -239,9 +241,21 @@
     "marked": "Le passage marqué",
     "note": "Note (facultatif)"
   },
+  "bookScan": {
+    "title": "Numériser le livre",
+    "what": "Lit les pages du livre à partir de leur image : surligner les mots imprimés et les copier donne alors le bon texte. La recherche, le résumé et la discussion l'utilisent aussi. Un livre de 500 pages prend environ une demi-heure, et un nouveau résumé est rédigé à la fin.",
+    "start": "Numériser le livre",
+    "resume": "Reprendre la numérisation",
+    "starting": "La numérisation démarre...",
+    "progress": "{{done}} pages numérisées sur {{pages}}",
+    "done": "Le livre est numérisé. Vous pouvez surligner les mots imprimés et les copier.",
+    "outdated": "Le livre est numérisé. Un autre modèle a été choisi depuis pour lire les livres, et vous pouvez le numériser à nouveau avec celui-ci.",
+    "failed": "La numérisation a échoué.",
+    "kept": "{{done}} pages sur {{pages}} sont déjà numérisées et enregistrées."
+  },
   "textQuality": {
     "readable": "Seulement environ {{quality}} % du texte extrait du livre est lisible, probablement à cause d'une reconnaissance de texte (OCR) défectueuse dans le fichier. Le résumé, la recherche et le chat ne couvrent que la partie lisible.",
-    "howToFix": " Pour améliorer cela, téléversez un PDF avec une meilleure reconnaissance de texte."
+    "howToFix": " Pour améliorer cela, appuyez sur « Numériser le livre » ci-dessous."
   },
   "transcript": {
     "title": "Transcription",

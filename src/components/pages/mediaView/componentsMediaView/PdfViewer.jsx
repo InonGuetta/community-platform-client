@@ -45,6 +45,9 @@ import { useTranslation } from "react-i18next";
 
 const PdfViewer = ({
   media,
+  // scanState(transcript): whether the book's pages were read off their pictures
+  // ("סריקת הספר"), and the words to select come from there.
+  scan = null,
   onAddBookmark,
   bookmarks = [],
   jumpTo = null,
@@ -121,6 +124,8 @@ const PdfViewer = ({
           <PdfPage
             key={i + 1}
             pdf={pdf}
+            mediaId={media.id}
+            scan={scan}
             pageNumber={i + 1}
             scale={scale}
             width={width}

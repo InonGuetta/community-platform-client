@@ -1,8 +1,8 @@
 import axiosInstance from "../utilities/axiosInstance";
 
-// The four POSTs here start server-side work rather than creating a resource:
-// trigger queues the whole pipeline, the other two are on-demand LLM passes over
-// a transcript that already exists. They answer immediately; the result arrives
+// The POSTs here start server-side work rather than creating a resource:
+// trigger queues the whole pipeline, the others are on-demand AI passes over one
+// lesson. They answer immediately; the result arrives
 // through the status field the client polls on.
 export const transcriptsApi = {
   // content: false — the chunks without their text (?content=0). A book's text
@@ -22,6 +22,15 @@ export const transcriptsApi = {
 
   keyPointHeadings: async (mediaId) =>
     (await axiosInstance.post(`/transcripts/${mediaId}/key-point-headings`)).data,
+
+  // Read a printed book's pages off their pictures.
+  scanBook: async (mediaId) =>
+    (await axiosInstance.post(`/transcripts/${mediaId}/scan-book`)).data,
+
+  // One scanned page: { width, height, lines }, or { lines: null } when it has
+  // not been read.
+  bookPage: async (mediaId, pageNumber) =>
+    (await axiosInstance.get(`/transcripts/${mediaId}/pages/${pageNumber}`)).data,
 
   trigger: async (mediaId) =>
     (await axiosInstance.post(`/transcripts/${mediaId}/trigger`)).data,

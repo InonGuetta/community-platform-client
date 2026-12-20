@@ -13,6 +13,10 @@ export const generateKeyPointHeadings = createApiThunk("transcript/keyPointHeadi
   return await transcriptsApi.keyPointHeadings(mediaId);
 });
 
+export const scanBook = createApiThunk("transcript/scanBook", "Failed to start the scan", async (mediaId) => {
+  return await transcriptsApi.scanBook(mediaId);
+});
+
 export const triggerTranscriptPipeline = createApiThunk("transcript/trigger", "Pipeline trigger failed", async (mediaId) => {
   return await transcriptsApi.trigger(mediaId);
 });

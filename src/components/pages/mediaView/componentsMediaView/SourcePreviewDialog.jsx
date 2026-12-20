@@ -13,6 +13,7 @@ import DirectionalIcon from "../../../../components/features/DirectionalIcon/Dir
 import FloatingWindow from "../../../features/FloatingWindow/FloatingWindow";
 import MediaPlayer from "../../../features/MediaPlayer/MediaPlayer";
 import TextViewer from "./TextViewer";
+import { scanState } from "../../../../utilities/bookScan";
 import MediaInsightsTabs from "./MediaInsightsTabs";
 import NotesPanel from "./NotesPanel";
 import MediaActionsBar from "./MediaActionsBar";
@@ -282,6 +283,7 @@ const SourcePreviewDialog = ({
             // same way, as one opened from the archive.
             <TextViewer
               media={media}
+              scan={scanState(insights.transcript)}
               bookmarks={bookmarks}
               onAddBookmark={handleCreateTextBookmark}
               jumpTo={readerTarget}

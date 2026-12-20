@@ -1,0 +1,62 @@
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Alert from "@mui/material/Alert";
+import Button from "@mui/material/Button";
+import LinearProgress from "@mui/material/LinearProgress";
+import { useTranslation } from "react-i18next";
+import { messageForError } from "../../../../utilities/apiError";
+
+// "סריקת הספר" (PRD PIPE-14), for whoever may edit the book: reads its pages off
+// their pictures, so that highlighting the print copies the right words. At the
+// foot of the summary tab, because it is the text the summary is written from —
+// and a scan writes the summary again.
+const BookScanPanel = ({ transcript, scanning, onScan }) => {
+  "use no memo"; // messageForError reads i18next outside useTranslation's t while rendering
+  const { t } = useTranslation("lesson");
+  const pages = transcript?.book_scan_pages ?? 0;
+  const done = transcript?.book_scan_done ?? 0;
+  const status = transcript?.book_scan_status;
+  const failed = status === "error" && !scanning;
+  const finished = status === "done" && !scanning;
+  const outdated = finished && transcript?.book_scan_outdated;
+
+  return (
+    <Box data-testid="book-scan" sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 4, pt: 3, borderTop: 1, borderColor: "divider" }}>
+      <Typography variant="h6" component="h4" sx={{ fontWeight: 800, fontSize: 18 }}>{t("bookScan.title")}</Typography>
+
+      {scanning && (
+        <Box role="status" sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+          <Typography variant="body2" color="text.secondary">
+            {pages > 0 ? t("bookScan.progress", { done, pages }) : t("bookScan.starting")}
+          </Typography>
+          <LinearProgress
+            variant={pages > 0 ? "determinate" : "indeterminate"}
+            value={pages > 0 ? (100 * done) / pages : undefined}
+            aria-label={t("bookScan.title")}
+          />
+        </Box>
+      )}
+
+      {failed && (
+        <Alert severity="error">
+          {messageForError({ code: transcript?.book_scan_error }, t("bookScan.failed"))}
+          {done > 0 && ` ${t("bookScan.kept", { done, pages })}`}
+        </Alert>
+      )}
+
+      {!scanning && (
+        <Typography variant="body2" color="text.secondary">
+          {finished ? t(outdated ? "bookScan.outdated" : "bookScan.done") : t("bookScan.what")}
+        </Typography>
+      )}
+
+      {!scanning && (!finished || outdated) && (
+        <Button variant="soft" size="small" onClick={onScan} sx={{ alignSelf: "flex-start" }}>
+          {failed && done > 0 ? t("bookScan.resume") : t("bookScan.start")}
+        </Button>
+      )}
+    </Box>
+  );
+};
+
+export default BookScanPanel;

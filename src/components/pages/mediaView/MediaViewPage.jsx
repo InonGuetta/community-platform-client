@@ -6,6 +6,7 @@ import MediaPlayer from "../../features/MediaPlayer/MediaPlayer";
 import CoverArt from "../../features/MediaTile/CoverArt";
 import TypeAccent from "../../features/TypeAccent/TypeAccent";
 import TextViewer from "./componentsMediaView/TextViewer";
+import { scanState } from "../../../utilities/bookScan";
 import { mediaApi } from "../../../api/mediaApi";
 import LessonHeader from "./componentsMediaView/LessonHeader";
 import MediaInsightsTabs from "./componentsMediaView/MediaInsightsTabs";
@@ -206,6 +207,7 @@ const MediaViewPage = () => {
                 // OCR-read version of the page beside the original.
                 <TextViewer
                   media={media}
+                  scan={scanState(transcript)}
                   bookmarks={bookmarks}
                   onAddBookmark={handleCreateTextBookmark}
                   jumpTo={readerTarget?.bookmark ?? null}

@@ -4,12 +4,12 @@
 //
 // The opinions followed, each said to the reader beside its time
 // (calendar.json → zmanim.notes):
-//   dawn twice, 90 and 72 minutes before sunrise (the owner, 2026-12-20); a
-//   fast begins by the earlier · talit 11.5° · nightfall 7.083° (three
-//   medium stars), and 8.5° (three small stars) for the end of Shabbat and
-//   yom tov · Rabbenu Tam 72 minutes after sunset · the Gra's hours from
-//   sunrise to sunset, the Magen Avraham's from 72 minutes before one to 72
-//   after the other.
+//   dawn twice, the 72 minutes' and the 90's, by the method the reader picks
+//   (DAWN_METHODS); a fast begins by the earlier · talit 11.5° · nightfall
+//   7.083° (three medium stars), and 8.5° (three small stars) for the end of
+//   Shabbat and yom tov · Rabbenu Tam 72 minutes after sunset · the Gra's
+//   hours from sunrise to sunset, the Magen Avraham's from the 72 minutes'
+//   dawn to as long after sunset, by the same method.
 // The place is at sea level (solarTimes.js).
 
 import { addDays } from "./hebrewCalendar";
@@ -18,8 +18,20 @@ import { HORIZON, sunCrossing } from "./solarTimes";
 
 const MINUTE = 60_000;
 const RABBENU_TAM = 72 * MINUTE;
-const DAWN_90 = 90 * MINUTE;
-const DAWN_72 = 72 * MINUTE;
+
+// How dawn, and the Magen Avraham's day that begins at it, are reckoned — the
+// reader's choice (the owner, 2026-12-20). Nothing else depends on it: the
+// Gra's times, sunrise and sunset are the same under both.
+//   degrees   "לוח ארץ ישראל": where the sun stands below the horizon, 16.1° for
+//             the 72 minutes' dawn and 19.75° for the 90's; the Magen Avraham's
+//             day runs from 16.1° before sunrise to 16.1° after sunset
+//   zmaniyot  "לוח אור החיים": seasonal minutes, a twelfth of the Gra's hour,
+//             so 72 of them are a tenth of the day from sunrise to sunset and
+//             90 an eighth; the Magen Avraham's day runs from a tenth of it
+//             before sunrise to a tenth after sunset
+// The first is the default. The names are calendar.json → methods.<id>.
+export const DAWN_METHODS = ["degrees", "zmaniyot"];
+export const methodById = (id) => (DAWN_METHODS.includes(id) ? id : DAWN_METHODS[0]);
 
 // `candles` is the local custom: how many minutes before sunset the candles are
 // lit. The names are calendar.json → cities.<id>.
@@ -65,15 +77,32 @@ const shabbatEnd = (iso, city) => sunCrossing(iso, city, 8.5, false);
 // next sunrise. (Midday is the same of the day itself, its sixth hour.)
 const midnight = (iso, city) => (sunset(iso, city) + sunrise(addDays(iso, 1), city)) / 2;
 
+// Dawn by `method`, the 90's and the 72's, and the evening that ends the Magen
+// Avraham's day: { alot90, alot72, dayEnds }.
+const dawnOf = (iso, city, method) => {
+  if (methodById(method) === "zmaniyot") {
+    const rise = sunrise(iso, city);
+    const set = sunset(iso, city);
+    const day = set - rise;
+    return { alot90: rise - day / 8, alot72: rise - day / 10, dayEnds: set + day / 10 };
+  }
+  return {
+    alot90: sunCrossing(iso, city, 19.75, true),
+    alot72: sunCrossing(iso, city, 16.1, true),
+    dayEnds: sunCrossing(iso, city, 16.1, false),
+  };
+};
+
 // The day's times in order: [{ id, at, roundUp }].
-export const zmanimFor = (iso, city) => {
+export const zmanimFor = (iso, city, method) => {
   const rise = sunrise(iso, city);
   const set = sunset(iso, city);
+  const { alot90, alot72, dayEnds } = dawnOf(iso, city, method);
   const gra = (hours) => rise + (hours * (set - rise)) / 12;
-  const magenAvraham = (hours) => rise - DAWN_72 + (hours * (set - rise + DAWN_72 + RABBENU_TAM)) / 12;
+  const magenAvraham = (hours) => alot72 + (hours * (dayEnds - alot72)) / 12;
   return [
-    { id: "alot90", at: rise - DAWN_90 },
-    { id: "alot72", at: rise - DAWN_72 },
+    { id: "alot90", at: alot90 },
+    { id: "alot72", at: alot72 },
     { id: "misheyakir", at: sunCrossing(iso, city, 11.5, true), roundUp: true },
     { id: "sunrise", at: rise, roundUp: true },
     { id: "shemaMga", at: magenAvraham(3) },
@@ -100,14 +129,14 @@ const isRest = (iso) => isShabbat(iso) || isYomTov(iso);
 //                 are lit only after nightfall, from a flame already burning
 //   restEnds, restEndsRabbenuTam
 //   fastBegins, fastEnds — but Yom Kippur's fast is the day's own entry and exit
-export const boundariesOn = (iso, city) => {
+export const boundariesOn = (iso, city, method) => {
   const tomorrow = addDays(iso, 1);
   const rest = isRest(iso);
   const restTomorrow = isRest(tomorrow);
   const fastOn = (day, only) => holidaysOn(day).some((h) => h.kind === "fast" && (h.code === "tishaBAv") === only);
   const list = [];
   if (fastOn(iso, false)) {
-    list.push({ id: "fastBegins", at: sunrise(iso, city) - DAWN_90, byDawn: true });
+    list.push({ id: "fastBegins", at: dawnOf(iso, city, method).alot90, byDawn: true });
     // 10 Tevet can fall on a Friday; it still ends at nightfall, after Shabbat
     // has come in.
     list.push({ id: "fastEnds", at: nightfall(iso, city), roundUp: true });

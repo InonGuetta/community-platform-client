@@ -3,6 +3,11 @@
   "afterSunset": "Después de la puesta del sol: ya es {{date}}",
   "today": "Hoy",
   "city": "Ciudad",
+  "method": "Método de cálculo",
+  "methods": {
+    "degrees": "Luaj Éretz Israel (grados solares)",
+    "zmaniyot": "Luaj Or HaJaim (minutos proporcionales)"
+  },
   "monthEvents": "Fechas del mes",
   "disclaimer": "Los horarios se calculan para la ciudad a nivel del mar y se muestran en la hora de Israel. Conviene dejar unos minutos de margen y, ante una duda práctica, consultar a un rabino.",
   "cities": {
@@ -41,7 +46,8 @@
     "restEndsRabbenuTam": "Salida de Shabat o la festividad (Rabenu Tam)",
     "fastBegins": "Comienzo del ayuno",
     "fastEnds": "Fin del ayuno",
-    "byDawnNote": "Desde el alba, 90 minutos antes de la salida del sol"
+    "byDawnNote_degrees": "Desde el alba, con el sol a 19,75° bajo el horizonte",
+    "byDawnNote_zmaniyot": "Desde el alba, 90 minutos proporcionales antes de la salida del sol"
   },
   "zmanim": {
     "title": "Horarios del día",
@@ -65,14 +71,18 @@
       "chatzotLayla": "Medianoche (jatzot)"
     },
     "notes": {
-      "alot90": "90 minutos antes de la salida del sol",
-      "alot72": "72 minutos antes de la salida del sol",
+      "alot90_degrees": "Sol a 19,75° bajo el horizonte, equivalente a 90 minutos",
+      "alot90_zmaniyot": "90 minutos proporcionales antes de la salida, un octavo del día",
+      "alot72_degrees": "Sol a 16,1° bajo el horizonte, equivalente a 72 minutos",
+      "alot72_zmaniyot": "72 minutos proporcionales antes de la salida, un décimo del día",
       "misheyakir": "Sol a 11,5° bajo el horizonte",
       "tzeit": "Tres estrellas medianas",
       "rabbenuTam": "72 minutos después de la puesta del sol",
       "chatzotLayla": "La noche que sigue a este día",
-      "shemaMga": "Día desde 72 minutos antes de la salida hasta 72 después de la puesta",
-      "tefilaMga": "Día desde 72 minutos antes de la salida hasta 72 después de la puesta"
+      "shemaMga_degrees": "Día desde 16,1° antes de la salida hasta 16,1° después de la puesta",
+      "shemaMga_zmaniyot": "Día desde 72 minutos proporcionales antes de la salida hasta 72 después de la puesta",
+      "tefilaMga_degrees": "Día desde 16,1° antes de la salida hasta 16,1° después de la puesta",
+      "tefilaMga_zmaniyot": "Día desde 72 minutos proporcionales antes de la salida hasta 72 después de la puesta"
     }
   },
   "holidays": {

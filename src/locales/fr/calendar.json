@@ -3,6 +3,11 @@
   "afterSunset": "Après le coucher du soleil : déjà le {{date}}",
   "today": "Aujourd'hui",
   "city": "Ville",
+  "method": "Méthode de calcul",
+  "methods": {
+    "degrees": "Louah Eretz Israël (degrés solaires)",
+    "zmaniyot": "Louah Or HaHaïm (minutes proportionnelles)"
+  },
   "monthEvents": "Les dates du mois",
   "disclaimer": "Les horaires sont calculés pour la ville au niveau de la mer et affichés à l'heure d'Israël. Prévoyez quelques minutes de marge et, pour toute question pratique, consultez un rabbin.",
   "cities": {
@@ -41,7 +46,8 @@
     "restEndsRabbenuTam": "Sortie de Chabbat ou de la fête (Rabbénou Tam)",
     "fastBegins": "Début du jeûne",
     "fastEnds": "Fin du jeûne",
-    "byDawnNote": "Dès l'aube, 90 minutes avant le lever du soleil"
+    "byDawnNote_degrees": "Dès l'aube, soleil à 19,75° sous l'horizon",
+    "byDawnNote_zmaniyot": "Dès l'aube, 90 minutes proportionnelles avant le lever du soleil"
   },
   "zmanim": {
     "title": "Horaires du jour",
@@ -65,14 +71,18 @@
       "chatzotLayla": "Minuit solaire ('hatsot)"
     },
     "notes": {
-      "alot90": "90 minutes avant le lever du soleil",
-      "alot72": "72 minutes avant le lever du soleil",
+      "alot90_degrees": "Soleil à 19,75° sous l'horizon, l'équivalent de 90 minutes",
+      "alot90_zmaniyot": "90 minutes proportionnelles avant le lever, un huitième du jour",
+      "alot72_degrees": "Soleil à 16,1° sous l'horizon, l'équivalent de 72 minutes",
+      "alot72_zmaniyot": "72 minutes proportionnelles avant le lever, un dixième du jour",
       "misheyakir": "Soleil à 11,5° sous l'horizon",
       "tzeit": "Trois étoiles moyennes",
       "rabbenuTam": "72 minutes après le coucher du soleil",
       "chatzotLayla": "La nuit qui suit ce jour",
-      "shemaMga": "Jour compté de 72 minutes avant le lever à 72 après le coucher",
-      "tefilaMga": "Jour compté de 72 minutes avant le lever à 72 après le coucher"
+      "shemaMga_degrees": "Jour compté de 16,1° avant le lever à 16,1° après le coucher",
+      "shemaMga_zmaniyot": "Jour compté de 72 minutes proportionnelles avant le lever à 72 après le coucher",
+      "tefilaMga_degrees": "Jour compté de 16,1° avant le lever à 16,1° après le coucher",
+      "tefilaMga_zmaniyot": "Jour compté de 72 minutes proportionnelles avant le lever à 72 après le coucher"
     }
   },
   "holidays": {

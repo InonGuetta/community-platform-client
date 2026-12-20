@@ -3,6 +3,11 @@
   "afterSunset": "After sunset: already {{date}}",
   "today": "Today",
   "city": "City",
+  "method": "Calculation method",
+  "methods": {
+    "degrees": "Luach Eretz Yisrael (solar degrees)",
+    "zmaniyot": "Luach Or HaChaim (seasonal minutes)"
+  },
   "monthEvents": "This month's dates",
   "disclaimer": "Times are computed for the city at sea level and shown in Israel time. Allow a few extra minutes, and ask a rabbi about any practical question.",
   "cities": {
@@ -41,7 +46,8 @@
     "restEndsRabbenuTam": "Shabbat or holiday ends (Rabbenu Tam)",
     "fastBegins": "Fast begins",
     "fastEnds": "Fast ends",
-    "byDawnNote": "From dawn, 90 minutes before sunrise"
+    "byDawnNote_degrees": "From dawn, the sun 19.75° below the horizon",
+    "byDawnNote_zmaniyot": "From dawn, 90 seasonal minutes before sunrise"
   },
   "zmanim": {
     "title": "Times of the day",
@@ -65,14 +71,18 @@
       "chatzotLayla": "Midnight (chatzot)"
     },
     "notes": {
-      "alot90": "90 minutes before sunrise",
-      "alot72": "72 minutes before sunrise",
+      "alot90_degrees": "Sun 19.75° below the horizon, standing for 90 minutes",
+      "alot90_zmaniyot": "90 seasonal minutes before sunrise, an eighth of the day",
+      "alot72_degrees": "Sun 16.1° below the horizon, standing for 72 minutes",
+      "alot72_zmaniyot": "72 seasonal minutes before sunrise, a tenth of the day",
       "misheyakir": "Sun 11.5° below the horizon",
       "tzeit": "Three medium stars",
       "rabbenuTam": "72 minutes after sunset",
       "chatzotLayla": "The night after this day",
-      "shemaMga": "Day from 72 minutes before sunrise to 72 after sunset",
-      "tefilaMga": "Day from 72 minutes before sunrise to 72 after sunset"
+      "shemaMga_degrees": "Day from 16.1° before sunrise to 16.1° after sunset",
+      "shemaMga_zmaniyot": "Day from 72 seasonal minutes before sunrise to 72 after sunset",
+      "tefilaMga_degrees": "Day from 16.1° before sunrise to 16.1° after sunset",
+      "tefilaMga_zmaniyot": "Day from 72 seasonal minutes before sunrise to 72 after sunset"
     }
   },
   "holidays": {

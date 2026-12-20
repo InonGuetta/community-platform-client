@@ -5,7 +5,7 @@ import { monthName, parseIso, weekdayLetters, weekStartFor } from "../../../util
 import { addDays, hebrewDayLabel, hebrewMonthName, hebrewParts } from "../../../utilities/hebrewCalendar";
 import { holidaysOn, isShabbat } from "../../../utilities/jewishHolidays";
 import { parashaOn } from "../../../utilities/parasha";
-import { boundariesOn, cityById, israelToday, shabbatOf, sunset, zmanimFor } from "../../../utilities/zmanim";
+import { boundariesOn, cityById, israelToday, methodById, shabbatOf, sunset, zmanimFor } from "../../../utilities/zmanim";
 
 // How far the calendar goes. The end is not a round number on purpose: browsers
 // take their Hebrew calendar from ICU, which makes the year 5806 a day too long
@@ -14,17 +14,22 @@ import { boundariesOn, cityById, israelToday, shabbatOf, sunset, zmanimFor } fro
 const FIRST_DAY = "1900-01-01";
 const LAST_DAY = "2045-08-31";
 
-const CITY_KEY = "zmanimCity";
-const readCity = () => {
+// The city, and how dawn is reckoned (zmanim.js → DAWN_METHODS), are kept in
+// this browser. A value that is no longer offered falls back to the first.
+const readChoice = (key, byId) => () => {
   try {
-    return cityById(localStorage.getItem(CITY_KEY)).id;
+    return byId(localStorage.getItem(key));
   } catch {
-    return cityById(null).id;
+    return byId(null);
   }
 };
-const rememberCity = (id) => {
-  try { localStorage.setItem(CITY_KEY, id); } catch { /* not remembered */ }
+const remember = (key, value) => {
+  try { localStorage.setItem(key, value); } catch { /* not remembered */ }
 };
+const CITY_KEY = "zmanimCity";
+const METHOD_KEY = "zmanimMethod";
+const readCity = readChoice(CITY_KEY, (id) => cityById(id).id);
+const readMethod = readChoice(METHOD_KEY, methodById);
 
 // The day as the other calendar counts it, small beside the cell's own number;
 // with the month's name on that month's first day.
@@ -69,6 +74,7 @@ export const useCalendarPageController = () => {
   const [now, setNow] = useState(() => Date.now());
   const [kind, setKind] = useState(readCalendarKind);
   const [cityId, setCityId] = useState(readCity);
+  const [method, setMethod] = useState(readMethod);
   // null follows today, so a page left open past midnight moves on by itself.
   const [chosen, setChosen] = useState(null);
   const [shown, setShown] = useState(null);
@@ -116,7 +122,7 @@ export const useCalendarPageController = () => {
     setShown(CALENDAR_SYSTEMS[next].viewOf(anchor));
   };
 
-  const zmanim = zmanimFor(selected, city);
+  const zmanim = zmanimFor(selected, city, method);
   const shabbat = shabbatOf(today, city);
 
   return {
@@ -124,7 +130,9 @@ export const useCalendarPageController = () => {
     // After sunset the Hebrew date is already the next day's.
     afterSunset: now >= sunset(today, city) ? addDays(today, 1) : null,
     city,
-    chooseCity: (id) => { setCityId(id); rememberCity(id); },
+    chooseCity: (id) => { setCityId(id); remember(CITY_KEY, id); },
+    method,
+    chooseMethod: (id) => { setMethod(methodById(id)); remember(METHOD_KEY, id); },
     shabbat: { ...shabbat, parasha: parashaOn(shabbat.shabbat) },
     board: {
       kind,
@@ -149,8 +157,9 @@ export const useCalendarPageController = () => {
       isToday: selected === today,
       holidays: holidaysOn(selected),
       parasha: parashaOn(selected),
-      boundaries: boundariesOn(selected, city),
+      boundaries: boundariesOn(selected, city, method),
       zmanim,
+      method,
       nextId: selected === today ? zmanim.find((z) => z.at > now)?.id ?? null : null,
     },
   };

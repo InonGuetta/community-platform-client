@@ -64,7 +64,7 @@ const DayPanel = ({ day, city }) => {
               <Row
                 key={b.id}
                 name={t(`boundaries.${b.id}`)}
-                note={b.id === "candles" ? t("shabbat.beginsNote", { minutes: city.candles }) : b.byDawn ? t("boundaries.byDawnNote") : null}
+                note={b.id === "candles" ? t("shabbat.beginsNote", { minutes: city.candles }) : b.byDawn ? t("boundaries.byDawnNote", { context: day.method }) : null}
                 at={b.at}
                 roundUp={b.roundUp}
                 strong
@@ -80,7 +80,9 @@ const DayPanel = ({ day, city }) => {
             <Row
               key={z.id}
               name={t(`zmanim.names.${z.id}`)}
-              note={t(`zmanim.notes.${z.id}`, { defaultValue: "" })}
+              // Dawn and the Magen Avraham's times are worded by the chosen
+              // method (`_degrees`, `_zmaniyot`); the rest have one note or none.
+              note={t(`zmanim.notes.${z.id}`, { context: day.method, defaultValue: "" })}
               at={z.at}
               roundUp={z.roundUp}
               next={z.id === day.nextId ? t("zmanim.next") : null}

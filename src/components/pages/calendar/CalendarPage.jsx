@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import PageHeader from "../../features/PageHeader/PageHeader";
 import { longDateLabel } from "../../../utilities/calendar";
 import { hebrewDateLabel } from "../../../utilities/hebrewCalendar";
-import { CITIES } from "../../../utilities/zmanim";
+import { CITIES, DAWN_METHODS } from "../../../utilities/zmanim";
 import DayPanel from "./DayPanel";
 import MonthBoard from "./MonthBoard";
 import ShabbatCard from "./ShabbatCard";
@@ -15,7 +15,8 @@ import { useCalendarPageController } from "./useCalendarPageController";
 // The Jewish calendar (the owner, 2026-12-20): Hebrew and Gregorian dates side
 // by side, the holidays as kept in Israel, the day's halachic times, and when
 // Shabbat comes in and goes out. All of it is computed in the browser
-// (utilities/jewishHolidays.js, zmanim.js), for the city chosen here.
+// (utilities/jewishHolidays.js, zmanim.js), for the city chosen here and by the
+// method of reckoning dawn chosen beside it.
 const CalendarPage = () => {
   "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
   const { t } = useTranslation("calendar");
@@ -37,11 +38,18 @@ const CalendarPage = () => {
           </>
         }
         actions={
-          <TextField select label={t("city")} value={c.city.id} onChange={(e) => c.chooseCity(e.target.value)} sx={{ minWidth: 200 }}>
-            {CITIES.map(({ id }) => (
-              <MenuItem key={id} value={id}>{t(`cities.${id}`)}</MenuItem>
-            ))}
-          </TextField>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+            <TextField select label={t("city")} value={c.city.id} onChange={(e) => c.chooseCity(e.target.value)} sx={{ minWidth: 200 }}>
+              {CITIES.map(({ id }) => (
+                <MenuItem key={id} value={id}>{t(`cities.${id}`)}</MenuItem>
+              ))}
+            </TextField>
+            <TextField select label={t("method")} value={c.method} onChange={(e) => c.chooseMethod(e.target.value)} sx={{ minWidth: 260, maxWidth: "100%" }}>
+              {DAWN_METHODS.map((id) => (
+                <MenuItem key={id} value={id}>{t(`methods.${id}`)}</MenuItem>
+              ))}
+            </TextField>
+          </Box>
         }
       />
       <ShabbatCard shabbat={c.shabbat} city={c.city} />

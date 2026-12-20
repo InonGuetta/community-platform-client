@@ -64,7 +64,7 @@ const DayPanel = ({ day, city }) => {
               <Row
                 key={b.id}
                 name={t(`boundaries.${b.id}`)}
-                note={b.id === "candles" ? t("shabbat.beginsNote", { minutes: city.candles }) : null}
+                note={b.id === "candles" ? t("shabbat.beginsNote", { minutes: city.candles }) : b.byDawn ? t("boundaries.byDawnNote") : null}
                 at={b.at}
                 roundUp={b.roundUp}
                 strong

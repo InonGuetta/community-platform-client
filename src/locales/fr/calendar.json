@@ -40,13 +40,15 @@
     "restEnds": "Sortie de Chabbat ou de la fête",
     "restEndsRabbenuTam": "Sortie de Chabbat ou de la fête (Rabbénou Tam)",
     "fastBegins": "Début du jeûne",
-    "fastEnds": "Fin du jeûne"
+    "fastEnds": "Fin du jeûne",
+    "byDawnNote": "Dès l'aube, 90 minutes avant le lever du soleil"
   },
   "zmanim": {
     "title": "Horaires du jour",
     "next": "Prochain",
     "names": {
-      "alot": "Aube",
+      "alot90": "Aube",
+      "alot72": "Aube",
       "misheyakir": "Talit et téfilines, au plus tôt",
       "sunrise": "Lever du soleil",
       "shemaMga": "Fin du Chéma, Maguen Avraham",
@@ -63,11 +65,14 @@
       "chatzotLayla": "Minuit solaire ('hatsot)"
     },
     "notes": {
-      "alot": "Soleil à 16,1° sous l'horizon",
+      "alot90": "90 minutes avant le lever du soleil",
+      "alot72": "72 minutes avant le lever du soleil",
       "misheyakir": "Soleil à 11,5° sous l'horizon",
       "tzeit": "Trois étoiles moyennes",
       "rabbenuTam": "72 minutes après le coucher du soleil",
-      "chatzotLayla": "La nuit qui suit ce jour"
+      "chatzotLayla": "La nuit qui suit ce jour",
+      "shemaMga": "Jour compté de 72 minutes avant le lever à 72 après le coucher",
+      "tefilaMga": "Jour compté de 72 minutes avant le lever à 72 après le coucher"
     }
   },
   "holidays": {

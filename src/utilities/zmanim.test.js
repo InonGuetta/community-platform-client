@@ -12,9 +12,9 @@ const seconds = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", h
 const secondsOfDay = (clock) => clock.split(":").reduce((sum, n) => sum * 60 + Number(n), 0);
 
 const REFERENCE = {
-  "2026-12-20": { alot: "05:16:32", sunrise: "06:34:24", shemaMga: "08:29:31", shemaGra: "09:05:32", chatzot: "11:36:40", sunset: "16:38:55", tzeit: "17:11:27", rabbenuTam: "17:50:55", chatzotLayla: "23:36:55" },
+  "2026-12-20": { alot90: "05:04:24", alot72: "05:22:24", sunrise: "06:34:24", shemaMga: "08:29:31", shemaGra: "09:05:32", chatzot: "11:36:40", sunset: "16:38:55", tzeit: "17:11:27", rabbenuTam: "17:50:55", chatzotLayla: "23:36:55" },
   // Summer time, and a midnight that falls on the next civil day.
-  "2026-06-21": { alot: "04:06:26", sunrise: "05:34:08", shemaMga: "08:31:32", shemaGra: "09:07:32", chatzot: "12:40:56", sunset: "19:47:45", tzeit: "20:22:00", rabbenuTam: "20:59:45", chatzotLayla: "00:41:03" },
+  "2026-06-21": { alot90: "04:04:08", alot72: "04:22:08", sunrise: "05:34:08", shemaMga: "08:31:32", shemaGra: "09:07:32", chatzot: "12:40:56", sunset: "19:47:45", tzeit: "20:22:00", rabbenuTam: "20:59:45", chatzotLayla: "00:41:03" },
 };
 
 test("the day's times, winter and summer", () => {
@@ -72,7 +72,7 @@ test("yom tov after Shabbat is lit for only after nightfall", () => {
 });
 
 test("fasts: from dawn, and Tisha B'Av from the evening before", () => {
-  expect(shown("2026-12-20")).toEqual(["fastBegins 05:16", "fastEnds 17:12"]);
+  expect(shown("2026-12-20")).toEqual(["fastBegins 05:04", "fastEnds 17:12"]);
   // 9 Av 5785 was Shabbat, so the fast began as Shabbat went out.
   expect(boundariesOn("2025-08-02", jerusalem).map((b) => b.id)).toEqual(["fastBegins", "restEnds", "restEndsRabbenuTam"]);
   expect(boundariesOn("2025-08-03", jerusalem).map((b) => b.id)).toEqual(["fastEnds"]);

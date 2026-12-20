@@ -40,6 +40,10 @@ describe("the calendar page", () => {
     expect(within(shabbat).getByText("צאת השבת לפי רבנו תם").closest("li")).toHaveTextContent("17:55");
 
     expect(row("כניסה ויציאה", "סוף הצום")).toHaveTextContent("17:12");
+    expect(row("כניסה ויציאה", "תחילת הצום")).toHaveTextContent("05:04");
+    // Dawn by both opinions.
+    expect(row("זמני היום", "90 דקות לפני הנץ")).toHaveTextContent("05:04");
+    expect(row("זמני היום", "72 דקות לפני הנץ")).toHaveTextContent("05:22");
     expect(row("זמני היום", "חצות היום")).toHaveTextContent("11:36");
     expect(row("זמני היום", "חצות הלילה")).toHaveTextContent("23:36");
     expect(row("זמני היום", "הבא")).toHaveTextContent("חצות היום");

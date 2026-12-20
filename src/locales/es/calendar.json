@@ -40,13 +40,15 @@
     "restEnds": "Salida de Shabat o la festividad",
     "restEndsRabbenuTam": "Salida de Shabat o la festividad (Rabenu Tam)",
     "fastBegins": "Comienzo del ayuno",
-    "fastEnds": "Fin del ayuno"
+    "fastEnds": "Fin del ayuno",
+    "byDawnNote": "Desde el alba, 90 minutos antes de la salida del sol"
   },
   "zmanim": {
     "title": "Horarios del día",
     "next": "Próximo",
     "names": {
-      "alot": "Alba",
+      "alot90": "Alba",
+      "alot72": "Alba",
       "misheyakir": "Talit y tefilín, lo más temprano",
       "sunrise": "Salida del sol",
       "shemaMga": "Límite del Shemá, Maguén Abraham",
@@ -63,11 +65,14 @@
       "chatzotLayla": "Medianoche (jatzot)"
     },
     "notes": {
-      "alot": "Sol a 16,1° bajo el horizonte",
+      "alot90": "90 minutos antes de la salida del sol",
+      "alot72": "72 minutos antes de la salida del sol",
       "misheyakir": "Sol a 11,5° bajo el horizonte",
       "tzeit": "Tres estrellas medianas",
       "rabbenuTam": "72 minutos después de la puesta del sol",
-      "chatzotLayla": "La noche que sigue a este día"
+      "chatzotLayla": "La noche que sigue a este día",
+      "shemaMga": "Día desde 72 minutos antes de la salida hasta 72 después de la puesta",
+      "tefilaMga": "Día desde 72 minutos antes de la salida hasta 72 después de la puesta"
     }
   },
   "holidays": {

@@ -40,13 +40,15 @@
     "restEnds": "Shabbat or holiday ends",
     "restEndsRabbenuTam": "Shabbat or holiday ends (Rabbenu Tam)",
     "fastBegins": "Fast begins",
-    "fastEnds": "Fast ends"
+    "fastEnds": "Fast ends",
+    "byDawnNote": "From dawn, 90 minutes before sunrise"
   },
   "zmanim": {
     "title": "Times of the day",
     "next": "Next",
     "names": {
-      "alot": "Dawn",
+      "alot90": "Dawn",
+      "alot72": "Dawn",
       "misheyakir": "Earliest tallit and tefillin",
       "sunrise": "Sunrise",
       "shemaMga": "Latest Shema, Magen Avraham",
@@ -63,11 +65,14 @@
       "chatzotLayla": "Midnight (chatzot)"
     },
     "notes": {
-      "alot": "Sun 16.1° below the horizon",
+      "alot90": "90 minutes before sunrise",
+      "alot72": "72 minutes before sunrise",
       "misheyakir": "Sun 11.5° below the horizon",
       "tzeit": "Three medium stars",
       "rabbenuTam": "72 minutes after sunset",
-      "chatzotLayla": "The night after this day"
+      "chatzotLayla": "The night after this day",
+      "shemaMga": "Day from 72 minutes before sunrise to 72 after sunset",
+      "tefilaMga": "Day from 72 minutes before sunrise to 72 after sunset"
     }
   },
   "holidays": {

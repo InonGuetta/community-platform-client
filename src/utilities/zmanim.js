@@ -4,7 +4,8 @@
 //
 // The opinions followed, each said to the reader beside its time
 // (calendar.json → zmanim.notes):
-//   dawn 16.1° below the horizon · talit 11.5° · nightfall 7.083° (three
+//   dawn twice, 90 and 72 minutes before sunrise (the owner, 2026-12-20); a
+//   fast begins by the earlier · talit 11.5° · nightfall 7.083° (three
 //   medium stars), and 8.5° (three small stars) for the end of Shabbat and
 //   yom tov · Rabbenu Tam 72 minutes after sunset · the Gra's hours from
 //   sunrise to sunset, the Magen Avraham's from 72 minutes before one to 72
@@ -17,6 +18,8 @@ import { HORIZON, sunCrossing } from "./solarTimes";
 
 const MINUTE = 60_000;
 const RABBENU_TAM = 72 * MINUTE;
+const DAWN_90 = 90 * MINUTE;
+const DAWN_72 = 72 * MINUTE;
 
 // `candles` is the local custom: how many minutes before sunset the candles are
 // lit. The names are calendar.json → cities.<id>.
@@ -57,7 +60,6 @@ const sunrise = (iso, city) => sunCrossing(iso, city, HORIZON, true);
 export const sunset = (iso, city) => sunCrossing(iso, city, HORIZON, false);
 const nightfall = (iso, city) => sunCrossing(iso, city, 7.083, false);
 const shabbatEnd = (iso, city) => sunCrossing(iso, city, 8.5, false);
-const dawn = (iso, city) => sunCrossing(iso, city, 16.1, true);
 
 // The middle of the night that follows the day: half-way from its sunset to the
 // next sunrise. (Midday is the same of the day itself, its sixth hour.)
@@ -68,9 +70,10 @@ export const zmanimFor = (iso, city) => {
   const rise = sunrise(iso, city);
   const set = sunset(iso, city);
   const gra = (hours) => rise + (hours * (set - rise)) / 12;
-  const magenAvraham = (hours) => rise - RABBENU_TAM + (hours * (set - rise + 2 * RABBENU_TAM)) / 12;
+  const magenAvraham = (hours) => rise - DAWN_72 + (hours * (set - rise + DAWN_72 + RABBENU_TAM)) / 12;
   return [
-    { id: "alot", at: dawn(iso, city) },
+    { id: "alot90", at: rise - DAWN_90 },
+    { id: "alot72", at: rise - DAWN_72 },
     { id: "misheyakir", at: sunCrossing(iso, city, 11.5, true), roundUp: true },
     { id: "sunrise", at: rise, roundUp: true },
     { id: "shemaMga", at: magenAvraham(3) },
@@ -90,7 +93,8 @@ export const zmanimFor = (iso, city) => {
 
 const isRest = (iso) => isShabbat(iso) || isYomTov(iso);
 
-// What begins or ends on `iso`: [{ id, at, roundUp }], in order.
+// What begins or ends on `iso`: [{ id, at, roundUp }], in order. `byDawn` marks
+// a fast that begins at dawn rather than the evening before.
 //   candles       Shabbat or yom tov comes in, before sunset
 //   candlesNight  yom tov that follows Shabbat or another holy day: its candles
 //                 are lit only after nightfall, from a flame already burning
@@ -103,7 +107,7 @@ export const boundariesOn = (iso, city) => {
   const fastOn = (day, only) => holidaysOn(day).some((h) => h.kind === "fast" && (h.code === "tishaBAv") === only);
   const list = [];
   if (fastOn(iso, false)) {
-    list.push({ id: "fastBegins", at: dawn(iso, city) });
+    list.push({ id: "fastBegins", at: sunrise(iso, city) - DAWN_90, byDawn: true });
     // 10 Tevet can fall on a Friday; it still ends at nightfall, after Shabbat
     // has come in.
     list.push({ id: "fastEnds", at: nightfall(iso, city), roundUp: true });

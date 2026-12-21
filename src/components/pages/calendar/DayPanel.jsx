@@ -9,7 +9,7 @@ import { candleMinutes, formatZman } from "../../../utilities/zmanim";
 import { RADIUS } from "../../../theme/tokens";
 import { holidayLabel, holidayTone, parashaLabel } from "./calendarText";
 
-const Row = ({ name, note, at, roundUp, next = null, strong = false }) => (
+const Row = ({ name, note, at, roundUp, city, next = null, strong = false }) => (
   <Box
     component="li"
     sx={{
@@ -32,7 +32,7 @@ const Row = ({ name, note, at, roundUp, next = null, strong = false }) => (
       {note && <Typography sx={{ fontSize: 13, color: "text.secondary", lineHeight: 1.3 }}>{note}</Typography>}
     </Box>
     <Typography component="span" sx={{ fontSize: 16, fontWeight: 700, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>
-      {formatZman(at, roundUp)}
+      {formatZman(at, roundUp, city)}
     </Typography>
   </Box>
 );
@@ -48,9 +48,16 @@ const DayPanel = ({ day, city }) => {
   const { t } = useTranslation("calendar");
   // How each time is reckoned under the chosen method (`_degrees`, `_zmaniyot`).
   const boundaryNote = (b) => {
+    if (b.at == null) return t("zmanim.notReached");
     if (b.id === "candles") return t("shabbat.beginsNote", { minutes: candleMinutes(city, day.method) });
     if (b.byDawn) return t("boundaries.byDawnNote", { context: day.method });
     return t(`boundaries.notes.${b.id}`, { context: day.method, defaultValue: "" });
+  };
+  const zmanNote = (z) => {
+    if (z.at == null) return t("zmanim.notReached");
+    // Abroad a city is taken at sea level, so "by the city's height" is not said.
+    if (day.abroad && (z.id === "sunrise" || z.id === "sunset")) return "";
+    return t(`zmanim.notes.${z.id}`, { context: day.method, defaultValue: "" });
   };
 
   return (
@@ -73,6 +80,7 @@ const DayPanel = ({ day, city }) => {
                 note={boundaryNote(b)}
                 at={b.at}
                 roundUp={b.roundUp}
+                city={city}
                 strong
               />
             ))}
@@ -86,11 +94,10 @@ const DayPanel = ({ day, city }) => {
             <Row
               key={z.id}
               name={t(`zmanim.names.${z.id}`)}
-              // Worded by the chosen method where it has a note of its own
-              // (`_degrees`, `_zmaniyot`); otherwise the one note, or none.
-              note={t(`zmanim.notes.${z.id}`, { context: day.method, defaultValue: "" })}
+              note={zmanNote(z)}
               at={z.at}
               roundUp={z.roundUp}
+              city={city}
               next={z.id === day.nextId ? t("zmanim.next") : null}
             />
           ))}

@@ -54,7 +54,10 @@ const CalendarPage = () => {
         <MonthBoard board={c.board} today={c.today} />
         <DayPanel day={c.day} city={c.city} />
       </Box>
-      <Typography sx={{ mt: 3, fontSize: 14, color: "text.secondary" }}>{t("disclaimer", { context: c.method })}</Typography>
+      {c.abroad && <Typography sx={{ mt: 3, fontSize: 14, color: "text.secondary" }}>{t("abroad")}</Typography>}
+      <Typography sx={{ mt: c.abroad ? 1 : 3, fontSize: 14, color: "text.secondary" }}>
+        {t("disclaimer", { context: c.abroad && c.method === "zmaniyot" ? "zmaniyotAbroad" : c.method })}
+      </Typography>
     </Box>
   );
 };

@@ -135,6 +135,36 @@ describe("the calendar page", () => {
     expect(localStorage.getItem("zmanimCity")).toBe("kiryatShmona");
   });
 
+  it("abroad: the city's own clock and date, its second day of yom tov, grouped by country", async () => {
+    // Erev Pesach 5787, noon in London.
+    at("2027-04-21T12:00:00+01:00");
+    const user = userEvent.setup();
+    renderPage();
+    const field = screen.getByRole("combobox", { name: "עיר" });
+    await user.clear(field);
+    await user.type(field, "בריטניה");
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["גייטסהד", "לונדון", "מנצ׳סטר"]);
+    await user.click(screen.getByRole("option", { name: "לונדון" }));
+
+    expect(row("כניסה ויציאה", "הדלקת נרות")).toHaveTextContent("19:48");
+    expect(row("כניסה ויציאה", "הדלקת נרות")).toHaveTextContent("הדלקת נרות 18 דקות לפני השקיעה");
+    expect(screen.getAllByText("פסח, יום טוב שני").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("אחרון של פסח").length).toBeGreaterThan(0);
+    expect(screen.getByText("בחוץ לארץ: שני ימים טובים, ופרשת השבוע כפי שקוראים בחוץ לארץ.")).toBeInTheDocument();
+    expect(screen.getByText(/ומוצגים בשעון המקומי של העיר/)).toBeInTheDocument();
+  });
+
+  it("a northern summer night: no dawn, and a word to ask a rabbi", async () => {
+    at("2026-06-21T12:00:00+01:00");
+    localStorage.setItem("zmanimCity", "london");
+    renderPage();
+    const dawn = within(screen.getByRole("list", { name: "זמני היום" })).getAllByText("עלות השחר").map((n) => n.closest("li"));
+    for (const li of dawn) {
+      expect(li).toHaveTextContent("—");
+      expect(li).toHaveTextContent("בלילה הזה השמש אינה יורדת עד כדי כך מתחת לאופק");
+    }
+  });
+
   it("follows לוח אור החיים when it is chosen, says how each time is reckoned, and remembers it", async () => {
     const user = userEvent.setup();
     const { unmount } = renderPage();

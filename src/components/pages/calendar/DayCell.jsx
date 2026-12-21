@@ -13,11 +13,11 @@ import { holidayLabel, holidayTone, parashaLabel, parashaName } from "./calendar
 // the other calendar's beside it, the Shabbat's portion, the holiday, and when Shabbat or yom tov
 // comes in or goes out. On a phone a square has room for the numbers and a dot;
 // the rest is in the day's panel and in the list under the month.
-const DayCell = ({ cell, selected, isToday, onSelect }) => {
+const DayCell = ({ cell, selected, isToday, onSelect, city }) => {
   "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
   const { t } = useTranslation("calendar");
   const { iso, holidays, boundary } = cell;
-  const time = boundary && formatZman(boundary.at, boundary.roundUp);
+  const time = boundary && formatZman(boundary.at, boundary.roundUp, city);
   const name = [
     hebrewDateLabel(iso),
     longDateLabel(iso),

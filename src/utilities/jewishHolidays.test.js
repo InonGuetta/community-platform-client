@@ -68,3 +68,21 @@ test("Rosh Chodesh is the 30th and the 1st, and never 1 Tishrei", () => {
   expect(on("2027-01-09")).toEqual(["roshChodesh"]);
   expect(on("2026-09-12")).not.toContain("roshChodesh");
 });
+
+// Abroad (the diaspora) was compared the same way, with Israel, for every day
+// of 2000–2045: the yom tov days matched hebcal's, 13 a year.
+const abroad = (iso) => holidaysOn(iso, true).map((h) => h.code);
+
+test("abroad: a second day of each yom tov, and Chol HaMoed a day shorter", () => {
+  // Sukkot 5787: 26 September 2026.
+  expect([abroad("2026-09-26"), abroad("2026-09-27"), abroad("2026-09-28")]).toEqual([["sukkot"], ["sukkot2"], ["cholHamoedSukkot"]]);
+  expect([abroad("2026-10-03"), abroad("2026-10-04")]).toEqual([["shminiAtzeretDiaspora"], ["simchatTorah"]]);
+  expect([on("2026-10-03"), on("2026-10-04")]).toEqual([["shminiAtzeret"], []]);
+  // Pesach 5787: 22 April 2027, and its last day, the 29th.
+  expect([abroad("2027-04-22"), abroad("2027-04-23"), abroad("2027-04-28"), abroad("2027-04-29")]).toEqual([["pesach"], ["pesach2"], ["pesach7"], ["pesach8"]]);
+  expect([on("2027-04-23"), on("2027-04-29")]).toEqual([["cholHamoedPesach"], []]);
+  expect(abroad("2027-06-12")).toEqual(["shavuot2"]);
+  expect([isYomTov("2027-06-12", true), isYomTov("2027-06-12")]).toEqual([true, false]);
+  // Everything else is the same: the fasts, Chanukah, Rosh Chodesh.
+  expect(abroad("2026-12-20")).toEqual(on("2026-12-20"));
+});

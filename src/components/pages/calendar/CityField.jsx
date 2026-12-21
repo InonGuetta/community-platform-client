@@ -3,11 +3,13 @@ import TextField from "@mui/material/TextField";
 import { useTranslation } from "react-i18next";
 import { intlLocale } from "../../../i18n/i18n";
 import { nameMatches } from "../../../utilities/nameSearch";
-import { CITIES } from "../../../utilities/zmanim";
+import { CITIES, cityById } from "../../../utilities/zmanim";
 
-// "עיר" on the calendar page: every city לוח אור החיים publishes (92), in
-// alphabetical order in the reader's language, narrowed by what is typed (the
-// owner, 2026-12-21). A city is always chosen, so there is no clearing it; a
+// "עיר" on the calendar page: every city לוח אור החיים publishes (92), then
+// cities abroad, grouped by country — Israel first, the rest in alphabetical
+// order, as the cities in each — in the reader's language, and narrowed by
+// what is typed, of the city's name or its country's (the owner, 2026-12-21).
+// The countries are named by the browser (Intl.DisplayNames), not by us. A city is always chosen, so there is no clearing it; a
 // half-typed name left behind goes back to the city chosen. A doubled yod or
 // vav counts as one, so "קרית" finds "קריית" and "פתח תקוה" finds "פתח תקווה".
 
@@ -32,15 +34,21 @@ const CityField = ({ value, onChange }) => {
   "use no memo"; // sorts by i18next's language while rendering: compiled, it would keep the old order
   const { t } = useTranslation("calendar");
   const name = (id) => t(`cities.${id}`);
+  const regions = new Intl.DisplayNames(intlLocale(), { type: "region" });
+  const country = (id) => regions.of(cityById(id).country ?? "IL");
   const collator = new Intl.Collator(intlLocale());
-  const ids = CITIES.map((city) => city.id).sort((a, b) => collator.compare(name(a), name(b)));
+  const ids = CITIES.map((city) => city.id).sort((a, b) =>
+    Number(Boolean(cityById(a).country)) - Number(Boolean(cityById(b).country)) ||
+    collator.compare(country(a), country(b)) ||
+    collator.compare(name(a), name(b)));
   return (
     <Autocomplete
       options={ids}
       value={value}
       onChange={(_, id) => id && onChange(id)}
       getOptionLabel={name}
-      filterOptions={(options, { inputValue }) => options.filter((id) => matches(name(id), inputValue))}
+      groupBy={country}
+      filterOptions={(options, { inputValue }) => options.filter((id) => matches(name(id), inputValue) || matches(country(id), inputValue))}
       disableClearable
       autoHighlight
       noOptionsText={t("cityNoMatch")}

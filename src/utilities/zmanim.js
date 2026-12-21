@@ -1,6 +1,7 @@
-// The halachic times of a day in a city in Israel, and when Shabbat, a holiday
-// and a fast begin and end. Every time is an instant; formatZman words it on
-// Israel's clock. Each time's reckoning is said to the reader beside it
+// The halachic times of a day in a city, in Israel or abroad, and when
+// Shabbat, a holiday and a fast begin and end. Every time is an instant;
+// formatZman words it on the city's own clock. A city abroad keeps the
+// diaspora's holidays (jewishHolidays.js), so its yom tov is two days. Each time's reckoning is said to the reader beside it
 // (calendar.json → zmanim.notes, boundaries.notes, shabbat.*Note).
 //
 // Two methods, the reader's choice (DAWN_METHODS; the owner, 2026-12-20):
@@ -28,6 +29,11 @@
 //
 // Both: the Gra's hours (sof zman shema and tefila, midday, mincha ketana)
 // from sunrise to sunset, midnight half-way from sunset to the next sunrise.
+//
+// Far enough north, on a summer night the sun does not sink to 16.1° or 19.75°
+// (London from May to July), so by "degrees" there is no dawn, nor a Magen
+// Avraham's day reckoned from it: such a time is `null`, shown as "—" with a
+// word to ask a rabbi, never invented.
 
 import { addDays } from "./hebrewCalendar";
 import { holidaysOn, isShabbat, isYomTov, weekdayOf } from "./jewishHolidays";
@@ -140,24 +146,155 @@ export const CITIES = [
   { id: "sderot", lat: 31.5250, lng: 34.5960, candles: 20, height: 100 },
   { id: "shoham", lat: 31.9990, lng: 34.9460, candles: 20, height: 60 },
   { id: "shilo", lat: 32.0530, lng: 35.2900, candles: 20, height: 680 },
+  // Abroad (the owner, 2026-12-21): capitals, and cities with Jewish
+  // communities, up to 57° north — beyond it a summer night is too light for
+  // Shabbat to go out by the stars. Each on its own clock (`tz`), at sea level,
+  // its candles 18 minutes before sunset, as is the custom abroad.
+  { id: "newYork", lat: 40.7128, lng: -74.0060, candles: 18, height: 0, country: "US", tz: "America/New_York" },
+  { id: "brooklyn", lat: 40.6782, lng: -73.9442, candles: 18, height: 0, country: "US", tz: "America/New_York" },
+  { id: "lakewood", lat: 40.0821, lng: -74.2097, candles: 18, height: 0, country: "US", tz: "America/New_York" },
+  { id: "monsey", lat: 41.1112, lng: -74.0685, candles: 18, height: 0, country: "US", tz: "America/New_York" },
+  { id: "washington", lat: 38.9072, lng: -77.0369, candles: 18, height: 0, country: "US", tz: "America/New_York" },
+  { id: "baltimore", lat: 39.2904, lng: -76.6122, candles: 18, height: 0, country: "US", tz: "America/New_York" },
+  { id: "philadelphia", lat: 39.9526, lng: -75.1652, candles: 18, height: 0, country: "US", tz: "America/New_York" },
+  { id: "boston", lat: 42.3601, lng: -71.0589, candles: 18, height: 0, country: "US", tz: "America/New_York" },
+  { id: "miami", lat: 25.7617, lng: -80.1918, candles: 18, height: 0, country: "US", tz: "America/New_York" },
+  { id: "atlanta", lat: 33.7490, lng: -84.3880, candles: 18, height: 0, country: "US", tz: "America/New_York" },
+  { id: "cleveland", lat: 41.4993, lng: -81.6944, candles: 18, height: 0, country: "US", tz: "America/New_York" },
+  { id: "detroit", lat: 42.3314, lng: -83.0458, candles: 18, height: 0, country: "US", tz: "America/Detroit" },
+  { id: "chicago", lat: 41.8781, lng: -87.6298, candles: 18, height: 0, country: "US", tz: "America/Chicago" },
+  { id: "dallas", lat: 32.7767, lng: -96.7970, candles: 18, height: 0, country: "US", tz: "America/Chicago" },
+  { id: "denver", lat: 39.7392, lng: -104.9903, candles: 18, height: 0, country: "US", tz: "America/Denver" },
+  { id: "losAngeles", lat: 34.0522, lng: -118.2437, candles: 18, height: 0, country: "US", tz: "America/Los_Angeles" },
+  { id: "sanFrancisco", lat: 37.7749, lng: -122.4194, candles: 18, height: 0, country: "US", tz: "America/Los_Angeles" },
+  { id: "seattle", lat: 47.6062, lng: -122.3321, candles: 18, height: 0, country: "US", tz: "America/Los_Angeles" },
+  { id: "ottawa", lat: 45.4215, lng: -75.6972, candles: 18, height: 0, country: "CA", tz: "America/Toronto" },
+  { id: "toronto", lat: 43.6532, lng: -79.3832, candles: 18, height: 0, country: "CA", tz: "America/Toronto" },
+  { id: "montreal", lat: 45.5017, lng: -73.5673, candles: 18, height: 0, country: "CA", tz: "America/Toronto" },
+  { id: "vancouver", lat: 49.2827, lng: -123.1207, candles: 18, height: 0, country: "CA", tz: "America/Vancouver" },
+  { id: "mexicoCity", lat: 19.4326, lng: -99.1332, candles: 18, height: 0, country: "MX", tz: "America/Mexico_City" },
+  { id: "panama", lat: 8.9824, lng: -79.5199, candles: 18, height: 0, country: "PA", tz: "America/Panama" },
+  { id: "bogota", lat: 4.7110, lng: -74.0721, candles: 18, height: 0, country: "CO", tz: "America/Bogota" },
+  { id: "caracas", lat: 10.4806, lng: -66.9036, candles: 18, height: 0, country: "VE", tz: "America/Caracas" },
+  { id: "lima", lat: -12.0464, lng: -77.0428, candles: 18, height: 0, country: "PE", tz: "America/Lima" },
+  { id: "brasilia", lat: -15.7939, lng: -47.8828, candles: 18, height: 0, country: "BR", tz: "America/Sao_Paulo" },
+  { id: "saoPaulo", lat: -23.5505, lng: -46.6333, candles: 18, height: 0, country: "BR", tz: "America/Sao_Paulo" },
+  { id: "rioDeJaneiro", lat: -22.9068, lng: -43.1729, candles: 18, height: 0, country: "BR", tz: "America/Sao_Paulo" },
+  { id: "buenosAires", lat: -34.6037, lng: -58.3816, candles: 18, height: 0, country: "AR", tz: "America/Argentina/Buenos_Aires" },
+  { id: "montevideo", lat: -34.9011, lng: -56.1645, candles: 18, height: 0, country: "UY", tz: "America/Montevideo" },
+  { id: "santiago", lat: -33.4489, lng: -70.6693, candles: 18, height: 0, country: "CL", tz: "America/Santiago" },
+  { id: "london", lat: 51.5074, lng: -0.1278, candles: 18, height: 0, country: "GB", tz: "Europe/London" },
+  { id: "manchester", lat: 53.4808, lng: -2.2426, candles: 18, height: 0, country: "GB", tz: "Europe/London" },
+  { id: "gateshead", lat: 54.9527, lng: -1.6034, candles: 18, height: 0, country: "GB", tz: "Europe/London" },
+  { id: "dublin", lat: 53.3498, lng: -6.2603, candles: 18, height: 0, country: "IE", tz: "Europe/Dublin" },
+  { id: "gibraltar", lat: 36.1408, lng: -5.3536, candles: 18, height: 0, country: "GI", tz: "Europe/Gibraltar" },
+  { id: "paris", lat: 48.8566, lng: 2.3522, candles: 18, height: 0, country: "FR", tz: "Europe/Paris" },
+  { id: "marseille", lat: 43.2965, lng: 5.3698, candles: 18, height: 0, country: "FR", tz: "Europe/Paris" },
+  { id: "lyon", lat: 45.7640, lng: 4.8357, candles: 18, height: 0, country: "FR", tz: "Europe/Paris" },
+  { id: "strasbourg", lat: 48.5734, lng: 7.7521, candles: 18, height: 0, country: "FR", tz: "Europe/Paris" },
+  { id: "nice", lat: 43.7102, lng: 7.2620, candles: 18, height: 0, country: "FR", tz: "Europe/Paris" },
+  { id: "brussels", lat: 50.8503, lng: 4.3517, candles: 18, height: 0, country: "BE", tz: "Europe/Brussels" },
+  { id: "antwerp", lat: 51.2194, lng: 4.4025, candles: 18, height: 0, country: "BE", tz: "Europe/Brussels" },
+  { id: "amsterdam", lat: 52.3676, lng: 4.9041, candles: 18, height: 0, country: "NL", tz: "Europe/Amsterdam" },
+  { id: "luxembourg", lat: 49.6116, lng: 6.1319, candles: 18, height: 0, country: "LU", tz: "Europe/Luxembourg" },
+  { id: "bern", lat: 46.9480, lng: 7.4474, candles: 18, height: 0, country: "CH", tz: "Europe/Zurich" },
+  { id: "zurich", lat: 47.3769, lng: 8.5417, candles: 18, height: 0, country: "CH", tz: "Europe/Zurich" },
+  { id: "geneva", lat: 46.2044, lng: 6.1432, candles: 18, height: 0, country: "CH", tz: "Europe/Zurich" },
+  { id: "berlin", lat: 52.5200, lng: 13.4050, candles: 18, height: 0, country: "DE", tz: "Europe/Berlin" },
+  { id: "frankfurt", lat: 50.1109, lng: 8.6821, candles: 18, height: 0, country: "DE", tz: "Europe/Berlin" },
+  { id: "munich", lat: 48.1351, lng: 11.5820, candles: 18, height: 0, country: "DE", tz: "Europe/Berlin" },
+  { id: "vienna", lat: 48.2082, lng: 16.3738, candles: 18, height: 0, country: "AT", tz: "Europe/Vienna" },
+  { id: "rome", lat: 41.9028, lng: 12.4964, candles: 18, height: 0, country: "IT", tz: "Europe/Rome" },
+  { id: "milan", lat: 45.4642, lng: 9.1900, candles: 18, height: 0, country: "IT", tz: "Europe/Rome" },
+  { id: "madrid", lat: 40.4168, lng: -3.7038, candles: 18, height: 0, country: "ES", tz: "Europe/Madrid" },
+  { id: "barcelona", lat: 41.3874, lng: 2.1686, candles: 18, height: 0, country: "ES", tz: "Europe/Madrid" },
+  { id: "lisbon", lat: 38.7223, lng: -9.1393, candles: 18, height: 0, country: "PT", tz: "Europe/Lisbon" },
+  { id: "copenhagen", lat: 55.6761, lng: 12.5683, candles: 18, height: 0, country: "DK", tz: "Europe/Copenhagen" },
+  { id: "warsaw", lat: 52.2297, lng: 21.0122, candles: 18, height: 0, country: "PL", tz: "Europe/Warsaw" },
+  { id: "krakow", lat: 50.0647, lng: 19.9450, candles: 18, height: 0, country: "PL", tz: "Europe/Warsaw" },
+  { id: "prague", lat: 50.0755, lng: 14.4378, candles: 18, height: 0, country: "CZ", tz: "Europe/Prague" },
+  { id: "bratislava", lat: 48.1486, lng: 17.1077, candles: 18, height: 0, country: "SK", tz: "Europe/Bratislava" },
+  { id: "budapest", lat: 47.4979, lng: 19.0402, candles: 18, height: 0, country: "HU", tz: "Europe/Budapest" },
+  { id: "bucharest", lat: 44.4268, lng: 26.1025, candles: 18, height: 0, country: "RO", tz: "Europe/Bucharest" },
+  { id: "sofia", lat: 42.6977, lng: 23.3219, candles: 18, height: 0, country: "BG", tz: "Europe/Sofia" },
+  { id: "belgrade", lat: 44.7866, lng: 20.4489, candles: 18, height: 0, country: "RS", tz: "Europe/Belgrade" },
+  { id: "zagreb", lat: 45.8150, lng: 15.9819, candles: 18, height: 0, country: "HR", tz: "Europe/Zagreb" },
+  { id: "athens", lat: 37.9838, lng: 23.7275, candles: 18, height: 0, country: "GR", tz: "Europe/Athens" },
+  { id: "thessaloniki", lat: 40.6401, lng: 22.9444, candles: 18, height: 0, country: "GR", tz: "Europe/Athens" },
+  { id: "istanbul", lat: 41.0082, lng: 28.9784, candles: 18, height: 0, country: "TR", tz: "Europe/Istanbul" },
+  { id: "ankara", lat: 39.9334, lng: 32.8597, candles: 18, height: 0, country: "TR", tz: "Europe/Istanbul" },
+  { id: "nicosia", lat: 35.1856, lng: 33.3823, candles: 18, height: 0, country: "CY", tz: "Asia/Nicosia" },
+  { id: "larnaca", lat: 34.9182, lng: 33.6201, candles: 18, height: 0, country: "CY", tz: "Asia/Nicosia" },
+  { id: "kyiv", lat: 50.4501, lng: 30.5234, candles: 18, height: 0, country: "UA", tz: "Europe/Kiev" },
+  { id: "odesa", lat: 46.4825, lng: 30.7233, candles: 18, height: 0, country: "UA", tz: "Europe/Kiev" },
+  { id: "dnipro", lat: 48.4647, lng: 35.0462, candles: 18, height: 0, country: "UA", tz: "Europe/Kiev" },
+  { id: "uman", lat: 48.7484, lng: 30.2218, candles: 18, height: 0, country: "UA", tz: "Europe/Kiev" },
+  { id: "chisinau", lat: 47.0105, lng: 28.8638, candles: 18, height: 0, country: "MD", tz: "Europe/Chisinau" },
+  { id: "minsk", lat: 53.9006, lng: 27.5590, candles: 18, height: 0, country: "BY", tz: "Europe/Minsk" },
+  { id: "vilnius", lat: 54.6872, lng: 25.2797, candles: 18, height: 0, country: "LT", tz: "Europe/Vilnius" },
+  { id: "riga", lat: 56.9496, lng: 24.1052, candles: 18, height: 0, country: "LV", tz: "Europe/Riga" },
+  { id: "moscow", lat: 55.7558, lng: 37.6173, candles: 18, height: 0, country: "RU", tz: "Europe/Moscow" },
+  { id: "tbilisi", lat: 41.7151, lng: 44.8271, candles: 18, height: 0, country: "GE", tz: "Asia/Tbilisi" },
+  { id: "baku", lat: 40.4093, lng: 49.8671, candles: 18, height: 0, country: "AZ", tz: "Asia/Baku" },
+  { id: "tashkent", lat: 41.2995, lng: 69.2401, candles: 18, height: 0, country: "UZ", tz: "Asia/Tashkent" },
+  { id: "rabat", lat: 34.0209, lng: -6.8416, candles: 18, height: 0, country: "MA", tz: "Africa/Casablanca" },
+  { id: "casablanca", lat: 33.5731, lng: -7.5898, candles: 18, height: 0, country: "MA", tz: "Africa/Casablanca" },
+  { id: "tunis", lat: 36.8065, lng: 10.1815, candles: 18, height: 0, country: "TN", tz: "Africa/Tunis" },
+  { id: "djerba", lat: 33.8076, lng: 10.8451, candles: 18, height: 0, country: "TN", tz: "Africa/Tunis" },
+  { id: "cairo", lat: 30.0444, lng: 31.2357, candles: 18, height: 0, country: "EG", tz: "Africa/Cairo" },
+  { id: "addisAbaba", lat: 9.0300, lng: 38.7400, candles: 18, height: 0, country: "ET", tz: "Africa/Addis_Ababa" },
+  { id: "johannesburg", lat: -26.2041, lng: 28.0473, candles: 18, height: 0, country: "ZA", tz: "Africa/Johannesburg" },
+  { id: "capeTown", lat: -33.9249, lng: 18.4241, candles: 18, height: 0, country: "ZA", tz: "Africa/Johannesburg" },
+  { id: "pretoria", lat: -25.7479, lng: 28.2293, candles: 18, height: 0, country: "ZA", tz: "Africa/Johannesburg" },
+  { id: "abuDhabi", lat: 24.4539, lng: 54.3773, candles: 18, height: 0, country: "AE", tz: "Asia/Dubai" },
+  { id: "dubai", lat: 25.2048, lng: 55.2708, candles: 18, height: 0, country: "AE", tz: "Asia/Dubai" },
+  { id: "mumbai", lat: 19.0760, lng: 72.8777, candles: 18, height: 0, country: "IN", tz: "Asia/Kolkata" },
+  { id: "newDelhi", lat: 28.6139, lng: 77.2090, candles: 18, height: 0, country: "IN", tz: "Asia/Kolkata" },
+  { id: "kathmandu", lat: 27.7172, lng: 85.3240, candles: 18, height: 0, country: "NP", tz: "Asia/Kathmandu" },
+  { id: "bangkok", lat: 13.7563, lng: 100.5018, candles: 18, height: 0, country: "TH", tz: "Asia/Bangkok" },
+  { id: "singapore", lat: 1.3521, lng: 103.8198, candles: 18, height: 0, country: "SG", tz: "Asia/Singapore" },
+  { id: "hongKong", lat: 22.3193, lng: 114.1694, candles: 18, height: 0, country: "HK", tz: "Asia/Hong_Kong" },
+  { id: "beijing", lat: 39.9042, lng: 116.4074, candles: 18, height: 0, country: "CN", tz: "Asia/Shanghai" },
+  { id: "shanghai", lat: 31.2304, lng: 121.4737, candles: 18, height: 0, country: "CN", tz: "Asia/Shanghai" },
+  { id: "tokyo", lat: 35.6762, lng: 139.6503, candles: 18, height: 0, country: "JP", tz: "Asia/Tokyo" },
+  { id: "canberra", lat: -35.2809, lng: 149.1300, candles: 18, height: 0, country: "AU", tz: "Australia/Sydney" },
+  { id: "sydney", lat: -33.8688, lng: 151.2093, candles: 18, height: 0, country: "AU", tz: "Australia/Sydney" },
+  { id: "melbourne", lat: -37.8136, lng: 144.9631, candles: 18, height: 0, country: "AU", tz: "Australia/Melbourne" },
+  { id: "perth", lat: -31.9505, lng: 115.8605, candles: 18, height: 0, country: "AU", tz: "Australia/Perth" },
+  { id: "wellington", lat: -41.2865, lng: 174.7762, candles: 18, height: 0, country: "NZ", tz: "Pacific/Auckland" },
+  { id: "auckland", lat: -36.8485, lng: 174.7633, candles: 18, height: 0, country: "NZ", tz: "Pacific/Auckland" },
 ];
 export const cityById = (id) => CITIES.find((city) => city.id === id) ?? CITIES[0];
 
+// A city abroad carries its country and its clock; a city in Israel neither.
+export const isAbroad = (city) => Boolean(city?.country);
 const ISRAEL = "Asia/Jerusalem";
-const ISRAEL_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: ISRAEL, year: "numeric", month: "2-digit", day: "2-digit" });
-const ISRAEL_CLOCK = new Intl.DateTimeFormat("en-GB", { timeZone: ISRAEL, hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
-
-// Today in Israel, whatever clock the reader's machine keeps.
-export const israelToday = (now = Date.now()) => {
-  const parts = Object.fromEntries(ISRAEL_DAY.formatToParts(now).map((p) => [p.type, p.value]));
-  return `${parts.year}-${parts.month}-${parts.day}`;
+const zoneOf = (city) => city?.tz ?? ISRAEL;
+const formats = new Map();
+const formatIn = (zone, clock) => {
+  const key = `${zone} ${clock}`;
+  if (!formats.has(key)) {
+    formats.set(key, clock
+      ? new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      : new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }));
+  }
+  return formats.get(key);
 };
 
-// "16:37". A time is shown to the minute, and rounded the careful way: up for
-// one that something may only be done after (`roundUp`), down for one it must
-// be done by.
-export const formatZman = (at, roundUp = false) =>
-  ISRAEL_CLOCK.format((roundUp ? Math.ceil(at / MINUTE) : Math.floor(at / MINUTE)) * MINUTE);
+// Today in the city (Israel when none is given), whatever clock the reader's
+// machine keeps.
+export const todayIn = (city, now = Date.now()) => {
+  const parts = Object.fromEntries(formatIn(zoneOf(city), false).formatToParts(now).map((p) => [p.type, p.value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+};
+export const israelToday = (now = Date.now()) => todayIn(null, now);
+
+// "16:37" on the city's clock (Israel's when none is given). A time is shown to
+// the minute, and rounded the careful way: up for one that something may only
+// be done after (`roundUp`), down for one it must be done by. A time that does
+// not come tonight is "—".
+export const formatZman = (at, roundUp = false, city = null) =>
+  at == null ? "—" : formatIn(zoneOf(city), true).format((roundUp ? Math.ceil(at / MINUTE) : Math.floor(at / MINUTE)) * MINUTE);
 
 // From a height the horizon is lower, by the angle between the level and the
 // line that grazes the earth.
@@ -213,7 +350,7 @@ const reckon = (iso, city, method) => {
     alot90,
     alot72,
     misheyakir: sunCrossing(iso, city, 11.5, true),
-    magenAvraham: [alot72, sunCrossing(iso, city, 16.1, false)],
+    magenAvraham: [alot72, sunCrossing(iso, city, 16.1, false)], // either may be null
     minchaGedola: at(6.5),
     plag: at(10.75),
     tzeit,
@@ -228,7 +365,7 @@ const reckon = (iso, city, method) => {
 export const zmanimFor = (iso, city, method) => {
   const day = reckon(iso, city, method);
   const [mgaFrom, mgaTo] = day.magenAvraham;
-  const magenAvraham = (hours) => mgaFrom + (hours * (mgaTo - mgaFrom)) / 12;
+  const magenAvraham = (hours) => (mgaFrom == null || mgaTo == null ? null : mgaFrom + (hours * (mgaTo - mgaFrom)) / 12);
   return [
     { id: "alot90", at: day.alot90 },
     { id: "alot72", at: day.alot72 },
@@ -249,7 +386,7 @@ export const zmanimFor = (iso, city, method) => {
   ];
 };
 
-const isRest = (iso) => isShabbat(iso) || isYomTov(iso);
+const isRest = (iso, city) => isShabbat(iso) || isYomTov(iso, isAbroad(city));
 
 // What begins or ends on `iso`: [{ id, at, roundUp }], in order. `byDawn` marks
 // a fast that begins at dawn rather than the evening before.
@@ -261,9 +398,9 @@ const isRest = (iso) => isShabbat(iso) || isYomTov(iso);
 //   fastBegins, fastEnds — but Yom Kippur's fast is the day's own entry and exit
 export const boundariesOn = (iso, city, method) => {
   const tomorrow = addDays(iso, 1);
-  const rest = isRest(iso);
-  const restTomorrow = isRest(tomorrow);
-  const fastOn = (day, only) => holidaysOn(day).some((h) => h.kind === "fast" && (h.code === "tishaBAv") === only);
+  const rest = isRest(iso, city);
+  const restTomorrow = isRest(tomorrow, city);
+  const fastOn = (day, only) => holidaysOn(day, isAbroad(city)).some((h) => h.kind === "fast" && (h.code === "tishaBAv") === only);
   const day = reckon(iso, city, method);
   const list = [];
   if (fastOn(iso, false)) {
@@ -283,7 +420,8 @@ export const boundariesOn = (iso, city, method) => {
     list.push({ id: "restEnds", at: day.restEnds, roundUp: true });
     list.push({ id: "restEndsRabbenuTam", at: day.rabbenuTam, roundUp: true });
   }
-  return list.sort((a, b) => a.at - b.at);
+  // A fast's dawn that does not come (null) is listed first.
+  return list.sort((a, b) => (a.at ?? -Infinity) - (b.at ?? -Infinity) || 0);
 };
 
 // The Shabbat of the week `iso` is in (itself, on Shabbat): when it comes in,
@@ -292,9 +430,9 @@ export const boundariesOn = (iso, city, method) => {
 export const shabbatOf = (iso, city, method) => {
   const shabbat = addDays(iso, 6 - weekdayOf(iso));
   let eve = addDays(shabbat, -1);
-  while (isRest(eve)) eve = addDays(eve, -1);
+  while (isRest(eve, city)) eve = addDays(eve, -1);
   let last = shabbat;
-  while (isRest(addDays(last, 1))) last = addDays(last, 1);
+  while (isRest(addDays(last, 1), city)) last = addDays(last, 1);
   const timeOf = (day, id) => boundariesOn(day, city, method).find((b) => b.id === id);
   return {
     shabbat,

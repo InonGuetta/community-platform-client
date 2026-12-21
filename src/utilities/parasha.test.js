@@ -42,3 +42,20 @@ test("every portion is read once a year, in order", () => {
     expect(read, simchatTorah).toEqual(PARASHOT);
   }
 });
+
+// Abroad was compared the same way on every Shabbat of 2000–2045, and matched.
+test("abroad: a Shabbat that is the second day of Shavuot puts abroad a portion behind until Chukat-Balak", () => {
+  // 5786: Shavuot was Friday 22 May 2026.
+  expect([parashaOn("2026-05-23", true), parashaOn("2026-05-23")]).toEqual([[], ["naso"]]);
+  expect([parashaOn("2026-06-20", true), parashaOn("2026-06-20")]).toEqual([["korach"], ["chukat"]]);
+  expect([parashaOn("2026-06-27", true), parashaOn("2026-06-27")]).toEqual([["chukat", "balak"], ["balak"]]);
+  expect(parashaOn("2026-07-04", true)).toEqual(parashaOn("2026-07-04"));
+});
+
+test("abroad: every portion, once, from Simchat Torah to Haazinu", () => {
+  for (const simchatTorah of ["2025-10-14", "2026-10-03", "2027-10-23", "2028-10-12"]) {
+    const read = [];
+    for (let iso = addDays(simchatTorah, 1); read.at(-1) !== "haazinu"; iso = addDays(iso, 1)) read.push(...parashaOn(iso, true));
+    expect(read, simchatTorah).toEqual(PARASHOT);
+  }
+});

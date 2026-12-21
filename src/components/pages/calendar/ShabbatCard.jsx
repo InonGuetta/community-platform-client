@@ -7,10 +7,10 @@ import { addDays } from "../../../utilities/hebrewCalendar";
 import { candleMinutes, formatZman } from "../../../utilities/zmanim";
 import { parashaLabel } from "./calendarText";
 
-const Time = ({ label, time, date, note }) => (
+const Time = ({ label, time, date, note, city }) => (
   <Box component="li" sx={{ minWidth: 0 }}>
     <Typography sx={{ fontSize: 15, fontWeight: 600, color: "text.secondary" }}>{label}</Typography>
-    <Typography variant="display" component="p" sx={{ fontSize: { xs: 32, md: 44 }, my: 0.5 }}>{formatZman(time.at, time.roundUp)}</Typography>
+    <Typography variant="display" component="p" sx={{ fontSize: { xs: 32, md: 44 }, my: 0.5 }}>{formatZman(time.at, time.roundUp, city)}</Typography>
     <Typography sx={{ fontSize: 14 }}>{date}</Typography>
     <Typography sx={{ fontSize: 13, color: "text.secondary" }}>{note}</Typography>
   </Box>
@@ -32,13 +32,15 @@ const ShabbatCard = ({ shabbat, city, method }) => {
           label={t("shabbat.begins", { context })}
           time={shabbat.begins}
           date={longDateLabel(shabbat.eve)}
+          city={city}
           note={t("shabbat.beginsNote", { minutes: candleMinutes(city, method) })}
         />
-        <Time label={t("shabbat.ends", { context })} time={shabbat.ends} date={longDateLabel(shabbat.last)} note={t("shabbat.endsNote", { context: method })} />
+        <Time label={t("shabbat.ends", { context })} time={shabbat.ends} date={longDateLabel(shabbat.last)} city={city} note={t("shabbat.endsNote", { context: method })} />
         <Time
           label={t("shabbat.endsRabbenuTam", { context })}
           time={shabbat.endsRabbenuTam}
           date={longDateLabel(shabbat.last)}
+          city={city}
           note={t("shabbat.endsRabbenuTamNote", { context: method })}
         />
       </Box>

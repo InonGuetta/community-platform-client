@@ -86,7 +86,7 @@ const MonthBoard = ({ board, today }) => {
           </Typography>
         ))}
         {cells.map((cell) => (
-          <DayCell key={cell.iso} cell={cell} selected={cell.iso === selected} isToday={cell.iso === today} onSelect={board.selectDay} />
+          <DayCell key={cell.iso} cell={cell} selected={cell.iso === selected} isToday={cell.iso === today} onSelect={board.selectDay} city={board.city} />
         ))}
       </Box>
 

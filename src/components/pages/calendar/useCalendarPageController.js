@@ -5,7 +5,7 @@ import { monthName, parseIso, weekdayLetters, weekStartFor } from "../../../util
 import { addDays, hebrewDayLabel, hebrewMonthName, hebrewParts } from "../../../utilities/hebrewCalendar";
 import { holidaysOn, isShabbat } from "../../../utilities/jewishHolidays";
 import { parashaOn } from "../../../utilities/parasha";
-import { boundariesOn, cityById, israelToday, methodById, shabbatOf, sunset, zmanimFor } from "../../../utilities/zmanim";
+import { boundariesOn, cityById, isAbroad, methodById, shabbatOf, sunset, todayIn, zmanimFor } from "../../../utilities/zmanim";
 
 // How far the calendar goes. The end is not a round number on purpose: browsers
 // take their Hebrew calendar from ICU, which makes the year 5806 a day too long
@@ -84,9 +84,11 @@ export const useCalendarPageController = () => {
     return () => clearInterval(timer);
   }, []);
 
-  const today = israelToday(now);
-  const selected = chosen ?? today;
   const city = cityById(cityId);
+  // Abroad: the city's own date, and the diaspora's holidays and portions.
+  const abroad = isAbroad(city);
+  const today = todayIn(city, now);
+  const selected = chosen ?? today;
   const system = CALENDAR_SYSTEMS[kind];
   const other = CALENDAR_SYSTEMS[kind === "gregorian" ? "hebrew" : "gregorian"];
   const view = shown ?? system.viewOf(today);
@@ -97,9 +99,9 @@ export const useCalendarPageController = () => {
   const cells = system.grid(view, weekStart).map((cell) => ({
     ...cell,
     other: otherDay(kind, cell.iso),
-    holidays: holidaysOn(cell.iso),
+    holidays: holidaysOn(cell.iso, abroad),
     shabbat: isShabbat(cell.iso),
-    parasha: parashaOn(cell.iso),
+    parasha: parashaOn(cell.iso, abroad),
     // The one time a printed calendar puts in the square: when the holy day
     // comes in, or goes out.
     boundary: boundariesOn(cell.iso, city, method).find((b) => ["candles", "candlesNight", "restEnds"].includes(b.id)) ?? null,
@@ -130,10 +132,11 @@ export const useCalendarPageController = () => {
     // After sunset the Hebrew date is already the next day's.
     afterSunset: now >= sunset(today, city, method) ? addDays(today, 1) : null,
     city,
+    abroad,
     chooseCity: (id) => { setCityId(id); remember(CITY_KEY, id); },
     method,
     chooseMethod: (id) => { setMethod(methodById(id)); remember(METHOD_KEY, id); },
-    shabbat: { ...shabbat, parasha: parashaOn(shabbat.shabbat) },
+    shabbat: { ...shabbat, parasha: parashaOn(shabbat.shabbat, abroad) },
     board: {
       kind,
       switchKind,
@@ -151,15 +154,17 @@ export const useCalendarPageController = () => {
       parashot: days.filter((d) => d.parasha.length > 0),
       selected,
       selectDay,
+      city,
     },
     day: {
       iso: selected,
       isToday: selected === today,
-      holidays: holidaysOn(selected),
-      parasha: parashaOn(selected),
+      holidays: holidaysOn(selected, abroad),
+      parasha: parashaOn(selected, abroad),
       boundaries: boundariesOn(selected, city, method),
       zmanim,
       method,
+      abroad,
       nextId: selected === today ? zmanim.find((z) => z.at > now)?.id ?? null : null,
     },
   };

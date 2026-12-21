@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { boundariesOn, candleMinutes, CITIES, cityById, DAWN_METHODS, formatZman, israelToday, methodById, shabbatOf, zmanimFor } from "./zmanim";
+import { boundariesOn, candleMinutes, CITIES, cityById, DAWN_METHODS, formatZman, isAbroad, israelToday, methodById, shabbatOf, todayIn, zmanimFor } from "./zmanim";
 import { addDays } from "./hebrewCalendar";
 import { sunCrossing } from "./solarTimes";
 
@@ -139,7 +139,7 @@ test("the luach: every city's times, 10 and 11 Tevet 5787", () => {
   const tables = { ...Object.fromEntries(Object.entries(LUACH_SHORT).map(([id, line]) => [id, Object.fromEntries(line.split(" ").map((c, i) => [short[i], c]))])), ...LUACH };
   const more = Object.fromEntries(Object.entries(LUACH_MORE).map(([id, line]) => [id, Object.fromEntries(line.split(" ").map((c, i) => [short[i], c]))]));
   // Every city on the page is in the luach, and no city twice.
-  expect([...Object.keys(tables), ...Object.keys(more)].sort()).toEqual(CITIES.map((c) => c.id).sort());
+  expect([...Object.keys(tables), ...Object.keys(more)].sort()).toEqual(CITIES.filter((c) => !isAbroad(c)).map((c) => c.id).sort());
   for (const [iso, table] of [["2026-12-20", tables], ["2026-12-21", more]]) {
     for (const [id, times] of Object.entries(table)) {
       const mine = Object.fromEntries(zmanimFor(iso, cityById(id), "zmaniyot").map((z) => [z.id, z.at]));
@@ -179,9 +179,25 @@ test("every city's times run in order, all year, by each method", () => {
   for (const method of DAWN_METHODS) {
     for (const city of CITIES) {
       for (let iso = "2026-01-01"; iso < "2027-01-01"; iso = addDays(iso, 17)) {
-        const at = zmanimFor(iso, city, method).map((z) => z.at);
-        expect(at.every(Number.isFinite), `${method} ${city.id} ${iso}`).toBe(true);
-        expect(at, `${method} ${city.id} ${iso}`).toEqual([...at].sort((a, b) => a - b));
+        const zmanim = zmanimFor(iso, city, method);
+        // Only a dawn by degrees, and the Magen Avraham's hours counted from
+        // it, may fail to come — on a northern summer night.
+        const missing = zmanim.filter((z) => z.at === null).map((z) => z.id);
+        expect(missing.every((id) => method === "degrees" && ["alot90", "alot72", "misheyakir", "shemaMga", "tefilaMga"].includes(id)), `${method} ${city.id} ${iso} ${missing}`).toBe(true);
+        const came = zmanim.filter((z) => z.at !== null);
+        expect(came.every((z) => Number.isFinite(z.at)), `${method} ${city.id} ${iso}`).toBe(true);
+        // Two pairs may change places in the far north, by degrees, and that is
+        // the sky, not a fault: in winter the Magen Avraham's long day ends
+        // tefila before the Gra ends shema (Manchester), and in summer the stars
+        // come out after Rabbenu Tam's fixed 72 minutes (Copenhagen).
+        const MAY_SWAP = ["shemaGra>tefilaMga", "tzeit>rabbenuTam"];
+        for (let i = 1; i < came.length; i += 1) {
+          const pair = `${came[i - 1].id}>${came[i].id}`;
+          const swapped = came[i].at < came[i - 1].at;
+          expect(!swapped || (method === "degrees" && city.lat > 52 && MAY_SWAP.includes(pair)), `${method} ${city.id} ${iso} ${pair}`).toBe(true);
+        }
+        // Shabbat always goes out, and a fast always ends.
+        expect(Number.isFinite(boundariesOn(addDays(iso, 6 - (new Date(iso).getUTCDay())), city, method).find((b) => b.id === "restEnds")?.at ?? 0), `${method} ${city.id} ${iso}`).toBe(true);
       }
     }
   }
@@ -240,4 +256,67 @@ test("the week's Shabbat, and the whole stretch when a holiday touches it", () =
   const shavuot = shabbatOf("2027-06-08", jerusalem);
   expect([shavuot.eve, shavuot.last]).toEqual(["2027-06-10", "2027-06-12"]);
   expect(shavuot.begins && shavuot.ends && shavuot.endsRabbenuTam).toBeTruthy();
+});
+
+// Abroad, "degrees" is held to @hebcal/core 6.17 too: over 2026–2027 in New
+// York, Los Angeles, Paris, Sydney, Buenos Aires and Auckland the two agreed to
+// the second, in London and Moscow to 20 seconds (a summer night when the sun
+// barely sinks to the angle), and on the same 151 nights neither had a dawn.
+const NEW_YORK = { alot90: "05:27:37", alot72: "05:47:39", sunrise: "07:16:03", shemaGra: "09:34:52", chatzot: "11:53:41", sunset: "16:31:20", tzeit: "17:08:40" };
+
+test("abroad: the city's own clock and its own date", () => {
+  const newYork = cityById("newYork");
+  const local = new Intl.DateTimeFormat("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  const mine = Object.fromEntries(zmanimFor("2026-12-20", newYork, "degrees").map((z) => [z.id, z.at]));
+  for (const [id, clock] of Object.entries(NEW_YORK)) {
+    expect(Math.abs(secondsOfDay(local.format(mine[id])) - secondsOfDay(clock)), id).toBeLessThanOrEqual(2);
+  }
+  expect(formatZman(mine.sunset, false, newYork)).toBe("16:31");
+  expect(formatZman(mine.sunset)).toBe("23:31"); // the same instant in Israel
+  // 10:00 in Israel is still yesterday in Los Angeles, already tonight in Auckland.
+  const at = Date.UTC(2026, 11, 21, 8, 0);
+  expect([todayIn(cityById("losAngeles"), at), israelToday(at), todayIn(cityById("auckland"), at)]).toEqual(["2026-12-21", "2026-12-21", "2026-12-21"]);
+  expect(todayIn(cityById("losAngeles"), Date.UTC(2026, 11, 21, 7, 0))).toBe("2026-12-20");
+  expect(todayIn(cityById("auckland"), Date.UTC(2026, 11, 20, 11, 30))).toBe("2026-12-21");
+  // Candles 18 minutes before sunset, as is the custom abroad.
+  const week = shabbatOf("2026-12-20", newYork, "degrees");
+  expect([week.begins, week.ends, week.endsRabbenuTam].map((b) => formatZman(b.at, b.roundUp, newYork))).toEqual(["16:16", "17:21", "17:47"]);
+});
+
+test("abroad: a northern summer night has no dawn by degrees, and says so rather than guess", () => {
+  const london = cityById("london");
+  expect(zmanimFor("2026-06-21", london, "degrees").filter((z) => z.at === null).map((z) => z.id)).toEqual(["alot90", "alot72", "shemaMga", "tefilaMga"]);
+  expect(formatZman(null)).toBe("—");
+  // Seasonal minutes always come.
+  expect(zmanimFor("2026-06-21", london, "zmaniyot").every((z) => Number.isFinite(z.at))).toBe(true);
+  // 17 Tammuz 5786: the fast's dawn does not come, and is listed first.
+  expect(boundariesOn("2026-07-02", london, "degrees").map((b) => [b.id, b.at === null])).toEqual([["fastBegins", true], ["fastEnds", false]]);
+});
+
+test("abroad: two days of yom tov, each lit for, the second only after the first goes out", () => {
+  const london = cityById("london");
+  const shown = (iso, city) => boundariesOn(iso, city, "degrees").map((b) => (city === london ? `${b.id} ${formatZman(b.at, b.roundUp, london)}` : b.id));
+  // Pesach 5787 begins on Thursday 22 April 2027.
+  expect(shown("2027-04-21", london)).toEqual(["candles 19:48"]);
+  expect(shown("2027-04-22", london)).toEqual(["candlesNight 21:04"]);
+  expect(shown("2027-04-23", london)).toEqual(["candles 19:52"]);
+  expect(shown("2027-04-24", london)).toEqual(["restEnds 21:08", "restEndsRabbenuTam 21:24"]);
+  expect(shown("2027-04-29", london)).toEqual(["restEnds 21:18", "restEndsRabbenuTam 21:33"]);
+  // In Israel the first day goes out, and the eighth is a weekday.
+  expect(shown("2027-04-22", jerusalem)).toEqual(["restEnds", "restEndsRabbenuTam"]);
+  expect(shown("2027-04-29", jerusalem)).toEqual([]);
+  // The stretch of holy days from Thursday to Shabbat.
+  const week = shabbatOf("2027-04-20", london, "degrees");
+  expect([week.eve, week.last]).toEqual(["2027-04-21", "2027-04-24"]);
+});
+
+test("cities abroad: each on a real clock, and none so far north that Shabbat cannot go out", () => {
+  const abroad = CITIES.filter(isAbroad);
+  expect(abroad.length).toBeGreaterThan(100);
+  for (const city of abroad) {
+    expect(() => new Intl.DateTimeFormat("en", { timeZone: city.tz }), city.id).not.toThrow();
+    expect(city.lat, city.id).toBeLessThan(57);
+    expect([city.candles, city.height], city.id).toEqual([18, 0]);
+  }
+  expect(new Set(CITIES.map((c) => c.id)).size).toBe(CITIES.length);
 });

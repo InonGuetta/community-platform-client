@@ -1,5 +1,8 @@
 // The holidays, fasts and special days of a date, as kept in Israel (one day of
-// yom tov, Rosh Hashanah excepted). Codes only: the calendar page words them
+// yom tov, Rosh Hashanah excepted) or, for a city abroad (`diaspora`), as kept
+// there: a second day of each yom tov — Sukkot, Shemini Atzeret (whose second
+// day is Simchat Torah), the first and last of Pesach, Shavuot — and Chol
+// HaMoed a day shorter. Codes only: the calendar page words them
 // (locales/<lng>/calendar.json → holidays.<code>).
 //
 // Dates move off Shabbat as the calendar moves them — a fast to Sunday, the
@@ -28,6 +31,7 @@ export const weekdayOf = (iso) => {
 const KINDS = {
   roshHashana1: "yomTov", roshHashana2: "yomTov", yomKippur: "yomTov", sukkot: "yomTov",
   shminiAtzeret: "yomTov", pesach: "yomTov", pesach7: "yomTov", shavuot: "yomTov",
+  sukkot2: "yomTov", shminiAtzeretDiaspora: "yomTov", simchatTorah: "yomTov", pesach2: "yomTov", pesach8: "yomTov", shavuot2: "yomTov",
   erevRoshHashana: "eve", erevYomKippur: "eve", erevSukkot: "eve", erevPesach: "eve", erevShavuot: "eve",
   tzomGedaliah: "fast", asaraBTevet: "fast", taanitEsther: "fast", shivaAsarBTammuz: "fast", tishaBAv: "fast",
   yomHaShoah: "national", yomHaZikaron: "national", yomHaAtzmaut: "national", yomYerushalayim: "national",
@@ -35,7 +39,7 @@ const KINDS = {
 };
 export const kindOf = (code) => KINDS[code] ?? "holiday";
 
-// The days whose date never moves: "month day" → code. Intl's English names
+// The days whose date never moves: "month day" → code (abroad, DIASPORA first). Intl's English names
 // are the months' identities, as in hebrewCalendar.js.
 const FIXED = {
   "Elul 29": "erevRoshHashana",
@@ -59,6 +63,14 @@ const FIXED = {
   "Sivan 5": "erevShavuot",
   "Sivan 6": "shavuot",
   "Av 15": "tuBAv",
+};
+const DIASPORA = {
+  "Tishri 16": "sukkot2",
+  "Tishri 22": "shminiAtzeretDiaspora",
+  "Tishri 23": "simchatTorah",
+  "Nisan 16": "pesach2",
+  "Nisan 22": "pesach8",
+  "Sivan 7": "shavuot2",
 };
 
 // A fast on `day`, kept a day later when that day is Shabbat.
@@ -86,18 +98,18 @@ const chanukahDay = (iso, { day, month }) => {
 };
 
 // What falls on `iso`, the weightiest first: [{ code, kind, day? }] — `day`
-// is which day of Chanukah.
-export const holidaysOn = (iso) => {
+// is which day of Chanukah. `diaspora`: as kept abroad.
+export const holidaysOn = (iso, diaspora = false) => {
   const parts = hebrewParts(iso);
   const { day, month } = parts;
   const weekday = weekdayOf(iso);
   const codes = [];
-  const fixed = FIXED[`${month} ${day}`];
+  const fixed = (diaspora && DIASPORA[`${month} ${day}`]) || FIXED[`${month} ${day}`];
   if (fixed) codes.push(fixed);
 
   if (month === "Tishri") {
     if (fastOn(3, day, weekday)) codes.push("tzomGedaliah");
-    if (day >= 16 && day <= 20) codes.push("cholHamoedSukkot");
+    if (day >= (diaspora ? 17 : 16) && day <= 20) codes.push("cholHamoedSukkot");
   }
   // The Adar of Purim: the only one, or the second of two.
   if (month === "Adar" || month === "Adar II") {
@@ -106,7 +118,7 @@ export const holidaysOn = (iso) => {
     if (day === 15) codes.push("shushanPurim");
   }
   if (month === "Nisan") {
-    if (day >= 16 && day <= 20) codes.push("cholHamoedPesach");
+    if (day >= (diaspora ? 17 : 16) && day <= 20) codes.push("cholHamoedPesach");
     if (isHolocaustDay(day, weekday)) codes.push("yomHaShoah");
   }
   if (month === "Iyar") {
@@ -124,4 +136,4 @@ export const holidaysOn = (iso) => {
 };
 
 export const isShabbat = (iso) => weekdayOf(iso) === SATURDAY;
-export const isYomTov = (iso) => holidaysOn(iso).some((h) => h.kind === "yomTov");
+export const isYomTov = (iso, diaspora = false) => holidaysOn(iso, diaspora).some((h) => h.kind === "yomTov");

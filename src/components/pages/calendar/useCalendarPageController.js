@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CALENDAR_SYSTEMS, clampView, readCalendarKind, rememberCalendarKind } from "../../features/DatePicker/calendarSystems";
-import { monthName, parseIso, weekdayLetters, weekStartFor } from "../../../utilities/calendar";
-import { addDays, hebrewDayLabel, hebrewMonthName, hebrewParts } from "../../../utilities/hebrewCalendar";
+import { CALENDAR_SYSTEMS, readCalendarKind, rememberCalendarKind, stepsOf } from "../../features/DatePicker/calendarSystems";
+import { weekdayLetters, weekStartFor } from "../../../utilities/calendar";
+import { addDays } from "../../../utilities/hebrewCalendar";
 import { holidaysOn, isShabbat } from "../../../utilities/jewishHolidays";
 import { parashaOn } from "../../../utilities/parasha";
 import { boundariesOn, cityById, isAbroad, methodById, shabbatOf, sunset, todayIn, zmanimFor } from "../../../utilities/zmanim";
@@ -15,31 +15,24 @@ const FIRST_DAY = "1900-01-01";
 const LAST_DAY = "2045-08-31";
 
 // The city, and the method of reckoning (zmanim.js → DAWN_METHODS), are kept in
-// this browser. A value that is no longer offered falls back to the first.
-const readChoice = (key, byId) => () => {
-  try {
-    return byId(localStorage.getItem(key));
-  } catch {
-    return byId(null);
-  }
+// this browser as stored; cityById and methodById turn what is stored into one
+// still offered (the first, else). In a try, because localStorage can throw.
+const recall = (key) => {
+  try { return localStorage.getItem(key); } catch { return null; }
 };
 const remember = (key, value) => {
   try { localStorage.setItem(key, value); } catch { /* not remembered */ }
 };
 const CITY_KEY = "zmanimCity";
 const METHOD_KEY = "zmanimMethod";
-const readCity = readChoice(CITY_KEY, (id) => cityById(id).id);
-const readMethod = readChoice(METHOD_KEY, methodById);
 
-// The day as the other calendar counts it, small beside the cell's own number;
-// with the month's name on that month's first day.
-const otherDay = (kind, iso) => {
-  if (kind === "gregorian") {
-    const { day } = hebrewParts(iso);
-    return day === 1 ? `${hebrewDayLabel(day)} ${hebrewMonthName(iso)}` : String(hebrewDayLabel(day));
-  }
-  const { day, month } = parseIso(iso);
-  return day === 1 ? `${day} ${monthName(month)}` : String(day);
+// Everything the clock decides on this page: the city's date, whether its sun
+// has set, and which of today's times is next. The page is drawn again when
+// one of these changes — not every half minute, which redrew the whole month.
+const clockState = (now, city, method) => {
+  const today = todayIn(city, now);
+  const next = zmanimFor(today, city, method).find((z) => z.at > now)?.id;
+  return `${today} ${now >= sunset(today, city, method)} ${next}`;
 };
 
 // The shown month in the other calendar: "כסלו – טבת תשפ״ז", or with both years
@@ -73,24 +66,32 @@ export const useCalendarPageController = () => {
   const { i18n } = useTranslation("calendar");
   const [now, setNow] = useState(() => Date.now());
   const [kind, setKind] = useState(readCalendarKind);
-  const [cityId, setCityId] = useState(readCity);
-  const [method, setMethod] = useState(readMethod);
+  const [cityId, setCityId] = useState(() => recall(CITY_KEY));
+  const [methodId, setMethodId] = useState(() => recall(METHOD_KEY));
   // null follows today, so a page left open past midnight moves on by itself.
   const [chosen, setChosen] = useState(null);
   const [shown, setShown] = useState(null);
 
+  const city = cityById(cityId);
+  const method = methodById(methodId);
+
+  // Half a minute late at most, as before; but `now` moves only when the page
+  // would show something else for it.
+  const tick = useEffectEvent(() => {
+    const at = Date.now();
+    if (clockState(at, city, method) !== clockState(now, city, method)) setNow(at);
+  });
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30_000);
+    const timer = setInterval(tick, 30_000);
     return () => clearInterval(timer);
   }, []);
 
-  const city = cityById(cityId);
   // Abroad: the city's own date, and the diaspora's holidays and portions.
   const abroad = isAbroad(city);
   const today = todayIn(city, now);
   const selected = chosen ?? today;
   const system = CALENDAR_SYSTEMS[kind];
-  const other = CALENDAR_SYSTEMS[kind === "gregorian" ? "hebrew" : "gregorian"];
+  const other = CALENDAR_SYSTEMS[system.other];
   const view = shown ?? system.viewOf(today);
   const firstView = system.viewOf(FIRST_DAY);
   const lastView = system.viewOf(LAST_DAY);
@@ -98,7 +99,7 @@ export const useCalendarPageController = () => {
   const weekStart = weekStartFor(i18n.language);
   const cells = system.grid(view, weekStart).map((cell) => ({
     ...cell,
-    other: otherDay(kind, cell.iso),
+    other: other.dayLabel(cell.iso),
     holidays: holidaysOn(cell.iso, abroad),
     shabbat: isShabbat(cell.iso),
     parasha: parashaOn(cell.iso, abroad),
@@ -107,8 +108,6 @@ export const useCalendarPageController = () => {
     boundary: boundariesOn(cell.iso, city, method).find((b) => ["candles", "candlesNight", "restEnds"].includes(b.id)) ?? null,
   }));
   const days = cells.filter((cell) => cell.inMonth);
-
-  const move = (target) => setShown(clampView(system, target, firstView, lastView));
 
   const selectDay = (iso) => {
     if (iso < FIRST_DAY || iso > LAST_DAY) return;
@@ -133,9 +132,10 @@ export const useCalendarPageController = () => {
     afterSunset: now >= sunset(today, city, method) ? addDays(today, 1) : null,
     city,
     abroad,
-    chooseCity: (id) => { setCityId(id); remember(CITY_KEY, id); },
+    // `now` too: it may be hours old, and another city has another date.
+    chooseCity: (id) => { setCityId(id); setNow(Date.now()); remember(CITY_KEY, id); },
     method,
-    chooseMethod: (id) => { setMethod(methodById(id)); remember(METHOD_KEY, id); },
+    chooseMethod: (id) => { setMethodId(id); setNow(Date.now()); remember(METHOD_KEY, id); },
     shabbat: { ...shabbat, parasha: parashaOn(shabbat.shabbat, abroad) },
     board: {
       kind,
@@ -145,10 +145,8 @@ export const useCalendarPageController = () => {
       monthLabel: system.monthLabel(view),
       yearLabel: system.yearLabel(view),
       otherLabel: spanLabel(other, days[0].iso, days.at(-1).iso),
-      atStart: system.key(view) <= system.key(firstView),
-      atEnd: system.key(view) >= system.key(lastView),
-      stepMonth: (delta) => move(system.addMonths(view, delta)),
-      stepYear: (delta) => move(system.addYears(view, delta)),
+      steps: stepsOf(system, view, firstView, lastView),
+      show: setShown,
       goToday: () => { setChosen(null); setShown(null); },
       events: monthEvents(days),
       parashot: days.filter((d) => d.parasha.length > 0),

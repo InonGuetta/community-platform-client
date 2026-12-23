@@ -9,7 +9,7 @@ import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { useTranslation } from "react-i18next";
 import MonthCalendar from "./MonthCalendar";
-import SegmentedControl from "../SegmentedControl/SegmentedControl";
+import CalendarKindControl from "./CalendarKindControl";
 import { CALENDAR_SYSTEMS, laterView, readCalendarKind, rememberCalendarKind } from "./calendarSystems";
 import { useDirection } from "../../../i18n/useDirection";
 import { todayIso } from "../../../utilities/calendar";
@@ -125,17 +125,7 @@ const DateRangeField = ({ label, from = "", to = "", onChange, min = "", max = t
         slotProps={{ paper: { role: "dialog", "aria-label": label, sx: { mt: 1, p: { xs: 2, sm: 3 }, borderRadius: `${RADIUS.card}px`, maxWidth: "calc(100vw - 32px)" } } }}
       >
         <Box sx={{ display: "flex", justifyContent: "center", mb: { xs: 2, sm: 2.5 } }}>
-          <SegmentedControl
-            semantics="radio"
-            size="small"
-            label={t("datePicker.calendar")}
-            value={kind}
-            onChange={switchCalendar}
-            options={[
-              { value: "gregorian", label: t("datePicker.gregorian") },
-              { value: "hebrew", label: t("datePicker.hebrew") },
-            ]}
-          />
+          <CalendarKindControl value={kind} onChange={switchCalendar} />
         </Box>
         <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(280px, 1fr))" }, gap: { xs: 3, sm: 4 } }}>
           <MonthCalendar

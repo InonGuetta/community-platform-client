@@ -3,8 +3,9 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
 import { weekdayLetters, weekStartFor, todayIso } from "../../../utilities/calendar";
-import { clampView, GREGORIAN } from "./calendarSystems";
-import Stepper from "./Stepper";
+import { GREGORIAN, stepsOf } from "./calendarSystems";
+import MonthSteppers from "./MonthSteppers";
+import WeekdayHeader from "./WeekdayHeader";
 
 // One month of the site's date picker (the owner's design, 2026-12-03): a
 // title ("ממתי"), the year and the month each with its own arrows, the
@@ -22,15 +23,11 @@ import Stepper from "./Stepper";
 
 const MonthCalendar = ({ title, view, onView, value = "", onSelect, isDisabled = () => false, rangeFrom = "", rangeTo = "", minMonth = null, maxMonth = null, system = GREGORIAN }) => {
   "use no memo"; // month and weekday names come from Intl in i18next's language (calendar.js) while rendering: compiled, they would keep the old one
-  const { t, i18n } = useTranslation("common");
+  const { i18n } = useTranslation("common");
   const weekStart = weekStartFor(i18n.language);
   const cells = system.grid(view, weekStart);
   const today = todayIso();
   const inRange = (iso) => Boolean(rangeFrom && rangeTo && iso > rangeFrom && iso < rangeTo);
-  const { key } = system;
-  const atStart = Boolean(minMonth) && key(view) <= key(minMonth);
-  const atEnd = Boolean(maxMonth) && key(view) >= key(maxMonth);
-  const move = (target) => onView(clampView(system, target, minMonth, maxMonth));
   const monthLabel = system.monthLabel(view);
   const yearLabel = system.yearLabel(view);
 
@@ -42,32 +39,11 @@ const MonthCalendar = ({ title, view, onView, value = "", onSelect, isDisabled =
         </Typography>
       )}
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, mb: 1.5 }}>
-        <Stepper
-          label={yearLabel}
-          onPrev={() => move(system.addYears(view, -1))}
-          onNext={() => move(system.addYears(view, 1))}
-          prevDisabled={atStart}
-          nextDisabled={atEnd}
-          prevLabel={t("datePicker.prevYear")}
-          nextLabel={t("datePicker.nextYear")}
-        />
-        <Stepper
-          label={monthLabel}
-          onPrev={() => move(system.addMonths(view, -1))}
-          onNext={() => move(system.addMonths(view, 1))}
-          prevDisabled={atStart}
-          nextDisabled={atEnd}
-          prevLabel={t("datePicker.prevMonth")}
-          nextLabel={t("datePicker.nextMonth")}
-        />
+        <MonthSteppers monthLabel={monthLabel} yearLabel={yearLabel} steps={stepsOf(system, view, minMonth, maxMonth)} onView={onView} yearFirst />
       </Box>
 
       <Box role="grid" aria-label={`${monthLabel} ${yearLabel}`} sx={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", rowGap: 0.75 }}>
-        {weekdayLetters(weekStart).map((letter, i) => (
-          <Typography key={i} component="span" role="columnheader" sx={{ textAlign: "center", fontSize: 13, fontWeight: 600, color: "text.secondary", pb: 0.5 }}>
-            {letter}
-          </Typography>
-        ))}
+        <WeekdayHeader letters={weekdayLetters(weekStart)} />
         {cells.map((cell) => {
           const selected = cell.iso === value;
           const disabled = isDisabled(cell.iso);

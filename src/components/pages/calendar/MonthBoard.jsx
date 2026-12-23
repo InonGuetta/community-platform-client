@@ -4,8 +4,9 @@ import ButtonBase from "@mui/material/ButtonBase";
 import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
 import SectionCard from "../../features/SectionCard/SectionCard";
-import SegmentedControl from "../../features/SegmentedControl/SegmentedControl";
-import Stepper from "../../features/DatePicker/Stepper";
+import CalendarKindControl from "../../features/DatePicker/CalendarKindControl";
+import MonthSteppers from "../../features/DatePicker/MonthSteppers";
+import WeekdayHeader from "../../features/DatePicker/WeekdayHeader";
 import { shortDateLabel } from "../../../utilities/calendar";
 import { RADIUS } from "../../../theme/tokens";
 import DayCell from "./DayCell";
@@ -37,54 +38,23 @@ const DayList = ({ title, rows, onSelect, sx }) => (
 const MonthBoard = ({ board, today }) => {
   "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
   const { t } = useTranslation("calendar");
-  const { kind, cells, weekdays, monthLabel, yearLabel, otherLabel, events, selected, atStart, atEnd } = board;
+  const { kind, cells, weekdays, monthLabel, yearLabel, otherLabel, events, selected } = board;
 
   return (
     <SectionCard sx={{ p: { xs: 1.5, sm: 3 } }}>
       <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1.5, mb: 1 }}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
-          <Stepper
-            label={monthLabel}
-            onPrev={() => board.stepMonth(-1)}
-            onNext={() => board.stepMonth(1)}
-            prevDisabled={atStart}
-            nextDisabled={atEnd}
-            prevLabel={t("common:datePicker.prevMonth")}
-            nextLabel={t("common:datePicker.nextMonth")}
-          />
-          <Stepper
-            label={yearLabel}
-            onPrev={() => board.stepYear(-1)}
-            onNext={() => board.stepYear(1)}
-            prevDisabled={atStart}
-            nextDisabled={atEnd}
-            prevLabel={t("common:datePicker.prevYear")}
-            nextLabel={t("common:datePicker.nextYear")}
-          />
+          <MonthSteppers monthLabel={monthLabel} yearLabel={yearLabel} steps={board.steps} onView={board.show} />
         </Box>
         <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
           <Button size="small" onClick={board.goToday}>{t("today")}</Button>
-          <SegmentedControl
-            semantics="radio"
-            size="small"
-            label={t("common:datePicker.calendar")}
-            value={kind}
-            onChange={board.switchKind}
-            options={[
-              { value: "gregorian", label: t("common:datePicker.gregorian") },
-              { value: "hebrew", label: t("common:datePicker.hebrew") },
-            ]}
-          />
+          <CalendarKindControl value={kind} onChange={board.switchKind} />
         </Box>
       </Box>
       <Typography sx={{ color: "text.secondary", fontWeight: 600, mb: 2, px: 1 }}>{otherLabel}</Typography>
 
       <Box role="grid" aria-label={`${monthLabel} ${yearLabel}`} sx={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 0.5 }}>
-        {weekdays.map((letter, i) => (
-          <Typography key={i} component="span" role="columnheader" sx={{ textAlign: "center", fontSize: 13, fontWeight: 600, color: "text.secondary", pb: 0.5 }}>
-            {letter}
-          </Typography>
-        ))}
+        <WeekdayHeader letters={weekdays} />
         {cells.map((cell) => (
           <DayCell key={cell.iso} cell={cell} selected={cell.iso === selected} isToday={cell.iso === today} onSelect={board.selectDay} city={board.city} />
         ))}

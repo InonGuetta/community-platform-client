@@ -3,9 +3,11 @@ import {
   addHebrewMonths,
   addHebrewYears,
   hebrewDateLabel,
+  hebrewDayLabel,
   hebrewMonthGrid,
   hebrewMonthName,
   hebrewMonthStart,
+  hebrewParts,
   hebrewYearLabel,
 } from "../../../utilities/hebrewCalendar";
 
@@ -15,6 +17,10 @@ import {
 // over it, and where the arrows go. Either way the days chosen are
 // "YYYY-MM-DD", so the filter, the address and the server never know which
 // calendar they were chosen in.
+//
+// `dayLabel(iso)` is a day as this calendar numbers it, small beside the other
+// calendar's number on the calendar page — with the month's name on its first
+// day; `other` is the system that shows it there.
 //
 // A view is one month as the system knows it — { year, month } in Gregorian,
 // { start } (the Gregorian date of its first day) in Hebrew — and `key(view)`
@@ -33,6 +39,11 @@ export const GREGORIAN = {
   monthLabel: (view) => monthName(view.month),
   yearLabel: (view) => String(view.year),
   dateLabel: shortDateLabel,
+  dayLabel: (iso) => {
+    const { day, month } = parseIso(iso);
+    return day === 1 ? `${day} ${monthName(month)}` : String(day);
+  },
+  other: "hebrew",
 };
 
 export const HEBREW = {
@@ -45,6 +56,11 @@ export const HEBREW = {
   monthLabel: ({ start }) => hebrewMonthName(start),
   yearLabel: ({ start }) => hebrewYearLabel(start),
   dateLabel: hebrewDateLabel,
+  dayLabel: (iso) => {
+    const { day } = hebrewParts(iso);
+    return day === 1 ? `${hebrewDayLabel(day)} ${hebrewMonthName(iso)}` : String(hebrewDayLabel(day));
+  },
+  other: "gregorian",
 };
 
 export const CALENDAR_SYSTEMS = { gregorian: GREGORIAN, hebrew: HEBREW };
@@ -52,12 +68,22 @@ export const CALENDAR_SYSTEMS = { gregorian: GREGORIAN, hebrew: HEBREW };
 // The later of two views of one system (`b` may be null).
 export const laterView = (system, a, b) => (b && system.key(b) > system.key(a) ? b : a);
 
-// `view` held between two others of its system (either may be null): a step past
-// the end lands on it.
-export const clampView = (system, view, min, max) => {
-  if (min && system.key(view) < system.key(min)) return min;
-  if (max && system.key(view) > system.key(max)) return max;
-  return view;
+// The arrows of `view`, held between two other views of its system (either may
+// be null): whether each end is reached — its arrow greyed — and where a step of
+// `delta` months or years lands, a step past the end landing on it.
+export const stepsOf = (system, view, min, max) => {
+  const { key } = system;
+  const clamp = (target) => {
+    if (min && key(target) < key(min)) return min;
+    if (max && key(target) > key(max)) return max;
+    return target;
+  };
+  return {
+    atStart: Boolean(min) && key(view) <= key(min),
+    atEnd: Boolean(max) && key(view) >= key(max),
+    month: (delta) => clamp(system.addMonths(view, delta)),
+    year: (delta) => clamp(system.addYears(view, delta)),
+  };
 };
 
 // Which calendar the reader last chose, remembered in this browser. In a try,

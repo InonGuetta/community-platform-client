@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import SectionCard from "../../features/SectionCard/SectionCard";
 import { longDateLabel } from "../../../utilities/calendar";
 import { addDays } from "../../../utilities/hebrewCalendar";
-import { candleMinutes, formatZman } from "../../../utilities/zmanim";
+import { formatZman } from "../../../utilities/zmanim";
 import { parashaLabel } from "./calendarText";
 
 const Time = ({ label, time, date, note, city }) => (
@@ -33,7 +33,7 @@ const ShabbatCard = ({ shabbat, city, method }) => {
           time={shabbat.begins}
           date={longDateLabel(shabbat.eve)}
           city={city}
-          note={t("shabbat.beginsNote", { minutes: candleMinutes(city, method) })}
+          note={t("shabbat.beginsNote", { minutes: shabbat.begins?.minutes })}
         />
         <Time label={t("shabbat.ends", { context })} time={shabbat.ends} date={longDateLabel(shabbat.last)} city={city} note={t("shabbat.endsNote", { context: method })} />
         <Time

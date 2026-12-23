@@ -5,7 +5,7 @@ import SectionCard from "../../features/SectionCard/SectionCard";
 import StatusBadge from "../../features/StatusBadge/StatusBadge";
 import { longDateLabel } from "../../../utilities/calendar";
 import { hebrewDateLabel } from "../../../utilities/hebrewCalendar";
-import { candleMinutes, formatZman } from "../../../utilities/zmanim";
+import { formatZman } from "../../../utilities/zmanim";
 import { RADIUS } from "../../../theme/tokens";
 import { holidayLabel, holidayTone, parashaLabel } from "./calendarText";
 
@@ -49,7 +49,7 @@ const DayPanel = ({ day, city }) => {
   // How each time is reckoned under the chosen method (`_degrees`, `_zmaniyot`).
   const boundaryNote = (b) => {
     if (b.at == null) return t("zmanim.notReached");
-    if (b.id === "candles") return t("shabbat.beginsNote", { minutes: candleMinutes(city, day.method) });
+    if (b.id === "candles") return t("shabbat.beginsNote", { minutes: b.minutes });
     if (b.byDawn) return t("boundaries.byDawnNote", { context: day.method });
     return t(`boundaries.notes.${b.id}`, { context: day.method, defaultValue: "" });
   };

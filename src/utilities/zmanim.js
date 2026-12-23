@@ -413,7 +413,9 @@ export const boundariesOn = (iso, city, method) => {
   if (fastOf(tomorrow) === "tishaBAv") list.push({ id: "fastBegins", at: day.set });
 
   if (restTomorrow && (!rest || isShabbat(tomorrow))) {
-    list.push({ id: "candles", at: day.set - candleMinutes(city, method) * MINUTE });
+    // With its minutes, so the note beside the time says the rule that set it.
+    const minutes = candleMinutes(city, method);
+    list.push({ id: "candles", at: day.set - minutes * MINUTE, minutes });
   } else if (restTomorrow) {
     list.push({ id: "candlesNight", at: day.restEnds, roundUp: true });
   } else if (rest) {

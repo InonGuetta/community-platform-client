@@ -7,8 +7,8 @@
 // there are fewer Shabbatot than portions, pairs are read together, and which
 // pairs follows from how many are missing.
 
-import { addDays, addHebrewMonths, hebrewMonthStart, hebrewParts } from "./hebrewCalendar";
-import { holidaysOn, isShabbat, weekdayOf } from "./jewishHolidays";
+import { addDays, addHebrewMonths, addHebrewYears, hebrewMonthStart, hebrewParts } from "./hebrewCalendar";
+import { holidaysOn, isShabbat, SATURDAY, shabbatOnOrAfter, weekdayOf } from "./jewishHolidays";
 
 const TO_MASEI = [
   "bereshit", "noach", "lechLecha", "vayera", "chayeiSarah", "toldot", "vayetzei", "vayishlach", "vayeshev", "miketz", "vayigash", "vayechi",
@@ -23,7 +23,6 @@ const FROM_DEVARIM = ["devarim", "vaetchanan", "eikev", "reeh", "shoftim", "kiTe
 export const PARASHOT = [...TO_MASEI, ...FROM_DEVARIM, "vayelech", "haazinu"];
 
 const THURSDAY = 4;
-const SATURDAY = 6;
 
 // The first of each pair read together, for `missing` Shabbatot. A leap year
 // lacks one at most (Matot-Masei). A common year lacks four or five; with four,
@@ -52,16 +51,13 @@ const DISPLACING = new Set(["pesach", "cholHamoedPesach", "pesach7", "shavuot", 
 const scheduleOf = (iso, diaspora) => {
   let newYear = hebrewMonthStart(iso);
   while (hebrewParts(newYear).month !== "Tishri") newYear = addHebrewMonths(newYear, -1);
-  let nextNewYear = addHebrewMonths(newYear, 12);
-  if (hebrewParts(nextNewYear).month !== "Tishri") nextNewYear = addHebrewMonths(nextNewYear, 1);
+  const nextNewYear = addHebrewYears(newYear, 1);
 
   const shabbatot = [];
   let pesachOnShabbat = false;
   let shavuotOnShabbat = false;
   // From the day after Simchat Torah, 23 Tishrei.
-  let day = addDays(newYear, 22);
-  day = addDays(day, SATURDAY - weekdayOf(day));
-  for (; day < nextNewYear; day = addDays(day, 7)) {
+  for (let day = shabbatOnOrAfter(addDays(newYear, 22)); day < nextNewYear; day = addDays(day, 7)) {
     const codes = holidaysOn(day, diaspora).map((h) => h.code);
     if (codes.includes("pesach")) pesachOnShabbat = true;
     if (codes.includes("shavuot2")) shavuotOnShabbat = true;

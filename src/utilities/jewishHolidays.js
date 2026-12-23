@@ -9,17 +9,17 @@
 // Fast of Esther back to Thursday, the national days by the Knesset's rules —
 // so each rule asks the weekday as well as the Hebrew date.
 
-import { parseIso } from "./calendar";
+import { dateOf } from "./calendar";
 import { addDays, hebrewParts } from "./hebrewCalendar";
 
 const FRIDAY = 5;
 export const SATURDAY = 6;
 
 // 0 (Sunday) … 6 (Saturday).
-export const weekdayOf = (iso) => {
-  const { year, month, day } = parseIso(iso);
-  return new Date(year, month - 1, day, 12).getDay();
-};
+export const weekdayOf = (iso) => dateOf(iso).getDay();
+
+// The Shabbat of the week `iso` is in: itself, on Shabbat.
+export const shabbatOnOrAfter = (iso) => addDays(iso, SATURDAY - weekdayOf(iso));
 
 // How a day is drawn and what it implies:
 //   yomTov   work is forbidden — it has an entry and an exit, like Shabbat
@@ -37,7 +37,7 @@ const KINDS = {
   yomHaShoah: "national", yomHaZikaron: "national", yomHaAtzmaut: "national", yomYerushalayim: "national",
   roshChodesh: "roshChodesh",
 };
-export const kindOf = (code) => KINDS[code] ?? "holiday";
+const kindOf = (code) => KINDS[code] ?? "holiday";
 
 // The days whose date never moves: "month day" → code (abroad, DIASPORA first). Intl's English names
 // are the months' identities, as in hebrewCalendar.js.

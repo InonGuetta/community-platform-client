@@ -13,18 +13,13 @@
 // Chrome's ICU both), so the Hebrew letters are counted here: hebrewNumeral.
 
 import i18n, { intlLocale } from "../i18n/i18n";
-import { parseIso, toIso } from "./calendar";
+import { dateFormat, dateOf, parseIso, toIso } from "./calendar";
 
 // The day `delta` days after `iso`, at local noon so no clock change moves it.
 export const addDays = (iso, delta) => {
   const { year, month, day } = parseIso(iso);
   const date = new Date(year, month - 1, day + delta, 12);
   return toIso(date.getFullYear(), date.getMonth() + 1, date.getDate());
-};
-
-const dateOf = (iso) => {
-  const { year, month, day } = parseIso(iso);
-  return new Date(year, month - 1, day, 12);
 };
 
 // Numbers, and an English month name as the month's identity ("Adar I"):
@@ -120,8 +115,7 @@ const localeWithHebrewCalendar = () => [].concat(intlLocale()).map((locale) => `
 export const hebrewDayLabel = (day) => (inLetters() ? hebrewNumeral(day, { marks: false }) : day);
 
 // The month's name in the interface's language: "טבת", "אדר ב׳", "Tevet".
-export const hebrewMonthName = (iso) =>
-  new Intl.DateTimeFormat(localeWithHebrewCalendar(), { month: "long" }).format(dateOf(iso));
+export const hebrewMonthName = (iso) => dateFormat({ month: "long" }, localeWithHebrewCalendar()).format(dateOf(iso));
 
 export const hebrewYearLabel = (iso) => {
   const { year } = hebrewParts(iso);
@@ -133,7 +127,7 @@ export const hebrewDateLabel = (iso) => {
   if (!parseIso(iso)) return "";
   if (!inLetters()) {
     // Without the era some languages add to it ("5787 A. M." in French and Spanish).
-    return new Intl.DateTimeFormat(localeWithHebrewCalendar(), { day: "numeric", month: "long", year: "numeric" })
+    return dateFormat({ day: "numeric", month: "long", year: "numeric" }, localeWithHebrewCalendar())
       .formatToParts(dateOf(iso)).filter((part) => part.type !== "era").map((part) => part.value).join("").trim();
   }
   const { day, year } = hebrewParts(iso);

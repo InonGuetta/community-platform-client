@@ -24,6 +24,23 @@ export const parseIso = (iso) => {
   return { year, month, day };
 };
 
+// The local-noon Date of a date — noon, so no clock change moves the day.
+// Throws on anything that is not a date, as the arithmetic built on it should.
+export const dateOf = (iso) => {
+  const { year, month, day } = parseIso(iso);
+  return new Date(year, month - 1, day, 12);
+};
+
+// One Intl.DateTimeFormat per locale and options. Building one costs a third of
+// a millisecond, and a month's grid labels 42 days: kept, they cost nothing.
+// The locale is part of the key, so a change of language gets new ones.
+const formats = new Map();
+export const dateFormat = (options, locale = intlLocale()) => {
+  const key = JSON.stringify([locale, options]);
+  if (!formats.has(key)) formats.set(key, new Intl.DateTimeFormat(locale, options));
+  return formats.get(key);
+};
+
 export const todayIso = (now = new Date()) => toIso(now.getFullYear(), now.getMonth() + 1, now.getDate());
 
 // The month `delta` months away from { year, month }.
@@ -56,26 +73,18 @@ export const monthGrid = (year, month, weekStartsOn = 0) => {
 // the weekdays' one-letter names in grid order, and a date as a short label.
 // Hebrew's narrow weekdays come with a geresh ("א׳"); the grid shows the
 // letter alone, as a printed calendar does.
-export const monthName = (month) =>
-  new Intl.DateTimeFormat(intlLocale(), { month: "long" }).format(new Date(2026, month - 1, 1, 12));
+export const monthName = (month) => dateFormat({ month: "long" }).format(new Date(2026, month - 1, 1, 12));
 
 export const weekdayLetters = (weekStartsOn = 0) => {
-  const format = new Intl.DateTimeFormat(intlLocale(), { weekday: "narrow" });
+  const format = dateFormat({ weekday: "narrow" });
   // 2026-11-01 was a Sunday.
   return Array.from({ length: 7 }, (_, i) => format.format(new Date(2026, 10, 1 + ((i + weekStartsOn) % 7), 12)).replace(/[׳']/g, ""));
 };
 
-export const shortDateLabel = (iso) => {
-  const parts = parseIso(iso);
-  if (!parts) return "";
-  return new Intl.DateTimeFormat(intlLocale(), { day: "numeric", month: "short", year: "numeric" })
-    .format(new Date(parts.year, parts.month - 1, parts.day, 12));
-};
+// A date as a label, "" for anything that is not a date.
+const dateLabel = (options) => (iso) => (parseIso(iso) ? dateFormat(options).format(dateOf(iso)) : "");
+
+export const shortDateLabel = dateLabel({ day: "numeric", month: "short", year: "numeric" });
 
 // "יום ראשון, 20 בדצמבר 2026".
-export const longDateLabel = (iso) => {
-  const parts = parseIso(iso);
-  if (!parts) return "";
-  return new Intl.DateTimeFormat(intlLocale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-    .format(new Date(parts.year, parts.month - 1, parts.day, 12));
-};
+export const longDateLabel = dateLabel({ weekday: "long", day: "numeric", month: "long", year: "numeric" });

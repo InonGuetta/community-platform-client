@@ -36,14 +36,14 @@
 // word to ask a rabbi, never invented.
 
 import { addDays } from "./hebrewCalendar";
-import { holidaysOn, isShabbat, isYomTov, weekdayOf } from "./jewishHolidays";
+import { holidaysOn, isShabbat, isYomTov, shabbatOnOrAfter } from "./jewishHolidays";
 import { HORIZON, sunCrossing } from "./solarTimes";
 
 const MINUTE = 60_000;
 
 export const DAWN_METHODS = ["degrees", "zmaniyot"];
 export const methodById = (id) => (DAWN_METHODS.includes(id) ? id : DAWN_METHODS[0]);
-const byLuach = (method) => methodById(method) === "zmaniyot";
+const byLuach = (method) => method === "zmaniyot";
 
 // `candles` is the local custom: how many minutes before sunset the candles are
 // lit (by "degrees"; candleMinutes). `height` (metres) is the one that gives לוח אור החיים's own sunrise and
@@ -320,7 +320,7 @@ const reckon = (iso, city, method) => {
   // The middle of the night that follows the day: half-way from its sunset to
   // the next sunrise. (Midday is the same of the day itself, its sixth hour.)
   const midnight = (set + sunrise(addDays(iso, 1), city, method)) / 2;
-  const common = { rise, set, at, midnight, minchaKetana: at(9.5) };
+  const common = { rise, set, at, midnight };
 
   if (byLuach(method)) {
     const minute = hour / 60;
@@ -377,7 +377,7 @@ export const zmanimFor = (iso, city, method) => {
     { id: "tefilaGra", at: day.at(4) },
     { id: "chatzot", at: day.at(6) },
     { id: "minchaGedola", at: day.minchaGedola, roundUp: true },
-    { id: "minchaKetana", at: day.minchaKetana, roundUp: true },
+    { id: "minchaKetana", at: day.at(9.5), roundUp: true },
     { id: "plag", at: day.plag, roundUp: true },
     { id: "sunset", at: day.set },
     { id: "tzeit", at: day.tzeit, roundUp: true },
@@ -400,17 +400,17 @@ export const boundariesOn = (iso, city, method) => {
   const tomorrow = addDays(iso, 1);
   const rest = isRest(iso, city);
   const restTomorrow = isRest(tomorrow, city);
-  const fastOn = (day, only) => holidaysOn(day, isAbroad(city)).some((h) => h.kind === "fast" && (h.code === "tishaBAv") === only);
+  // The fast of a day, if any: no day has two.
+  const fastOf = (d) => holidaysOn(d, isAbroad(city)).find((h) => h.kind === "fast")?.code;
+  const fast = fastOf(iso);
   const day = reckon(iso, city, method);
   const list = [];
-  if (fastOn(iso, false)) {
-    list.push({ id: "fastBegins", at: day.fastBegins, byDawn: true });
-    // 10 Tevet can fall on a Friday; it still ends at nightfall, after Shabbat
-    // has come in.
-    list.push({ id: "fastEnds", at: day.fastEnds, roundUp: true });
-  }
-  if (fastOn(iso, true)) list.push({ id: "fastEnds", at: day.fastEnds, roundUp: true });
-  if (fastOn(tomorrow, true)) list.push({ id: "fastBegins", at: day.set });
+  // 9 Av begins the evening before; the others at dawn.
+  if (fast && fast !== "tishaBAv") list.push({ id: "fastBegins", at: day.fastBegins, byDawn: true });
+  // 10 Tevet can fall on a Friday; it still ends at nightfall, after Shabbat
+  // has come in.
+  if (fast) list.push({ id: "fastEnds", at: day.fastEnds, roundUp: true });
+  if (fastOf(tomorrow) === "tishaBAv") list.push({ id: "fastBegins", at: day.set });
 
   if (restTomorrow && (!rest || isShabbat(tomorrow))) {
     list.push({ id: "candles", at: day.set - candleMinutes(city, method) * MINUTE });
@@ -428,7 +428,7 @@ export const boundariesOn = (iso, city, method) => {
 // when it goes out, and when by Rabbenu Tam. Next to a holiday it is the whole
 // stretch of holy days: in on the eve of the first, out at the end of the last.
 export const shabbatOf = (iso, city, method) => {
-  const shabbat = addDays(iso, 6 - weekdayOf(iso));
+  const shabbat = shabbatOnOrAfter(iso);
   let eve = addDays(shabbat, -1);
   while (isRest(eve, city)) eve = addDays(eve, -1);
   let last = shabbat;

@@ -3,7 +3,7 @@ import TextField from "@mui/material/TextField";
 import { useTranslation } from "react-i18next";
 import { intlLocale } from "../../../i18n/i18n";
 import { nameMatches } from "../../../utilities/nameSearch";
-import { CITIES, cityById } from "../../../utilities/zmanim";
+import { CITIES, isAbroad } from "../../../utilities/zmanim";
 
 // "עיר" on the calendar page: every city לוח אור החיים publishes (92), then
 // cities abroad, grouped by country — Israel first, the rest in alphabetical
@@ -33,17 +33,18 @@ const matches = (name, typed) => nameMatches(single(name), single(typed));
 const CityField = ({ value, onChange }) => {
   "use no memo"; // sorts by i18next's language while rendering: compiled, it would keep the old order
   const { t } = useTranslation("calendar");
-  const name = (id) => t(`cities.${id}`);
+  // Each city's words looked up once, then sorted: a sort that looked them up in
+  // its comparator asked for them some 1,500 times (76 ms a render).
   const regions = new Intl.DisplayNames(intlLocale(), { type: "region" });
-  const country = (id) => regions.of(cityById(id).country ?? "IL");
   const collator = new Intl.Collator(intlLocale());
-  const ids = CITIES.map((city) => city.id).sort((a, b) =>
-    Number(Boolean(cityById(a).country)) - Number(Boolean(cityById(b).country)) ||
-    collator.compare(country(a), country(b)) ||
-    collator.compare(name(a), name(b)));
+  const rows = CITIES.map((city) => ({ id: city.id, abroad: isAbroad(city), name: t(`cities.${city.id}`), country: regions.of(city.country ?? "IL") }))
+    .sort((a, b) => a.abroad - b.abroad || collator.compare(a.country, b.country) || collator.compare(a.name, b.name));
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const name = (id) => byId.get(id).name;
+  const country = (id) => byId.get(id).country;
   return (
     <Autocomplete
-      options={ids}
+      options={rows.map((row) => row.id)}
       value={value}
       onChange={(_, id) => id && onChange(id)}
       getOptionLabel={name}

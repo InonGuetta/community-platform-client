@@ -36,6 +36,31 @@ import i18n from "../../../i18n/i18n";
 // — written afterwards by the LLM worker — never appeared without a reload.
 const IN_FLIGHT_STATUSES = new Set(["pending", "processing", "analyzing"]);
 
+// The actions whose end is said out loud: their name in AI_ACTION_FIELDS, and the
+// toast for each outcome.
+const ANNOUNCED = [
+  ["hebrewFix", "lesson:aiActions.hebrewFixed", "lesson:aiActions.hebrewFixFailed"],
+  ["headings", "lesson:aiActions.headingsMade", "lesson:aiActions.headingsFailed"],
+  ["bookScan", "lesson:aiActions.bookScanned", "lesson:aiActions.bookScanFailed"],
+];
+
+// One on-demand action this page starts: whether it is running, and the press.
+// "Running" is the ROW's word, not this page's — the work is on the server's
+// queue, so it is still running after a reload, in another tab, or for a
+// second person looking at the same lesson. `requesting` covers only the moment
+// between the press and the server's 202.
+const useQueuedAiAction = (thunk, mediaId, status) => {
+  const dispatch = useDispatch();
+  const [requesting, setRequesting] = useState(false);
+  const start = useCallback(async () => {
+    if (!mediaId) return;
+    setRequesting(true);
+    await dispatch(thunk(mediaId));
+    setRequesting(false);
+  }, [dispatch, thunk, mediaId]);
+  return [requesting || isAiActionBusy(status), start];
+};
+
 const useMediaInsights = (mediaId, media) => {
   const dispatch = useDispatch();
 
@@ -153,20 +178,20 @@ const useMediaInsights = (mediaId, media) => {
   // minutes, and the reader may be looking at another tab of the page. Only a
   // CHANGE from busy is announced — a row first seen already finished (a visit
   // long after the run) is not news.
-  const previousAi = useRef({ mediaId, hebrewFix: hebrewFixStatus, headings: headingsStatus, bookScan: bookScanStatus });
+  const aiStatuses = { hebrewFix: hebrewFixStatus, headings: headingsStatus, bookScan: bookScanStatus };
+  const previousAi = useRef({ mediaId, ...aiStatuses });
   // The transcript is read for the error code only, at the moment a status
   // changes — an effect event, so the row is not a dependency: depending on it
   // would re-run the effect below on every poll.
   const announce = useEffectEvent((before) => {
-    const say = (outcome, done, failed, errorField) => {
-      if (outcome === "done") dispatch(notify({ message: done, severity: "success" }));
+    for (const [action, doneKey, failedKey] of ANNOUNCED) {
+      const outcome = aiActionOutcome(before[action], aiStatuses[action]);
+      if (outcome === "done") dispatch(notify({ message: i18n.t(doneKey), severity: "success" }));
       if (outcome === "error") {
-        dispatch(notify({ message: messageForError({ code: transcript?.[errorField] }, failed), severity: "error" }));
+        const code = transcript?.[AI_ACTION_FIELDS[action].error];
+        dispatch(notify({ message: messageForError({ code }, i18n.t(failedKey)), severity: "error" }));
       }
-    };
-    say(aiActionOutcome(before.hebrewFix, hebrewFixStatus), i18n.t("lesson:aiActions.hebrewFixed"), i18n.t("lesson:aiActions.hebrewFixFailed"), AI_ACTION_FIELDS.hebrewFix.error);
-    say(aiActionOutcome(before.headings, headingsStatus), i18n.t("lesson:aiActions.headingsMade"), i18n.t("lesson:aiActions.headingsFailed"), AI_ACTION_FIELDS.headings.error);
-    say(aiActionOutcome(before.bookScan, bookScanStatus), i18n.t("lesson:aiActions.bookScanned"), i18n.t("lesson:aiActions.bookScanFailed"), AI_ACTION_FIELDS.bookScan.error);
+    }
   });
   useEffect(() => {
     const before = previousAi.current;
@@ -181,28 +206,13 @@ const useMediaInsights = (mediaId, media) => {
   // queue, so it is still generating after a reload, in another tab, or for a
   // second person looking at the same lesson. `requestingHeadings` covers only
   // the moment between the press and the server's 202.
-  const [requestingHeadings, setRequestingHeadings] = useState(false);
-  const generatingHeadings = requestingHeadings || isAiActionBusy(headingsStatus);
-  const [generatingSummary, setGeneratingSummary] = useState(false);
-
+  // (useQueuedAiAction below.) A book scan's answer holds the row with its
+  // status at 'queued', which is what starts the polling above — for a book no
+  // one asked a summary of there was no row before.
   const loadedId = media?.id;
-  const generateHeadings = useCallback(async () => {
-    if (!loadedId) return;
-    setRequestingHeadings(true);
-    await dispatch(generateKeyPointHeadings(loadedId));
-    setRequestingHeadings(false);
-  }, [dispatch, loadedId]);
-
-  // The answer holds the row with its status at 'queued', which is what starts the
-  // polling above. For a book no one asked a summary of there was no row before.
-  const [requestingScan, setRequestingScan] = useState(false);
-  const scanningBook = requestingScan || isAiActionBusy(bookScanStatus);
-  const startBookScan = useCallback(async () => {
-    if (!loadedId) return;
-    setRequestingScan(true);
-    await dispatch(scanBook(loadedId));
-    setRequestingScan(false);
-  }, [dispatch, loadedId]);
+  const [generatingHeadings, generateHeadings] = useQueuedAiAction(generateKeyPointHeadings, loadedId, headingsStatus);
+  const [scanningBook, startBookScan] = useQueuedAiAction(scanBook, loadedId, bookScanStatus);
+  const [generatingSummary, setGeneratingSummary] = useState(false);
 
   // Books have no transcription step to piggyback on, so the summary needs its
   // own entry point. The refetch right after is what flips the polling loop on:

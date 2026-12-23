@@ -1,4 +1,4 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, isAnyOf } from "@reduxjs/toolkit";
 import { fetchTranscript, searchTranscripts } from "./transcriptGet";
 import { updateTranscript, fixHebrewTranscript, generateKeyPointHeadings, scanBook } from "./transcriptPut";
 import { statuses } from "../../../utilities/constant";
@@ -34,28 +34,19 @@ const transcriptSlice = createSlice({
 
       .addCase(searchTranscripts.fulfilled, (state, action) => { state.searchResults = action.payload; })
 
-      // Was an assignment, which dropped the chunks on every save.
-      .addCase(updateTranscript.fulfilled, (state, action) => {
-        mergeTranscript(state, action.payload);
-      })
       .addCase(updateTranscript.rejected, (state, action) => {
         state.error = action.payload?.message;
       })
-
-      .addCase(fixHebrewTranscript.fulfilled, (state, action) => {
-        mergeTranscript(state, action.payload);
-      })
-
-      .addCase(scanBook.fulfilled, (state, action) => {
-        mergeTranscript(state, action.payload);
-      })
-
-      .addCase(generateKeyPointHeadings.fulfilled, (state, action) => {
-        mergeTranscript(state, action.payload);
-      })
       .addCase(generateKeyPointHeadings.rejected, (state, action) => {
         state.error = action.payload?.message;
-      });
+      })
+
+      // Every save and every queued AI action answers with the row. Merged, not
+      // assigned: an assignment once dropped the chunks on every save.
+      .addMatcher(
+        isAnyOf(updateTranscript.fulfilled, fixHebrewTranscript.fulfilled, scanBook.fulfilled, generateKeyPointHeadings.fulfilled),
+        (state, action) => mergeTranscript(state, action.payload)
+      );
   },
 });
 

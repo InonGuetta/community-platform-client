@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { scannedTextContent } from "./scannedPage";
-import { scanState } from "./bookScan";
+import { bookScanPagesLeft, scanIncomplete, scanState } from "./bookScan";
 
 // A page 600×800 points, shown at twice its size; the server measured it in a
 // picture 1200 wide, so one of its pixels is half a point.
@@ -42,4 +42,19 @@ test("how far a scan is: done, some pages, or nothing to ask for", () => {
   expect(scanState({ book_scan_status: "running", book_scan_done: 2 })).toBe("partial");
   expect(scanState({ book_scan_status: "error", book_scan_done: 2 })).toBe("partial");
   for (const none of [null, undefined, {}, { book_scan_status: "queued", book_scan_done: 0 }]) expect(scanState(none)).toBeNull();
+});
+
+test("a book scan's pages left: only once it is done, never below zero", () => {
+  expect(bookScanPagesLeft({ book_scan_status: "done", book_scan_pages: 547, book_scan_done: 527 })).toBe(20);
+  expect(bookScanPagesLeft({ book_scan_status: "done", book_scan_pages: 547, book_scan_done: 547 })).toBe(0);
+  expect(bookScanPagesLeft({ book_scan_status: "running", book_scan_pages: 547, book_scan_done: 120 })).toBe(0);
+  expect(bookScanPagesLeft({ book_scan_status: "done" })).toBe(0);
+  expect(bookScanPagesLeft(undefined)).toBe(0);
+});
+
+test("a scan is incomplete until it is done with every page read", () => {
+  expect(scanIncomplete(undefined)).toBe(true);
+  expect(scanIncomplete({ book_scan_status: "error", book_scan_done: 3 })).toBe(true);
+  expect(scanIncomplete({ book_scan_status: "done", book_scan_pages: 547, book_scan_done: 527 })).toBe(true);
+  expect(scanIncomplete({ book_scan_status: "done", book_scan_pages: 547, book_scan_done: 547 })).toBe(false);
 });

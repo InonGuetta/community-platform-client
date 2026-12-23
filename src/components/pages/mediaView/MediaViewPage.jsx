@@ -6,7 +6,6 @@ import MediaPlayer from "../../features/MediaPlayer/MediaPlayer";
 import CoverArt from "../../features/MediaTile/CoverArt";
 import TypeAccent from "../../features/TypeAccent/TypeAccent";
 import TextViewer from "./componentsMediaView/TextViewer";
-import { scanState } from "../../../utilities/bookScan";
 import { mediaApi } from "../../../api/mediaApi";
 import LessonHeader from "./componentsMediaView/LessonHeader";
 import MediaInsightsTabs from "./componentsMediaView/MediaInsightsTabs";
@@ -60,7 +59,7 @@ const MediaViewPage = () => {
   const { t } = useTranslation("lesson");
   const controller = useMediaViewPageController();
   const {
-    media, bookmarks, transcript, showStatusBadge,
+    media, bookmarks, transcript, bookScan, showStatusBadge,
     handleCreateTextBookmark, readerTarget, jumpToBookmark,
     readerPage, handleReaderPageChange,
     seekOnReady, playOnReady, initialRate, currentTime, handlePlayerProgress,
@@ -207,7 +206,7 @@ const MediaViewPage = () => {
                 // OCR-read version of the page beside the original.
                 <TextViewer
                   media={media}
-                  scan={scanState(transcript)}
+                  scan={bookScan}
                   bookmarks={bookmarks}
                   onAddBookmark={handleCreateTextBookmark}
                   jumpTo={readerTarget?.bookmark ?? null}

@@ -5,7 +5,7 @@ import Button from "@mui/material/Button";
 import LinearProgress from "@mui/material/LinearProgress";
 import { useTranslation } from "react-i18next";
 import { messageForError } from "../../../../utilities/apiError";
-import { bookScanPagesLeft } from "../../../../utilities/aiActionState";
+import { bookScanPagesLeft } from "../../../../utilities/bookScan";
 
 // "סריקת הספר" (PRD PIPE-14), for whoever may edit the book: reads its pages off
 // their pictures, so that highlighting the print copies the right words. At the
@@ -14,6 +14,9 @@ import { bookScanPagesLeft } from "../../../../utilities/aiActionState";
 //
 // `summarizing`: a summary is being written from the text a scan would replace,
 // so the button waits for it (the server refuses it meanwhile, ALREADY_QUEUED).
+// Spelled out rather than built, so every key stays findable.
+const NOTES = { what: "bookScan.what", outdated: "bookScan.outdated", partial: "bookScan.partial", done: "bookScan.done" };
+
 const BookScanPanel = ({ transcript, scanning, summarizing = false, onScan }) => {
   "use no memo"; // messageForError reads i18next outside useTranslation's t while rendering
   const { t } = useTranslation("lesson");
@@ -22,9 +25,11 @@ const BookScanPanel = ({ transcript, scanning, summarizing = false, onScan }) =>
   const status = transcript?.book_scan_status;
   const failed = status === "error" && !scanning;
   const finished = status === "done" && !scanning;
-  const outdated = finished && transcript?.book_scan_outdated;
   // Pages the model would not read keep the PDF's text: going on reads those.
-  const left = finished ? bookScanPagesLeft(transcript) : 0;
+  const left = bookScanPagesLeft(transcript);
+  // What the panel says when nothing runs; every state but "done" offers the button.
+  let note = "what";
+  if (finished) note = transcript?.book_scan_outdated ? "outdated" : left > 0 ? "partial" : "done";
 
   return (
     <Box data-testid="book-scan" sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 4, pt: 3, borderTop: 1, borderColor: "divider" }}>
@@ -52,16 +57,13 @@ const BookScanPanel = ({ transcript, scanning, summarizing = false, onScan }) =>
 
       {!scanning && (
         <Typography variant="body2" color="text.secondary">
-          {!finished && t("bookScan.what")}
-          {finished && outdated && t("bookScan.outdated")}
-          {finished && !outdated && left > 0 && t("bookScan.partial", { left, pages })}
-          {finished && !outdated && left === 0 && t("bookScan.done")}
+          {t(NOTES[note], { left, pages })}
         </Typography>
       )}
 
-      {!scanning && (!finished || outdated || left > 0) && (
+      {!scanning && note !== "done" && (
         <Button variant="soft" size="small" onClick={onScan} disabled={summarizing} sx={{ alignSelf: "flex-start" }}>
-          {(failed && done > 0) || (left > 0 && !outdated) ? t("bookScan.resume") : t("bookScan.start")}
+          {(failed && done > 0) || note === "partial" ? t("bookScan.resume") : t("bookScan.start")}
         </Button>
       )}
     </Box>

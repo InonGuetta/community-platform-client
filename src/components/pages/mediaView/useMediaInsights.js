@@ -12,6 +12,7 @@ import { canManageMedia } from "../../../utilities/permissions";
 import { mediaTypes } from "../../../utilities/constant";
 import { nextPollDelay, hasExceededPollWindow } from "../../../utilities/pollingSchedule";
 import { isAiActionBusy, aiActionOutcome, AI_ACTION_FIELDS } from "../../../utilities/aiActionState";
+import { scanState } from "../../../utilities/bookScan";
 import { notify } from "../../../store/slicesAndThunks/snackbarSlice";
 import { messageForError } from "../../../utilities/apiError";
 import i18n from "../../../i18n/i18n";
@@ -237,6 +238,9 @@ const useMediaInsights = (mediaId, media) => {
 
   return {
     transcript,
+    // How far the book's scan is, for the reader: both screens that show it
+    // read it from here.
+    bookScan: scanState(transcript),
     generatingHeadings, generateHeadings,
     generatingSummary, generateSummary,
     scanningBook, startBookScan,

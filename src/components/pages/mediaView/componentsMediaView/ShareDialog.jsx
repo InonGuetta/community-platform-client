@@ -67,6 +67,8 @@ const ShareDialog = ({ open, onClose, title, path, currentTime = 0, canShareTime
           <>
             <Divider sx={{ my: 1.5 }} />
             <FormControlLabel
+              // In line with the words below: a switch has 6px around it.
+              sx={{ marginInlineStart: "-6px" }}
               control={
                 <Switch
                   checked={publicLink.isPublic}

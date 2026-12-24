@@ -10,7 +10,7 @@ import PendingApprovals from "./componentsUsers/PendingApprovals";
 import ConfirmingDeletionDialog from "../../features/ConfirmingDeletionDialog/ConfirmingDeletionDialog";
 import DialogTitle from "../../features/Dialogs/DialogTitle";
 import DialogContent from "../../features/Dialogs/DialogContent";
-import DialogActions from "../../features/Dialogs/DialogActions";
+import DialogActions from "@mui/material/DialogActions";
 import useUsersPageController from "./useUsersPageController";
 import { statuses, roles, roleLabels } from "../../../utilities/constant";
 import { useTranslation } from "react-i18next";

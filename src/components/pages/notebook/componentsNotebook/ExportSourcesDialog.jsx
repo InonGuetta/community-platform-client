@@ -12,7 +12,7 @@ import FormatQuoteIcon from "@mui/icons-material/FormatQuote";
 import NotInterestedIcon from "@mui/icons-material/NotInterested";
 import DialogTitle from "../../../features/Dialogs/DialogTitle";
 import DialogContent from "../../../features/Dialogs/DialogContent";
-import DialogActions from "../../../features/Dialogs/DialogActions";
+import DialogActions from "@mui/material/DialogActions";
 import { SOURCE_STYLES } from "../../../../utilities/noteFootnotes";
 import { useTranslation } from "react-i18next";
 

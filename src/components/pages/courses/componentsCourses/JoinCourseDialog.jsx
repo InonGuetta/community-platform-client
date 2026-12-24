@@ -5,7 +5,7 @@ import Typography from "@mui/material/Typography";
 import Alert from "@mui/material/Alert";
 import DialogTitle from "../../../features/Dialogs/DialogTitle";
 import DialogContent from "../../../features/Dialogs/DialogContent";
-import DialogActions from "../../../features/Dialogs/DialogActions";
+import DialogActions from "@mui/material/DialogActions";
 import { useTranslation, Trans } from "react-i18next";
 
 // Typing a course's join code (PRD ROST-9). Layout only; the state is the

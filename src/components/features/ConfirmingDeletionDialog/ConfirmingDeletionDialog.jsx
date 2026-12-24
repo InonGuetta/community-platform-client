@@ -4,7 +4,7 @@ import Typography from "@mui/material/Typography";
 import { useTranslation, Trans } from "react-i18next";
 import DialogTitle from "../Dialogs/DialogTitle";
 import DialogContent from "../Dialogs/DialogContent";
-import DialogActions from "../Dialogs/DialogActions";
+import DialogActions from "@mui/material/DialogActions";
 
 // What is being deleted is worded per `type` (common: confirmDelete.what.*);
 // callers still pass the raw "media"/"user"/"course"/"item", and an unknown

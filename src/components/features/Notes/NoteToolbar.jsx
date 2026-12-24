@@ -301,7 +301,7 @@ const NoteToolbar = ({ onCommand, onFontSize, formats = {}, disabled = false }) 
             which is why the editor remembers the selection and restores it
             before applying (see RichNoteEditor). Everything else here cancels
             its own mousedown precisely to avoid needing that. */}
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, px: 1.5, pb: 1 }}>
+        <Box sx={{ display: "flex", alignItems: "flex-end", gap: 1, px: 1.5, pb: 1 }}>
           <NumberField
             value={typedSize}
             onChange={(n) => setTypedSize(String(n))}
@@ -327,7 +327,7 @@ const NoteToolbar = ({ onCommand, onFontSize, formats = {}, disabled = false }) 
             inputProps={{ "aria-label": t("toolbar.pixels") }}
             sx={{ width: 130 }}
           />
-          <Button onClick={applyTypedSize} variant="contained" size="small">
+          <Button onClick={applyTypedSize} variant="contained" size="small" sx={{ minHeight: 40 }}>
             {t("toolbar.apply")}
           </Button>
         </Box>

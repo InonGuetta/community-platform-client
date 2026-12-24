@@ -6,7 +6,7 @@ import CircularProgress from "@mui/material/CircularProgress";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import DialogTitle from "../Dialogs/DialogTitle";
 import DialogContent from "../Dialogs/DialogContent";
-import DialogActions from "../Dialogs/DialogActions";
+import DialogActions from "@mui/material/DialogActions";
 import { useTranslation } from "react-i18next";
 import { useCamera } from "./useCamera";
 import { ROOM } from "../../../theme/tokens";

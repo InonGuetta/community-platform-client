@@ -15,7 +15,7 @@ import Dialog from "@mui/material/Dialog";
 import ReplayIcon from "@mui/icons-material/Replay";
 import DialogTitle from "../../../features/Dialogs/DialogTitle";
 import DialogContent from "../../../features/Dialogs/DialogContent";
-import DialogActions from "../../../features/Dialogs/DialogActions";
+import DialogActions from "@mui/material/DialogActions";
 import { formatDateTime } from "../../../../utilities/formatDate";
 import { processingReasonText } from "../../../../utilities/processingReason";
 import { useTranslation } from "react-i18next";

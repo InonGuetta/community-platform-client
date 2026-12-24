@@ -97,7 +97,7 @@ const DateTimeField = ({ label, value = "", onChange, min = "", error = false, h
           onSelect={(iso) => write({ date: iso })}
           isDisabled={(iso) => iso < minDate}
         />
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mt: 2.5 }}>
+        <Box sx={{ display: "flex", alignItems: "flex-end", gap: 1.5, mt: 2.5 }}>
           {/* The time reads left to right in every language, hours first. */}
           <Box dir="ltr" sx={{ display: "flex", gap: 1, flex: 1 }}>
             <TextField select size="small" label={t("datePicker.hour")} value={hour || "18"} onChange={(e) => write({ hour: e.target.value })} sx={{ flex: 1 }}>
@@ -107,7 +107,7 @@ const DateTimeField = ({ label, value = "", onChange, min = "", error = false, h
               {minutes.map((m) => <MenuItem key={m} value={m}>{m}</MenuItem>)}
             </TextField>
           </Box>
-          <Button size="small" variant="contained" onClick={() => setAnchor(null)}>{t("datePicker.done")}</Button>
+          <Button size="small" variant="contained" onClick={() => setAnchor(null)} sx={{ minHeight: 40 }}>{t("datePicker.done")}</Button>
         </Box>
       </Popover>
     </>

@@ -18,7 +18,7 @@ import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import DialogTitle from "../../../features/Dialogs/DialogTitle";
 import DialogContent from "../../../features/Dialogs/DialogContent";
-import DialogActions from "../../../features/Dialogs/DialogActions";
+import DialogActions from "@mui/material/DialogActions";
 import { dropIndicatorSx, hasDragType } from "../../../../utilities/useDragReorder";
 import { useTranslation } from "react-i18next";
 

@@ -13,20 +13,6 @@ import { CITIES, isAbroad } from "../../../utilities/zmanim";
 // half-typed name left behind goes back to the city chosen. A doubled yod or
 // vav counts as one, so "קרית" finds "קריית" and "פתח תקוה" finds "פתח תקווה".
 
-// MUI places the arrow, and the room kept for it, on the physical right — in
-// Hebrew, over the name. It goes to the line's end here, and the field keeps
-// the height and padding of the method select beside it.
-const fieldSx = {
-  "& .MuiAutocomplete-inputRoot.MuiOutlinedInput-root": { padding: 0, paddingInlineEnd: "39px", flexWrap: "nowrap" },
-  "& .MuiAutocomplete-inputRoot.MuiOutlinedInput-root .MuiAutocomplete-input": {
-    paddingBlock: "12.5px",
-    paddingInlineStart: "16px",
-    paddingInlineEnd: 0,
-    textOverflow: "ellipsis",
-  },
-  "& .MuiAutocomplete-inputRoot .MuiAutocomplete-endAdornment": { insetInlineStart: "auto", insetInlineEnd: "8px" },
-};
-
 const single = (text) => text.replace(/יי/g, "י").replace(/וו/g, "ו");
 const matches = (name, typed) => nameMatches(single(name), single(typed));
 
@@ -55,7 +41,7 @@ const CityField = ({ value, onChange }) => {
       noOptionsText={t("cityNoMatch")}
       openText={t("cityOpen")}
       closeText={t("cityClose")}
-      sx={{ minWidth: 220, ...fieldSx }}
+      sx={{ minWidth: 220 }}
       renderInput={(params) => <TextField {...params} label={t("city")} />}
     />
   );

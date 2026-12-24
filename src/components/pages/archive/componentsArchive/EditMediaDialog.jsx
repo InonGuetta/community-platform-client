@@ -3,7 +3,7 @@ import Dialog from "@mui/material/Dialog";
 import Button from "@mui/material/Button";
 import DialogTitle from "../../../features/Dialogs/DialogTitle";
 import DialogContent from "../../../features/Dialogs/DialogContent";
-import DialogActions from "../../../features/Dialogs/DialogActions";
+import DialogActions from "@mui/material/DialogActions";
 import ContentFieldsUpload from "../../../features/UploadMedia/ContentFieldsUpload";
 import { fieldsFromItem } from "../../../features/UploadMedia/lessonFields";
 import { useTranslation } from "react-i18next";

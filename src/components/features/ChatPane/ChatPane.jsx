@@ -402,7 +402,8 @@ const ChatPane = ({
           onKeyDown={onKeyDown}
           placeholder={t("placeholder", { context: subject })}
           inputProps={{ "aria-label": t("question"), maxLength: MAX_QUESTION_CHARS }}
-          sx={{ flex: 1, px: 1, py: 0.75, fontSize: 15 }}
+          // One line is as high as the button beside it.
+          sx={{ flex: 1, px: 1, py: "9px", fontSize: 15 }}
         />
         <IconButton
           type="submit"

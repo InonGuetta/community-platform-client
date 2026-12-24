@@ -62,7 +62,7 @@ const SmartSearch = ({ onOpenResult }) => {
         InputProps={{
           startAdornment: (
             <InputAdornment position="start">
-              <IconButton onClick={runSearch} edge="start" aria-label={t("smartSearch.run")} disabled={loading}>
+              <IconButton onClick={runSearch} aria-label={t("smartSearch.run")} disabled={loading}>
                 {loading ? <CircularProgress size={20} /> : <SearchIcon />}
               </IconButton>
             </InputAdornment>
@@ -85,7 +85,7 @@ const SmartSearch = ({ onOpenResult }) => {
             paddingInline: "12px",
             "&.Mui-focused": { borderColor: theme.palette.primary.main },
           },
-          "& .MuiInputAdornment-root": { color: "text.secondary" },
+          "& .MuiInputAdornment-root": { color: "text.secondary", marginInlineEnd: 0.5 },
         })}
       />
 

@@ -100,7 +100,7 @@ const NotesPanel = ({
               if (e.key === "Enter") { e.preventDefault(); handleCreate(); }
             }}
           />
-          <Button variant="contained" onClick={handleCreate} disabled={!canCreate} sx={{ flexShrink: 0 }}>
+          <Button variant="contained" onClick={handleCreate} disabled={!canCreate} sx={{ minHeight: 40, flexShrink: 0 }}>
             {t("notes.save")}
           </Button>
         </Box>

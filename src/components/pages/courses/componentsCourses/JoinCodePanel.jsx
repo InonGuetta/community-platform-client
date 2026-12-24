@@ -26,12 +26,15 @@ const RequestRow = ({ request, busy, onApprove, onReject }) => {
         {request.display_name ? `${request.email} · ` : ""}{t("joinCode.requestedOn", { date: formatDate(request.created_at) })}
       </Typography>
     </Box>
-    <Button size="small" variant="tinted-success" disabled={busy} onClick={() => onApprove(request.id)}>
-      {t("joinCode.approve")}
-    </Button>
-    <Button size="small" variant="soft" disabled={busy} sx={{ color: "surface.danger" }} onClick={() => onReject(request.id)}>
-      {t("joinCode.reject")}
-    </Button>
+    {/* One box, so a phone moves the two to the next line together. */}
+    <Box sx={{ display: "flex", gap: 1 }}>
+      <Button size="small" variant="tinted-success" disabled={busy} onClick={() => onApprove(request.id)}>
+        {t("joinCode.approve")}
+      </Button>
+      <Button size="small" variant="soft" disabled={busy} sx={{ color: "surface.danger" }} onClick={() => onReject(request.id)}>
+        {t("joinCode.reject")}
+      </Button>
+    </Box>
   </Box>
   );
 };

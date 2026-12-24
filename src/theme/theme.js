@@ -314,6 +314,9 @@ export const buildTheme = (mode, direction = "rtl", accent = null) => {
             transition: "background-color .2s, transform .15s",
             "&:active": { transform: MOTION.press },
           },
+          // `edge`: pulled toward the edge it stands at, whichever side that is.
+          edgeStart: ({ ownerState }) => ({ marginLeft: 0, marginInlineStart: ownerState.size === "small" ? -3 : -12 }),
+          edgeEnd: ({ ownerState }) => ({ marginRight: 0, marginInlineEnd: ownerState.size === "small" ? -3 : -12 }),
         },
         variants: [{ props: { color: "default" }, style: { "&:hover": { backgroundColor: c.fill } } }],
       },
@@ -383,6 +386,20 @@ export const buildTheme = (mode, direction = "rtl", accent = null) => {
         },
       },
 
+      // A slider's thumb stands on its value, where the filled line ends. In rtl
+      // MUI places it by `right` and leaves the plugin to mirror the
+      // `translate(-50%, …)` written for `left`; without the plugin the thumb
+      // stood its whole width further on, with a gap between it and the line.
+      //
+      // By the slider's own direction, not this theme's: the players' timelines
+      // run left to right inside an rtl page (PlayerControls, BarBody).
+      MuiSlider: {
+        styleOverrides: {
+          thumb: ({ ownerState }) =>
+            ownerState.isRtl && ownerState.orientation === "horizontal" ? { transform: "translate(50%, -50%)" } : {},
+        },
+      },
+
       // Component 9: the filter chip. Grey pill, 36 high; a small chip (a tag)
       // is a badge's size. The icon's margins are logical, for the same reason
       // as the button's.
@@ -440,8 +457,28 @@ export const buildTheme = (mode, direction = "rtl", accent = null) => {
       MuiDialog: {
         styleOverrides: { paper: { borderRadius: RADIUS.card, border: "none" } },
       },
+      // Every dialog's buttons: 8 apart, in line with the words above them, and
+      // on two rows where a phone has no room for them, never a label broken in
+      // two. A gap has no side; MUI's own spacing is a left margin, which in rtl
+      // left the buttons touching and the last of them short of the edge.
+      MuiDialogActions: {
+        defaultProps: { disableSpacing: true },
+        styleOverrides: { root: { flexWrap: "wrap", gap: 8, padding: "8px 24px 16px" } },
+      },
+      // The icon before the words and the action (or the ×) at the line's end.
       MuiAlert: {
-        styleOverrides: { root: { borderRadius: RADIUS.field } },
+        styleOverrides: {
+          root: { borderRadius: RADIUS.field },
+          icon: { marginRight: 0, marginInlineEnd: 12 },
+          action: { padding: "4px 0 0", paddingInlineStart: 16, marginLeft: 0, marginRight: 0, marginInlineStart: "auto", marginInlineEnd: -8 },
+        },
+      },
+      // A row's words begin where the line does, beside its icon.
+      MuiListItem: {
+        styleOverrides: { root: { textAlign: "start" } },
+      },
+      MuiListItemButton: {
+        styleOverrides: { root: { textAlign: "start" } },
       },
 
       // Component 2's look, for every menu: radius 16, a line, padding 8.
@@ -484,8 +521,28 @@ export const buildTheme = (mode, direction = "rtl", accent = null) => {
           },
         },
       },
+      // A field like the rest (component 7): 48 high, 40 small, its words where
+      // theirs begin and its arrow in line with a Select's. MUI puts the arrow,
+      // the × and the room kept for them on the physical right — in rtl, before
+      // the words, which then began after an empty gap.
       MuiAutocomplete: {
-        styleOverrides: { paper: { borderRadius: RADIUS.menu, border: `1px solid ${c.line}`, boxShadow: SHADOW.menu } },
+        styleOverrides: {
+          root: {
+            "& .MuiOutlinedInput-root": {
+              paddingBlock: 3,
+              ".MuiAutocomplete-hasPopupIcon&, .MuiAutocomplete-hasClearIcon&": { [`padding${S}`]: 9, [`padding${E}`]: 42 },
+              ".MuiAutocomplete-hasPopupIcon.MuiAutocomplete-hasClearIcon&": { [`padding${S}`]: 9, [`padding${E}`]: 68 },
+              "& .MuiAutocomplete-endAdornment": { [sideS]: "auto", [sideE]: 12 },
+              "& .MuiAutocomplete-input": { paddingBlock: 9.5 },
+              "& .MuiInputBase-input.MuiAutocomplete-input": { [`padding${S}`]: 7, [`padding${E}`]: 4 },
+            },
+          },
+          popupIndicator: { marginRight: 0, marginInlineEnd: -2 },
+          clearIndicator: { marginRight: 0, marginInlineEnd: -2 },
+          paper: { borderRadius: RADIUS.menu, border: `1px solid ${c.line}`, boxShadow: SHADOW.menu },
+          // An option stands a little in from its group's heading.
+          groupUl: { "& .MuiAutocomplete-option": { paddingLeft: 16, paddingInlineStart: 24 } },
+        },
       },
       MuiTooltip: {
         styleOverrides: {
@@ -529,6 +586,17 @@ export const buildTheme = (mode, direction = "rtl", accent = null) => {
             "&.Mui-disabled": { color: c.mute },
           },
         },
+      },
+      // The line under a field, under the field's own words.
+      MuiFormHelperText: {
+        styleOverrides: {
+          root: { textAlign: "start" },
+          contained: ({ ownerState }) => (ownerState.size === "small" ? {} : { marginLeft: 16, marginRight: 16 }),
+        },
+      },
+      // A checkbox with words beside it: its box in line with the text around it.
+      MuiFormControlLabel: {
+        styleOverrides: { root: { marginLeft: 0, marginRight: 0, marginInlineStart: -11, marginInlineEnd: 16 } },
       },
       MuiInputBase: {
         styleOverrides: {

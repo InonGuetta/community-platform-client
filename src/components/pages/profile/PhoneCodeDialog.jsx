@@ -49,7 +49,7 @@ const PhoneCodeDialog = ({ open, phone, code, error, verifying, sending, resendI
             }}
           />
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2, flexWrap: "wrap", gap: 1 }}>
+        <DialogActions>
           <Button onClick={onResend} disabled={resendIn > 0 || sending || verifying} sx={{ marginInlineEnd: "auto" }}>
             {sending ? <CircularProgress size={18} /> : resendIn > 0 ? t("phone.dialog.resendIn", { seconds: resendIn }) : t("phone.dialog.resend")}
           </Button>

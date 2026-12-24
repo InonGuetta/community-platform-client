@@ -37,7 +37,7 @@ const CourseRoster = ({ courseId, canEnroll, onEnroll, onUnenroll, onExport }) =
   return (
     <Box sx={{ pt: 1 }}>
       {canEnroll && (
-        <Box sx={{ display: "flex", gap: 1, mb: 2 }}>
+        <Box sx={{ display: "flex", alignItems: "flex-end", gap: 1, mb: 2 }}>
           <Autocomplete
             size="small"
             sx={{ flexGrow: 1 }}
@@ -68,6 +68,7 @@ const CourseRoster = ({ courseId, canEnroll, onEnroll, onUnenroll, onExport }) =
             startIcon={<PersonAddIcon />}
             onClick={add}
             disabled={!picked}
+            sx={{ minHeight: 40, flexShrink: 0 }}
           >
             {t("roster.add")}
           </Button>

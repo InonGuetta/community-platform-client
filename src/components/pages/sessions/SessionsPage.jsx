@@ -15,7 +15,7 @@ import EventIcon from "@mui/icons-material/Event";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import DialogTitle from "../../features/Dialogs/DialogTitle";
 import DialogContent from "../../features/Dialogs/DialogContent";
-import DialogActions from "../../features/Dialogs/DialogActions";
+import DialogActions from "@mui/material/DialogActions";
 import PageHeader from "../../features/PageHeader/PageHeader";
 import EmptyState from "../../features/EmptyState/EmptyState";
 import SegmentedControl from "../../features/SegmentedControl/SegmentedControl";

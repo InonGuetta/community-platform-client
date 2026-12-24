@@ -3,7 +3,7 @@ import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import DialogTitle from "../Dialogs/DialogTitle";
 import DialogContent from "../Dialogs/DialogContent";
-import DialogActions from "../Dialogs/DialogActions";
+import DialogActions from "@mui/material/DialogActions";
 import AvatarEditor from "./AvatarEditor";
 import { useTranslation } from "react-i18next";
 import { useWelcomeAvatar } from "./useWelcomeAvatar";

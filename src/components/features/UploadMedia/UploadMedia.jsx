@@ -6,7 +6,7 @@ import LinearProgress from "@mui/material/LinearProgress";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import DialogTitle from "../Dialogs/DialogTitle";
 import DialogContent from "../Dialogs/DialogContent";
-import DialogActions from "../Dialogs/DialogActions";
+import DialogActions from "@mui/material/DialogActions";
 import ContentFieldsUpload from "./ContentFieldsUpload";
 import SuggestTagsDialog from "../TagPicker/SuggestTagsDialog";
 import { useUploadMedia } from "./useUploadMedia";

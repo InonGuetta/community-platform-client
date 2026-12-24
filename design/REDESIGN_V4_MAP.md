@@ -123,7 +123,7 @@
 ### רכיבים קיימים שהמפרט מתאר בשם אחר
 - `features/SearchBar/SearchBar.jsx` = "שדה חיפוש" (קומפוננטה 8). משמש ב-`FilterBar`, `UsersHeader`, ונבדק ב-`a11yReview.test.jsx`.
 - `features/NoDataDialog/NoDataDialog.jsx` = מצב ריק היום (אייקון Inbox + טקסט + CTA אופציונלי). משמש ב-`MediaGrid`, `MyCoursesPage`, `SessionsPage`, `CoursesPage`.
-- `features/ConfirmingDeletionDialog`, `features/Dialogs/{DialogTitle,DialogContent,DialogActions}` – דיאלוגים משותפים.
+- `features/ConfirmingDeletionDialog`, `features/Dialogs/{DialogTitle,DialogContent}` – דיאלוגים משותפים. שורת הכפתורים היא `DialogActions` של MUI, וה-theme מעצב אותה (D-156).
 
 ---
 

@@ -67,11 +67,12 @@ const PhoneCard = () => {
               helperText={card.numberError || t("phone.hint")}
               disabled={card.sending}
               placeholder="050-123-4567"
-              sx={{ flex: "1 1 220px" }}
+              sx={{ flex: { xs: "1 1 100%", sm: "1 1 220px" } }}
               inputProps={{ type: "tel", inputMode: "tel", autoComplete: "tel", dir: "ltr", maxLength: 40 }}
             />
-            <Box sx={{ display: "flex", gap: 1, pt: 1 }}>
-              <Button type="submit" variant="contained" disabled={!card.number.trim() || card.sending}>
+            {/* In line with the field itself: its label, above, is 24px high. */}
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1, pt: { xs: 1, sm: 3 } }}>
+              <Button type="submit" variant="contained" disabled={!card.number.trim() || card.sending} sx={{ minHeight: 48 }}>
                 {card.sending ? <CircularProgress size={20} /> : t("phone.send")}
               </Button>
               {card.phone && <Button onClick={card.cancelEdit} disabled={card.sending}>{t("phone.cancel")}</Button>}

@@ -10,30 +10,6 @@ import { nameMatches } from "../../../../utilities/nameSearch";
 // half-typed name left behind goes back to what was chosen before. Emptying the
 // field is every lecturer, so there is no "הכל" among the names.
 
-// MUI places the arrow and the clear button, and the room kept for them, on the
-// physical right — in Hebrew, over the name. Both go to the line's end here,
-// and the field keeps the height and padding of the select beside it.
-const fieldSx = {
-  "& .MuiAutocomplete-inputRoot.MuiOutlinedInput-root.MuiInputBase-sizeSmall": {
-    padding: 0,
-    paddingInlineEnd: "36px",
-    flexWrap: "nowrap",
-  },
-  // Wider once the clear button is there beside the arrow.
-  "&.MuiAutocomplete-hasClearIcon .MuiAutocomplete-inputRoot.MuiOutlinedInput-root.MuiInputBase-sizeSmall": {
-    paddingInlineEnd: "64px",
-  },
-  "& .MuiAutocomplete-inputRoot.MuiOutlinedInput-root .MuiAutocomplete-input": {
-    paddingBlock: "8.5px",
-    paddingInlineStart: "16px",
-    paddingInlineEnd: 0,
-    textOverflow: "ellipsis",
-  },
-  "& .MuiAutocomplete-inputRoot .MuiAutocomplete-endAdornment": { insetInlineStart: "auto", insetInlineEnd: "8px" },
-  // Seen without hovering, like the date field's: it is the way back to all.
-  "& .MuiAutocomplete-clearIndicator": { visibility: "visible" },
-};
-
 const matching = (names, { inputValue }) =>
   names.filter((name) => nameMatches(creatorDisplayName(name), inputValue));
 
@@ -53,7 +29,8 @@ const CreatorField = ({ value = "", names, onChange }) => {
       openText={t("filter.creatorOpen")}
       closeText={t("filter.creatorClose")}
       clearText={t("filter.creatorClear")}
-      sx={fieldSx}
+      // Seen without hovering, like the date field's: it is the way back to all.
+      sx={{ "& .MuiAutocomplete-clearIndicator": { visibility: "visible" } }}
       renderInput={(params) => (
         <TextField {...params} label={t("filter.creator")} placeholder={t("filter.creatorPlaceholder")} />
       )}

@@ -126,7 +126,7 @@ const CoursesPage = () => {
                 <SchoolOutlinedIcon />
               </Box>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexGrow: 1, flexWrap: "wrap" }}>
-                <Typography fontWeight={800} fontSize={18} dir="auto" sx={{ marginInlineEnd: 1 }}>{course.title}</Typography>
+                <Typography fontWeight={800} fontSize={18} sx={{ marginInlineEnd: 1 }}><bdi>{course.title}</bdi></Typography>
                 {!course.is_active && <StatusBadge tone="neutral">{t("inactive")}</StatusBadge>}
                 <StatusBadge tone="neutral">{course.lecturer_name || t("noLecturer")}</StatusBadge>
                 <StatusBadge tone="indigo">{t("students", { count: Number(course.student_count) || 0 })}</StatusBadge>

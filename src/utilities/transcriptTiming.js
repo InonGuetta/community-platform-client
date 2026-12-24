@@ -1,4 +1,5 @@
 import { transcriptToText } from "./transcriptText";
+import { alignWords } from "./wordAlignment";
 import i18n from "../i18n/i18n";
 
 // When each sentence of a recording is said (PRD MOB-5, MOB-6) — for captions
@@ -13,9 +14,12 @@ import i18n from "../i18n/i18n";
 // so the page can say so.
 //
 // The text shown is whatever the lesson's transcript IS (transcriptToText): the
-// lecturer's edited version when there is one. Its words are mapped onto the
-// timeline in proportion — word k of a text of N words sits where word
-// k × (timed words / N) did. Corrections are local, so that lands close.
+// corrected version when there is one. The times are of the words that were
+// transcribed, so each sentence is placed where its own words were said
+// (wordAlignment). Its words used to be spread over the timeline in proportion,
+// on the grounds that corrections are local — but what they drop adds up: a
+// 26-minute lesson corrected from 2,959 words to 2,853 was captioned some 9
+// seconds early, and 47 at the worst.
 
 // The same rule the server counts words by (services/transcripts/chunks.js).
 const wordsOf = (text) => String(text ?? "").trim().split(/\s+/).filter(Boolean);
@@ -86,17 +90,51 @@ export const splitCues = (text, maxWords = MAX_CUE_WORDS) => {
   return cues;
 };
 
-// Cues with times: { text, start, end } in seconds, ascending.
-export const buildCues = (text, anchors) => {
+// Which of the timed words each sentence covers, as [from, to) — ascending.
+//
+// A sentence is said in one go, so it stands where its own words were found: the
+// first one says where it starts, the last one where it ends. Sharing out the
+// words between two found ones instead would start the sentence after a dropped
+// passage somewhere inside the passage, where nobody is saying it.
+const placeCues = (cues, timedWords, timedCount) => {
+  const match = alignWords(cues.flatMap((cue) => wordsOf(cue.text)), timedWords);
+  let said = 0; // the timed words before this one belong to earlier sentences
+  const spans = cues.map(({ startWord, endWord }) => {
+    let first = startWord;
+    while (first < endWord && match[first] === undefined) first += 1;
+    if (first === endWord) return null;
+    let last = endWord - 1;
+    while (match[last] === undefined) last -= 1;
+    const from = Math.max(said, match[first] - (first - startWord));
+    said = match[last] + 1;
+    return { from, to: match[last] + (endWord - last) };
+  });
+
+  // A sentence with no word of its own found — rewritten, or added — takes its
+  // share of what is left between its neighbours, by its length.
+  spans.forEach((span, k) => {
+    if (span) return;
+    let next = k + 1;
+    while (next < spans.length && !spans[next]) next += 1;
+    const until = spans[next]?.from ?? timedCount;
+    const from = Math.min(spans[k - 1]?.to ?? 0, until);
+    const { startWord, endWord } = cues[k];
+    const share = (endWord - startWord) / (cues[next - 1].endWord - startWord);
+    spans[k] = { from, to: from + (until - from) * share };
+  });
+  return spans;
+};
+
+// Cues with times: { text, start, end } in seconds, ascending. `timedWords` are
+// the words the anchors count.
+export const buildCues = (text, anchors, timedWords) => {
   if (!anchors || anchors.length < 2) return [];
-  const pieces = splitCues(text);
-  const total = pieces.length ? pieces[pieces.length - 1].endWord : 0;
-  if (total === 0) return [];
-  const scale = anchors[anchors.length - 1][0] / total;
-  return pieces.map((piece) => {
-    const start = timeAtWord(anchors, piece.startWord * scale);
-    const end = timeAtWord(anchors, piece.endWord * scale);
-    return { text: piece.text, start, end: Math.max(end, start + 0.5) };
+  const cues = splitCues(text);
+  const spans = placeCues(cues, timedWords, anchors[anchors.length - 1][0]);
+  return cues.map((cue, k) => {
+    const start = timeAtWord(anchors, spans[k].from);
+    const end = timeAtWord(anchors, spans[k].to);
+    return { text: cue.text, start, end: Math.max(end, start + 0.5) };
   });
 };
 
@@ -108,13 +146,19 @@ export const transcriptCues = (transcript) => {
   const stored = Array.isArray(transcript.timing) && transcript.timing.length >= 2 ? transcript.timing : null;
   const anchors = stored || anchorsFromChunks(transcript.chunks);
   if (anchors.length < 2) return null;
-  const cues = buildCues(transcriptToText(transcript), anchors);
+  const timedWords = (transcript.chunks || []).flatMap((chunk) => wordsOf(chunk.content));
+  const cues = buildCues(transcriptToText(transcript), anchors, timedWords);
   return cues.length ? { cues, precise: Boolean(stored) } : null;
 };
 
+// A player sent to a sentence's first moment reports a hair before it (it counts
+// in microseconds), which without this would light the sentence before.
+const SEEK_SLACK = 0.05;
+
 // The cue being said at `seconds`: the last one that has started. Null before
 // the first.
-export const cueIndexAt = (cues, seconds) => {
+export const cueIndexAt = (cues, position) => {
+  const seconds = position + SEEK_SLACK;
   if (!cues?.length || !(seconds >= cues[0].start)) return null;
   let lo = 0;
   let hi = cues.length - 1;

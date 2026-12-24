@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import useMediaSession, { SKIP_SECONDS } from "./useMediaSession";
 import { usePlayerVolume, changeVolume, toggleMute } from "../../../utilities/playerVolume";
+import { cueIndexAt } from "../../../utilities/transcriptTiming";
 
 // The state of one playing lesson — what MediaPlayer had inside it, taken out
 // so the bottom player (features/NowPlaying, D-145) drives a media element with
@@ -26,10 +27,11 @@ export const PLAYBACK_CLAIM_EVENT = "app:playback-claim";
  * @param {number} [options.seekOnReady]    seconds to start from, once ready
  * @param {boolean} [options.playOnReady]   start playing once ready (a handover, the bottom player)
  * @param {number|null} [options.initialRate] the speed it was playing at elsewhere
+ * @param {{ start: number }[]} [options.cues]  the sentences shown as it plays — see handleProgress
  * @param {(seconds: number) => void} [options.onProgress]
  * @param {() => void} [options.onEnded]
  */
-const usePlayback = ({ url, media, seekOnReady = 0, playOnReady = false, initialRate = null, onProgress, onEnded }) => {
+const usePlayback = ({ url, media, seekOnReady = 0, playOnReady = false, initialRate = null, cues, onProgress, onEnded }) => {
   const duration = media?.duration_seconds;
   const playerRef = useRef(null);
   const [playbackRate, setPlaybackRate] = useState(initialRate || 1);
@@ -62,10 +64,12 @@ const usePlayback = ({ url, media, seekOnReady = 0, playOnReady = false, initial
   const hasAutoSeekedRef = useRef(false);
   const hasAutoPlayedRef = useRef(false);
   const playedRef = useRef(0);
+  const reportedRef = useRef(-1);
   useEffect(() => {
     hasAutoSeekedRef.current = false;
     hasAutoPlayedRef.current = false;
     playedRef.current = 0;
+    reportedRef.current = -1;
     setIsReady(false);
     setPlaying(false);
     setPlayed(0);
@@ -97,14 +101,20 @@ const usePlayback = ({ url, media, seekOnReady = 0, playOnReady = false, initial
 
   const handleReady = useCallback(() => setIsReady(true), []);
 
-  // Fires on every ReactPlayer tick (~1s). Throttling for any DB persistence is
-  // the caller's responsibility — here we only want the UI to feel real-time.
+  // Fires on every ReactPlayer tick. The clock shows whole seconds, so a tick
+  // within the same second would redraw the page for nothing — except when a
+  // sentence has just begun. Rounded down to the second and heard about once a
+  // second, a caption came up as much as two seconds after the voice. So the
+  // position is exact, and passed on when the second or the sentence changes.
+  // Throttling for any DB persistence is the caller's responsibility.
   const handleProgress = useCallback(({ playedSeconds }) => {
-    const seconds = Math.floor(playedSeconds);
-    playedRef.current = seconds;
-    setPlayed(seconds);
-    onProgress?.(seconds);
-  }, [onProgress]);
+    playedRef.current = playedSeconds;
+    const last = reportedRef.current;
+    if (Math.floor(playedSeconds) === Math.floor(last) && cueIndexAt(cues, playedSeconds) === cueIndexAt(cues, last)) return;
+    reportedRef.current = playedSeconds;
+    setPlayed(playedSeconds);
+    onProgress?.(playedSeconds);
+  }, [cues, onProgress]);
 
   const seekTo = useCallback((seconds) => {
     playerRef.current?.seekTo(seconds, "seconds");

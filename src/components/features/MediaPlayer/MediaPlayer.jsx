@@ -19,6 +19,11 @@ const STAGE_ASPECT = "16 / 9";
 // of the picture for the rest of the lecture.
 const CONTROLS_HIDE_AFTER_MS = 2500;
 
+// How often the media element is asked where it is: a sentence is two or three
+// seconds long, and has to light up as it is said. ReactPlayer's own once a
+// second is too coarse for that. What is redrawn is usePlayback's to decide.
+const POSITION_EVERY_MS = 250;
+
 // Whether captions are on is a reader's habit, not a lesson's property, so it is
 // remembered across lessons — in a try, because localStorage can throw.
 const CAPTIONS_KEY = "captionsOn";
@@ -52,7 +57,7 @@ const MediaPlayer = forwardRef((
   // with the bottom player (usePlayback; D-145), so the two cannot drift.
   // `playOnReady` and `initialRate` arrive when this page takes over a lesson
   // the bottom player was playing.
-  const playback = usePlayback({ url, media, seekOnReady, playOnReady, initialRate, onProgress, onEnded });
+  const playback = usePlayback({ url, media, seekOnReady, playOnReady, initialRate, cues: captions?.cues, onProgress, onEnded });
   const {
     playerRef, playing, setPlaying, togglePlay, position: played, shownPosition, duration: effectiveDuration,
     volume, muted, handleVolumeChange, handleToggleMute, playbackRate, setPlaybackRate,
@@ -166,6 +171,7 @@ const MediaPlayer = forwardRef((
       volume={volume}
       muted={muted}
       playbackRate={playbackRate}
+      progressInterval={POSITION_EVERY_MS}
       // Progress, duration, ready, play/pause and the end — the last moves the
       // page on to the course's next lesson (PRD CRS-3).
       {...playerEvents}

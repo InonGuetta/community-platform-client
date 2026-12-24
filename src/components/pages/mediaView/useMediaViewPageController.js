@@ -157,8 +157,9 @@ const useMediaViewPageController = () => {
   const playOnReady = Boolean(takenOver?.playing);
   const initialRate = takenOver?.rate || null;
 
-  // currentTime updates on every tick because the notes panel and the share
-  // dialog both show it; the DB write is throttled, because they are not the
+  // currentTime updates on every report of the player — each second, and as each
+  // sentence begins — because the transcript, the notes panel and the share
+  // dialog all show it; the DB write is throttled, because they are not the
   // same need. Failures are silent — losing a position is not worth a toast.
   const handlePlayerProgress = useCallback((seconds) => {
     setCurrentTime(seconds);

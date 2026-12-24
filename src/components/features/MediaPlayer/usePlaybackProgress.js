@@ -46,8 +46,12 @@ const usePlaybackProgress = (id) => {
   const resumeSettled = id != null && String(resume.id) === String(id);
 
   // Failures are silent — losing a position is not worth a toast.
+  //
+  // The first second is not a position: a player that has loaded reports it
+  // before the saved one has arrived, and saving it would wipe that one out.
   const lastSavedAtRef = useRef(0);
   const reportProgress = useCallback((seconds) => {
+    if (seconds < 1) return;
     const now = Date.now();
     if (now - lastSavedAtRef.current < SAVE_PROGRESS_EVERY_MS) return;
     lastSavedAtRef.current = now;

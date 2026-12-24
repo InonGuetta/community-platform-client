@@ -31,10 +31,27 @@ const hexToRgb = (hex) => {
 // forwardRef, not a plain function: MediaPlayer holds a ref on the player so
 // chapters and notes can seek it. A plain component still renders, but React
 // warns on every test, and a log full of warnings is a log nobody reads.
+//
+// It says where it is as ReactPlayer does, every `progressInterval` — here, each
+// time a test calls playedTo.
 vi.mock("react-player", async () => {
   const { forwardRef } = await import("react");
-  return { default: forwardRef((props, ref) => <video ref={ref} data-testid="player" />) };
+  return {
+    default: forwardRef(({ onProgress, progressInterval }, ref) => (
+      <video
+        ref={ref}
+        data-testid="player"
+        data-every={progressInterval}
+        onTimeUpdate={(e) => onProgress({ playedSeconds: Number(e.currentTarget.dataset.at) })}
+      />
+    )),
+  };
 });
+const playedTo = (seconds) => {
+  const player = screen.getByTestId("player");
+  player.dataset.at = seconds;
+  fireEvent.timeUpdate(player);
+};
 
 // The bar's settings menu offers the same downloads as the page's download pill
 // — one shared hook, which reports a failed PDF through the store. Nothing here
@@ -275,6 +292,32 @@ describe("captions", () => {
     expect(localStorage.getItem("captionsOn")).toBe("1");
     fireEvent.click(button);
     expect(screen.queryByTestId("player-caption")).not.toBeInTheDocument();
+  });
+
+  // Rounded down to the second and asked once a second, a line came up as much
+  // as two seconds after it was said.
+  test("a line comes up as it is said, between two whole seconds", () => {
+    localStorage.setItem("captionsOn", "1");
+    const onProgress = vi.fn();
+    const cues = [
+      { text: "שלום לכולם", start: 0, end: 4.4 },
+      { text: "היום נלמד דף", start: 4.4, end: 8 },
+    ];
+    renderPlayer("audio", { captions: { precise: true, cues }, onProgress });
+    const line = () => screen.getByTestId("player-caption").textContent;
+    expect(Number(screen.getByTestId("player").dataset.every)).toBeLessThanOrEqual(250);
+
+    playedTo(4.1);
+    expect(line()).toBe("שלום לכולם");
+    playedTo(4.45);
+    expect(line()).toBe("היום נלמד דף");
+
+    // The page hears of a new second and of a new line, not of every tick.
+    playedTo(4.7);
+    playedTo(4.95);
+    playedTo(5.2);
+    expect(onProgress.mock.calls.flat()).toEqual([4.1, 4.45, 5.2]);
+    localStorage.removeItem("captionsOn");
   });
 
   test("the settings menu offers the captions as a file", () => {

@@ -8,6 +8,7 @@
     "yerushalmi": "Yerouchalmi Yomi",
     "mishnah": "Michna Yomit",
     "halacha": "Daf Hayomi BéHalakha",
+    "kitzur": "Kitsour Choul'han Aroukh Yomi",
     "rambam3": "Rambam du jour, trois chapitres",
     "rambam1": "Rambam du jour, un chapitre",
     "chumash": "'Houmach du jour",
@@ -20,6 +21,7 @@
     "yerushalmi": "Talmud de Jérusalem, pages de Vilna",
     "mishnah": "Deux michnayot par jour",
     "halacha": "Michna Beroura, calendrier Dirchou",
+    "kitzur": "Le livre entier en un an",
     "rambam3": "Michné Torah",
     "rambam1": "Michné Torah",
     "chumash": "Une montée par jour de la paracha",
@@ -42,7 +44,8 @@
     "psalms": "Chapitres {{from}}–{{to}}",
     "psalmVerses": "Chapitre {{chapter}}, versets {{from}}–{{to}}",
     "vezotHaberakhah": "Vezot Haberakha",
-    "aliyah": "{{name}}, {{aliyah}}"
+    "aliyah": "{{name}}, {{aliyah}}",
+    "klalim": "Règles générales"
   },
   "aliyot": {
     "1": "1re montée",

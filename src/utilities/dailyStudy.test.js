@@ -17,6 +17,7 @@ test("a known day, 17 Tevet 5787", () => {
     yerushalmi: { type: "daf", tractate: "avodahZarah", daf: 12 },
     mishnah: { type: "mishnah", parts: [{ tractate: "negaim", chapter: 11, from: 9, to: 10 }] },
     halacha: { type: "halacha", from: { siman: 452, seif: 2 }, to: { siman: 452, seif: 2 } },
+    kitzur: { type: "halacha", from: { siman: 42, seif: 20 }, to: { siman: 43, seif: 3 } },
     rambam3: { type: "rambam", parts: [{ section: "edut", from: 20, to: 22 }] },
     rambam1: { type: "rambam", parts: [{ section: "nedarim", from: 4, to: 4 }] },
     chumash: { type: "aliyah", parasha: ["shemot"], aliyah: 1 },
@@ -56,6 +57,22 @@ test("the halacha program: review on Friday and Shabbat, and nothing outside its
   expect(on("2022-02-19", "halacha")).toBeUndefined();
 });
 
+test("the Kitzur follows the Hebrew year: Adar's portions in Adar II, and every day of a common year has one", () => {
+  // As kitzur.co.il's own calendar has them: 13 Adar II, 18 and 30 Tishrei, 15 Elul.
+  expect(on("2027-03-22", "kitzur")).toEqual({ type: "halacha", from: { siman: 142, seif: 6 }, to: { siman: 142, seif: 10 } });
+  expect(on("2026-09-29", "kitzur")).toMatchObject({ to: { siman: 98, seif: 32 } });
+  expect(on("2026-10-11", "kitzur")).toEqual({ type: "halacha", from: { siman: 5, seif: 9 }, to: { siman: 5, seif: 16 } });
+  expect(on("2027-09-17", "kitzur")).toEqual({ type: "klalim" });
+  expect(on("2027-02-20", "kitzur")).toEqual({ type: "none" });
+  // 5786, a common year with a short Cheshvan.
+  for (let iso = "2025-09-23"; iso < "2026-09-12"; iso = addDays(iso, 1)) {
+    const { type, from, to } = on(iso, "kitzur");
+    if (type === "klalim") continue;
+    expect(type, iso).toBe("halacha");
+    expect(from.siman * 100 + from.seif, iso).toBeLessThanOrEqual(to.siman * 100 + to.seif);
+  }
+});
+
 test("Rambam: three chapters can cross into another section, and the Haggadah follows Chametz 8", () => {
   expect(on("1984-04-29", "rambam3")).toEqual({ type: "rambam", parts: [{ section: "introduction", from: 1, to: 3 }] });
   const readings = [];
@@ -84,5 +101,5 @@ test("Tehillim is finished every month, long or short", () => {
 });
 
 test("before a program began it is not listed", () => {
-  expect(dailyStudyOn("1900-01-01").map((s) => s.id)).toEqual(["chumash", "tehillim"]);
+  expect(dailyStudyOn("1900-01-01").map((s) => s.id)).toEqual(["kitzur", "chumash", "tehillim"]);
 });

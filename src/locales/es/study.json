@@ -8,6 +8,7 @@
     "yerushalmi": "Yerushalmi Yomi",
     "mishnah": "Mishná Yomit",
     "halacha": "Daf HaYomi BeHalajá",
+    "kitzur": "Kitzur Shulján Aruj Yomi",
     "rambam3": "Rambam diario, tres capítulos",
     "rambam1": "Rambam diario, un capítulo",
     "chumash": "Jumash diario",
@@ -20,6 +21,7 @@
     "yerushalmi": "Talmud de Jerusalén, páginas de Vilna",
     "mishnah": "Dos mishnayot al día",
     "halacha": "Mishná Berurá, calendario de Dirshu",
+    "kitzur": "El libro entero en un año",
     "rambam3": "Mishné Torá",
     "rambam1": "Mishné Torá",
     "chumash": "Una aliá al día de la parashá",
@@ -42,7 +44,8 @@
     "psalms": "Capítulos {{from}}–{{to}}",
     "psalmVerses": "Capítulo {{chapter}}, versículos {{from}}–{{to}}",
     "vezotHaberakhah": "Vezot Haberajá",
-    "aliyah": "{{name}}, {{aliyah}}"
+    "aliyah": "{{name}}, {{aliyah}}",
+    "klalim": "Reglas generales"
   },
   "aliyot": {
     "1": "1.ª aliá",

@@ -5,13 +5,14 @@
 //
 // Almost every program is a cycle: a list of units learned one a day from a
 // known first day, over and over. The exceptions are Tehillim (the day of the
-// Hebrew month), Chumash (the weekday, in the coming Shabbat's portion) and Daf
+// Hebrew month), the Kitzur (the day of the Hebrew year), Chumash (the weekday, in the coming Shabbat's portion) and Daf
 // HaYomi B'Halacha (a published table, which ends: dafHalachaTable.js).
 
 import { parseIso } from "./calendar";
 import { DAF_HALACHA, DAF_HALACHA_START } from "./dafHalachaTable";
 import { addDays, hebrewParts } from "./hebrewCalendar";
 import { SATURDAY, shabbatOnOrAfter, weekdayOf } from "./jewishHolidays";
+import { KITZUR } from "./kitzurTable";
 import { parashaOn } from "./parasha";
 
 const FRIDAY = 5;
@@ -193,6 +194,17 @@ const dafHalacha = (iso, n) => {
   return { type: "halacha", from, to };
 };
 
+// By the date in the Hebrew year. A leap year learns Adar's portions in Adar II
+// and rests in Adar I; 30 Cheshvan, which most years lack, has none either.
+const kitzurYomi = (iso) => {
+  const { day, month } = hebrewParts(iso);
+  const text = KITZUR[month === "Adar II" ? "Adar" : month]?.[day - 1];
+  if (!text) return { type: "none" };
+  if (text === "klalim") return { type: "klalim" };
+  const [from, to] = text.split("-").map(place);
+  return { type: "halacha", from, to };
+};
+
 // The Mishneh Torah by its sections. The first four are the introduction and
 // the lists of commandments, each in three parts.
 const RAMBAM = [
@@ -288,6 +300,7 @@ const PROGRAMS = [
   { id: "yerushalmi", start: YERUSHALMI_START, read: yerushalmiYomi },
   { id: "mishnah", start: "1947-05-20", read: mishnahYomit },
   { id: "halacha", start: DAF_HALACHA_START, read: dafHalacha },
+  { id: "kitzur", start: null, read: kitzurYomi },
   { id: "rambam3", start: RAMBAM_START, read: rambam3 },
   { id: "rambam1", start: RAMBAM_START, read: rambam1 },
   { id: "chumash", start: null, read: chumash },

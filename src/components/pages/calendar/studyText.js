@@ -32,6 +32,7 @@ const WORDS = {
   amud: (t, r) => t(`refs.amud${r.side}`, { name: t(`tractates.${r.tractate}`), daf: num(r.daf) }),
   mishnah: (t, r) => r.parts.map((part) => mishnahPart(t, part)).join(" · "),
   halacha: (t, r) => halacha(t, r.from, r.to),
+  klalim: (t) => t("refs.klalim"),
   rambam: (t, r) => r.parts.map((part) => rambamPart(t, part)).join(" · "),
   vezotHaberakhah: (t) => t("refs.vezotHaberakhah"),
   aliyah: (t, r, tCalendar) => t("refs.aliyah", { name: parashaName(tCalendar, r.parasha), aliyah: t(`aliyot.${r.aliyah}`) }),

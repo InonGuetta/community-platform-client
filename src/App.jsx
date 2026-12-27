@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ThemeProvider, CssBaseline, Box, GlobalStyles } from "@mui/material";
@@ -17,7 +17,7 @@ import { AdminViewContext, readAdminView, saveAdminView } from "./components/lay
 import PendingRoleBanner from "./components/layout/navbar/PendingRoleBanner";
 import GlobalSnackbar from "./components/features/Notification/GlobalSnackbar";
 import WelcomeAvatarDialog from "./components/features/Avatar/WelcomeAvatarDialog";
-import ProtectedRoute, { PagePending } from "./components/pages/auth/ProtectedRoute";
+import ProtectedRoute from "./components/pages/auth/ProtectedRoute";
 import {
   SignIn, SignUp, GoogleCallback, ForgotPassword, ResetPassword, VerifyEmail, Unsubscribe, AuthShell,
   ProfilePage, ArchivePage, MediaViewPage, SessionsPage, SessionRoom, UsersPage, CoursesPage, MyCoursesPage,
@@ -190,7 +190,6 @@ const App = () => {
             frame down — and its photo with it — on a move between them. */}
         <PageTransition pathname={AUTH_SHELL_PATHS.includes(pathname) ? "auth-shell" : pathname}>
           <ShellColumn on={withShell} width={pageWidthFor(pathname)} dockClearance={withDock} clearance={chrome.clearance}>
-          <Suspense fallback={<PagePending />}>
           <Routes location={location}>
           {/* The pages of the way in share one frame, AuthShell, which holds the
               photo: moving between them changes only the form beside it. */}
@@ -264,7 +263,6 @@ const App = () => {
           <Route path={DOWNLOADS_SHELF.path} element={<ProtectedRoute offlineOk><DownloadsPage /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/archive" replace />} />
         </Routes>
-          </Suspense>
           </ShellColumn>
         </PageTransition>
         {withDock && <Dock bottom={chrome.dockBottom} />}

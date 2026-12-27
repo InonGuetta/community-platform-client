@@ -42,7 +42,8 @@ const appFiles = () => ({
       bundle[fileName].imports.filter((name) => bundle[name]).forEach(need);
     };
     // The pages are what the entry loads on demand from components/pages/.
-    const isPage = (name) => /\/components\/pages\//.test(bundle[name]?.facadeModuleId ?? "");
+    // By what a file holds, not its name: small ones are merged (see build below).
+    const isPage = (name) => Object.keys(bundle[name]?.modules ?? {}).some((id) => id.includes("/components/pages/"));
     for (const entry of chunks.filter((chunk) => chunk.isEntry)) {
       need(entry.fileName);
       entry.dynamicImports.filter(isPage).forEach(need);
@@ -69,6 +70,25 @@ export default defineConfig({
   // one that renders i18next text outside useTranslation's t, which compiled
   // would stay in the old language (../CLAUDE.md, Conventions).
   plugins: [react({ babel: { plugins: ["babel-plugin-react-compiler"] } }), appFiles()],
+  // Files under 20KB are merged into their neighbours. Splitting by page left the
+  // archive in 32 files, most of them under 1KB, each a request of its own before
+  // the page could draw; merged it is 7, for the same number of bytes in all
+  // (measured 2026-12-27).
+  //
+  // The interface languages but Hebrew are one file each, named here so that the
+  // merging leaves them out: their small files would otherwise join the entry, and
+  // every visitor would download all five (check:chunks fails on that).
+  build: {
+    rollupOptions: {
+      output: {
+        experimentalMinChunkSize: 20_000,
+        manualChunks: (id) => {
+          const language = id.match(/\/src\/locales\/(yi|en|fr|es)\//)?.[1];
+          return language && `language-${language}`;
+        },
+      },
+    },
+  },
   // Vitest resolves the app's extensionless imports the same way the dev server
   // does, which plain node cannot.
   //

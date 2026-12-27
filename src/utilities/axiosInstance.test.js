@@ -20,6 +20,15 @@ test("a 401 on a normal request reports the session as expired", async () => {
   expect(err.response.status).toBe(401);
 });
 
+// Sent before anyone knows who is signed in (mediaApi.startArchive).
+test("a 401 on a request sent before sign-in is not an expired session", async () => {
+  await rejected({
+    config: { url: "/media/get-all", method: "get", beforeSignIn: true },
+    response: { status: 401, data: { message: "Unauthorized" } },
+  }).catch(() => {});
+  expect(fired).toBe(0);
+});
+
 // A 401 from these is ordinary traffic: GET /auth/me is what an anonymous
 // visitor gets on first load, /auth/login answers 401 for a wrong password, and
 // /auth/change-password for a wrong CURRENT password. Wiping session state

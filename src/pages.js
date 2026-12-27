@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { matchPath } from "react-router-dom";
 import { lazyPage } from "./utilities/lazyPage";
+import { PagePending } from "./components/pages/auth/ProtectedRoute";
+import ArchivePage from "./components/pages/archive/ArchivePage";
 
-// Every page of the app, each in a file of its own that is downloaded when it is
+// Every page of the app but one, each in a file of its own that is downloaded when it is
 // needed (utilities/lazyPage). Together they were one 1.86MB file, so a phone
 // opening one lesson downloaded the video room, the calendar and the admin
 // screens first.
@@ -10,34 +12,39 @@ import { lazyPage } from "./utilities/lazyPage";
 // Importing a page anywhere else puts it back in the main file, silently —
 // `npm run check:chunks` fails when that file grows past its limit.
 
-export const SignIn = lazyPage(() => import("./components/pages/auth/SignIn"));
-export const SignUp = lazyPage(() => import("./components/pages/auth/SignUp"));
-export const GoogleCallback = lazyPage(() => import("./components/pages/auth/GoogleCallback"));
-export const ForgotPassword = lazyPage(() => import("./components/pages/auth/ForgotPassword"));
-export const ResetPassword = lazyPage(() => import("./components/pages/auth/ResetPassword"));
-export const VerifyEmail = lazyPage(() => import("./components/pages/auth/VerifyEmail"));
-export const Unsubscribe = lazyPage(() => import("./components/pages/auth/Unsubscribe"));
-export const AuthShell = lazyPage(() => import("./components/pages/auth/AuthLayout").then((m) => ({ default: m.AuthShell })));
-export const ProfilePage = lazyPage(() => import("./components/pages/profile/ProfilePage"));
-export const ArchivePage = lazyPage(() => import("./components/pages/archive/ArchivePage"));
-export const MediaViewPage = lazyPage(() => import("./components/pages/mediaView/MediaViewPage"));
-export const SessionsPage = lazyPage(() => import("./components/pages/sessions/SessionsPage"));
-export const SessionRoom = lazyPage(() => import("./components/pages/sessions/SessionRoom"));
-export const UsersPage = lazyPage(() => import("./components/pages/users/UsersPage"));
-export const CoursesPage = lazyPage(() => import("./components/pages/courses/CoursesPage"));
-export const MyCoursesPage = lazyPage(() => import("./components/pages/courses/MyCoursesPage"));
-export const CourseTrackPage = lazyPage(() => import("./components/pages/courses/CourseTrackPage"));
-export const AdminDashboard = lazyPage(() => import("./components/pages/admin/AdminDashboard"));
-export const CalendarPage = lazyPage(() => import("./components/pages/calendar/CalendarPage"));
-export const DonatePage = lazyPage(() => import("./components/pages/donate/DonatePage"));
-export const DonateResultPage = lazyPage(() => import("./components/pages/donate/DonateResultPage"));
-export const AskArchivePage = lazyPage(() => import("./components/pages/askArchive/AskArchivePage"));
-export const NotebookPage = lazyPage(() => import("./components/pages/notebook/NotebookPage"));
-export const CollectionPage = lazyPage(() => import("./components/pages/personal/CollectionPage"));
-export const PlaylistPage = lazyPage(() => import("./components/pages/personal/PlaylistPage"));
-export const DownloadsPage = lazyPage(() => import("./components/pages/downloads/DownloadsPage"));
-export const CreatorPage = lazyPage(() => import("./components/pages/creators/CreatorPage"));
-export const GuestLessonPage = lazyPage(() => import("./components/pages/guest/GuestLessonPage"));
+// The archive is the exception: it is where nearly everyone arrives, and what it
+// uses is what the other pages use too, so it stays in the main file.
+export { ArchivePage };
+
+const page = (load) => lazyPage(load, PagePending);
+
+export const SignIn = page(() => import("./components/pages/auth/SignIn"));
+export const SignUp = page(() => import("./components/pages/auth/SignUp"));
+export const GoogleCallback = page(() => import("./components/pages/auth/GoogleCallback"));
+export const ForgotPassword = page(() => import("./components/pages/auth/ForgotPassword"));
+export const ResetPassword = page(() => import("./components/pages/auth/ResetPassword"));
+export const VerifyEmail = page(() => import("./components/pages/auth/VerifyEmail"));
+export const Unsubscribe = page(() => import("./components/pages/auth/Unsubscribe"));
+export const AuthShell = page(() => import("./components/pages/auth/AuthLayout").then((m) => ({ default: m.AuthShell })));
+export const ProfilePage = page(() => import("./components/pages/profile/ProfilePage"));
+export const MediaViewPage = page(() => import("./components/pages/mediaView/MediaViewPage"));
+export const SessionsPage = page(() => import("./components/pages/sessions/SessionsPage"));
+export const SessionRoom = page(() => import("./components/pages/sessions/SessionRoom"));
+export const UsersPage = page(() => import("./components/pages/users/UsersPage"));
+export const CoursesPage = page(() => import("./components/pages/courses/CoursesPage"));
+export const MyCoursesPage = page(() => import("./components/pages/courses/MyCoursesPage"));
+export const CourseTrackPage = page(() => import("./components/pages/courses/CourseTrackPage"));
+export const AdminDashboard = page(() => import("./components/pages/admin/AdminDashboard"));
+export const CalendarPage = page(() => import("./components/pages/calendar/CalendarPage"));
+export const DonatePage = page(() => import("./components/pages/donate/DonatePage"));
+export const DonateResultPage = page(() => import("./components/pages/donate/DonateResultPage"));
+export const AskArchivePage = page(() => import("./components/pages/askArchive/AskArchivePage"));
+export const NotebookPage = page(() => import("./components/pages/notebook/NotebookPage"));
+export const CollectionPage = page(() => import("./components/pages/personal/CollectionPage"));
+export const PlaylistPage = page(() => import("./components/pages/personal/PlaylistPage"));
+export const DownloadsPage = page(() => import("./components/pages/downloads/DownloadsPage"));
+export const CreatorPage = page(() => import("./components/pages/creators/CreatorPage"));
+export const GuestLessonPage = page(() => import("./components/pages/guest/GuestLessonPage"));
 
 // ── The page the app was opened on ──────────────────────────────────────────
 //
@@ -46,8 +53,6 @@ export const GuestLessonPage = lazyPage(() => import("./components/pages/guest/G
 // that is not here simply waits its turn — nothing depends on this list being
 // complete.
 const OPENED_ON = [
-  ["/", ArchivePage],
-  ["/archive", ArchivePage],
   ["/media/:id", MediaViewPage],
   ["/l/:id", GuestLessonPage],
   ["/ask", AskArchivePage],
@@ -75,7 +80,7 @@ export const preloadPageAt = (pathname) => {
 // one is as immediate as it was when they were all in the main file. Only what
 // this role can open, and nothing for a reader whose browser asks to save data.
 const EVERYONE = [
-  ArchivePage, MediaViewPage, MyCoursesPage, CourseTrackPage, AskArchivePage, SessionsPage, CalendarPage,
+  MediaViewPage, MyCoursesPage, CourseTrackPage, AskArchivePage, SessionsPage, CalendarPage,
   NotebookPage, CollectionPage, PlaylistPage, DownloadsPage, ProfilePage, CreatorPage, DonatePage,
 ];
 const BY_ROLE = { lecturer: [CoursesPage], admin: [CoursesPage, UsersPage, AdminDashboard] };

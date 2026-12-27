@@ -9,7 +9,7 @@ import { rememberReturnTo } from "../../../utilities/returnTo";
 import { notify } from "../../../store/slicesAndThunks/snackbarSlice";
 import i18n from "../../../i18n/i18n";
 
-// Rendered instead of the page while fetchMe is still in flight, and by App
+// Rendered instead of the page while fetchMe is still in flight, and
 // while a page's own file is on its way (src/pages.js). It used to be
 // `null`, which is a blank white screen for the length of a round trip — on a
 // slow connection that reads as a broken app rather than a loading one.

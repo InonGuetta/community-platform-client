@@ -1,24 +1,25 @@
 // @vitest-environment jsdom
-import { Suspense } from "react";
+import { Component } from "react";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import { lazyPage, shouldReloadFor } from "./lazyPage";
 
 afterEach(cleanup);
 
-const show = (Page) => render(<Suspense fallback={<p>loading</p>}><Page name="Rav" /></Suspense>);
+const Pending = () => <p>loading</p>;
+const show = (Page) => render(<Page name="Rav" />);
 const pageModule = { default: ({ name }) => <p>page of {name}</p> };
 
 describe("lazyPage", () => {
   it("shows the loading state, then the page with its props", async () => {
-    show(lazyPage(async () => pageModule));
+    show(lazyPage(async () => pageModule, Pending));
     expect(screen.getByText("loading")).toBeTruthy();
     expect(await screen.findByText("page of Rav")).toBeTruthy();
   });
 
   it("draws a preloaded page at once, and fetches it only once", async () => {
     const load = vi.fn(async () => pageModule);
-    const Page = lazyPage(load);
+    const Page = lazyPage(load, Pending);
     await Page.preload();
     show(Page);
     expect(screen.getByText("page of Rav")).toBeTruthy();
@@ -28,10 +29,26 @@ describe("lazyPage", () => {
 
   it("a preload that fails is silent, and the visit tries again", async () => {
     const load = vi.fn().mockRejectedValueOnce(new TypeError("offline")).mockResolvedValue(pageModule);
-    const Page = lazyPage(load);
+    const Page = lazyPage(load, Pending);
     await expect(Page.preload()).resolves.toBeUndefined();
     show(Page);
     expect(await screen.findByText("page of Rav")).toBeTruthy();
+  });
+});
+
+describe("a page whose file cannot be had", () => {
+  it("reaches the error boundary", async () => {
+    class Boundary extends Component {
+      state = { err: null };
+      static getDerivedStateFromError(err) { return { err }; }
+      render() { return this.state.err ? <p>broke: {this.state.err.message}</p> : this.props.children; }
+    }
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+    const Page = lazyPage(vi.fn().mockRejectedValue(new Error("no file")), Pending);
+    render(<Boundary><Page /></Boundary>);
+    expect(await screen.findByText("broke: no file")).toBeTruthy();
+    vi.restoreAllMocks();
   });
 });
 

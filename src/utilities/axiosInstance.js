@@ -212,7 +212,11 @@ const normalizeError = (error) => {
   // auth state is all that is needed — ProtectedRoute already redirects to
   // /sign-in once there is no user, so there is no navigation to perform from
   // outside React.
-  if (status === 401 && !isAuthRequest(error.config)) {
+  //
+  // `beforeSignIn` marks a request sent before anyone knows who is signed in
+  // (mediaApi.startArchive): refused, it means "nobody", not "expired" — and
+  // arriving late it would sign out a visitor who has just signed in.
+  if (status === 401 && !isAuthRequest(error.config) && !error.config?.beforeSignIn) {
     onUnauthorized?.();
   }
 

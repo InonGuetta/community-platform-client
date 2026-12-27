@@ -45,7 +45,7 @@ if (entry) {
 // And the entry chunk stays small. Every page is a file of its own (src/pages.js);
 // one import of a page from anywhere else puts it — and all it uses — back into
 // the file every visitor downloads first, and nothing else would notice.
-const ENTRY_LIMIT_KB = 400;
+const ENTRY_LIMIT_KB = 450;
 const entryKb = entry ? Math.round(gzipSync(readFileSync(new URL(`assets/${entry}`, DIST))).length / 1024) : 0;
 if (entryKb > ENTRY_LIMIT_KB) {
   problems.push(`the entry chunk is ${entryKb}KB gzipped, over the ${ENTRY_LIMIT_KB}KB limit — is a page imported outside src/pages.js?`);

@@ -11,6 +11,33 @@ import i18n from "../i18n/i18n";
 // The "/api" prefix is explicit because axiosInstance's baseURL does not apply.
 const API_ROOT = "/api";
 
+// ── The archive, asked for before its page is drawn ─────────────────────────
+//
+// The page asks for its list once it knows who is reading and has rendered —
+// about a third of a second after the app starts. The server decides what this
+// reader may see from the cookie, not from anything the page knows, so main.jsx
+// asks at once and the page's own first request is handed that answer.
+//
+// Each is handed over ONCE, and only while fresh: every later request, and one
+// with any filter, goes to the server. One that failed is asked again.
+const EARLY_FOR_MS = 10_000;
+const early = new Map();
+const askEarly = (name, ask) => {
+  const request = ask();
+  // Whoever takes it handles the failure; if nobody does, it is not an error.
+  request.catch(() => {});
+  early.set(name, { request, at: Date.now() });
+};
+const earlyOr = async (name, ask) => {
+  const waiting = early.get(name);
+  early.delete(name);
+  if (!waiting || Date.now() - waiting.at > EARLY_FOR_MS) return ask();
+  return waiting.request.catch(ask);
+};
+
+const askList = async (params, options) => (await axiosInstance.get("/media/get-all", { params, ...options })).data;
+const askHistory = async (options) => (await axiosInstance.get("/media/history", options)).data;
+
 // Note the verb-in-path routes (get-all, upload, update/:id, delete/:id). That
 // is what the server exposes today; it is inconsistent with notes/bookmarks and
 // is collected here so changing it later is a one-file job.
@@ -18,8 +45,19 @@ export const mediaApi = {
   // One PAGE of the archive (PRD ARCH-1): { items, nextCursor, total? }.
   // `cursor` is whatever the previous page handed back — opaque, never built
   // here — and `total` comes with the first page only.
-  getAll: async (filters = {}, { cursor } = {}) =>
-    (await axiosInstance.get("/media/get-all", { params: { ...filters, ...(cursor && { cursor }) } })).data,
+  getAll: async (filters = {}, { cursor } = {}) => {
+    const params = { ...filters, ...(cursor && { cursor }) };
+    const ask = () => askList(params);
+    return Object.keys(params).length === 0 ? earlyOr("list", ask) : ask();
+  },
+
+  // The two answers the archive opens with. Called once, by main.jsx.
+  startArchive: () => {
+    // Nobody may be signed in yet: a 401 here is not a session that expired.
+    const options = { beforeSignIn: true };
+    askEarly("list", () => askList({}, options));
+    askEarly("history", () => askHistory(options));
+  },
 
   getOne: async (id) => (await axiosInstance.get(`/media/${id}`)).data,
 
@@ -94,7 +132,7 @@ export const mediaApi = {
 
   // Everything this user was in, every kind of lesson, newest first — a book
   // opened counts as much as a recording played (server migration 055).
-  history: async () => (await axiosInstance.get("/media/history")).data,
+  history: async () => earlyOr("history", () => askHistory()),
 
   // The lesson page was opened: the history's visit (204, no body).
   recordView: async (id) => {

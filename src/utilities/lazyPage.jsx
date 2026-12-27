@@ -1,11 +1,15 @@
-import { lazy, useState } from "react";
+import { useEffect, useState } from "react";
 
 // A page that is downloaded when it is needed, not with the app.
 //
-// React.lazy with two things it lacks:
-//   • `Page.preload()` — fetch the page's file before anyone goes there. A page
-//     already fetched renders at once, with no loading state in between: lazy()
-//     alone suspends on its first render even when the file is in memory.
+// Not React.lazy, because of its loading state: once a Suspense fallback has been
+// shown, React 19 holds the page back until 300ms have passed, and the page asks
+// for its data only when it appears. Measured on the archive, 2026-12-27: that
+// alone made the split app slower than the single file it replaced. Here the page
+// is drawn the moment its file is in — at once, if it was preloaded.
+//
+// `Pending` is what stands in until then. Also here:
+//   • `Page.preload()` — fetch the page's file before anyone goes there.
 //   • a file that no longer exists. Built files are named by their content, so
 //     after a deploy a tab left open asks for names the server has dropped. The
 //     app is loaded again, once, and the new names come with it.
@@ -35,7 +39,7 @@ const recover = (err) => {
   return new Promise(() => {});
 };
 
-export const lazyPage = (load) => {
+export const lazyPage = (load, Pending) => {
   let Loaded = null;
   let pending = null;
 
@@ -54,14 +58,23 @@ export const lazyPage = (load) => {
     return pending;
   };
 
-  const Deferred = lazy(() => fetchPage().catch(recover));
-
   const Page = (props) => {
-    "use no memo"; // The compiler lifts the initialiser below out to the module, where Loaded and Deferred do not exist.
-    // Chosen once per visit. Swapping one for the other when the file arrives
-    // would unmount the page and lose whatever was typed in it.
-    const [Component] = useState(() => Loaded ?? Deferred);
-    return <Component {...props} />;
+    "use no memo"; // The compiler lifts what reads Loaded out to the module, where it does not exist.
+    const [ready, setReady] = useState(() => Loaded !== null);
+    const [failure, setFailure] = useState(null);
+    useEffect(() => {
+      if (ready) return undefined;
+      let gone = false;
+      fetchPage().catch(recover).then(
+        () => { if (!gone) setReady(true); },
+        (err) => { if (!gone) setFailure(err); }
+      );
+      return () => { gone = true; };
+    }, [ready]);
+
+    // During render, so the error boundary shows it like any page that broke.
+    if (failure) throw failure;
+    return ready ? <Loaded {...props} /> : <Pending />;
   };
 
   // Fetching early is a favour; failing at it is not an error. The visit itself

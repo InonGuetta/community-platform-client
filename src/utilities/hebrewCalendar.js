@@ -109,6 +109,9 @@ export const hebrewNumeral = (n, { marks = true } = {}) => {
 // languages in digits.
 const inLetters = () => i18n.language === "he" || i18n.language === "yi";
 
+// A page, a chapter, a paragraph: "כ״ב" or "22".
+export const hebrewNumberLabel = (n) => (inLetters() ? hebrewNumeral(n) : String(n));
+
 const localeWithHebrewCalendar = () => [].concat(intlLocale()).map((locale) => `${locale}-u-ca-hebrew`);
 
 // A day of the month as a calendar's square shows it: "י" or 10.

@@ -7,7 +7,10 @@ import i18n, { changeLanguage } from "../../../i18n/i18n";
 import { buildTheme } from "../../../theme/theme";
 import { holidaysOn } from "../../../utilities/jewishHolidays";
 import { PARASHOT } from "../../../utilities/parasha";
+import { dailyStudyOn } from "../../../utilities/dailyStudy";
+import { addDays } from "../../../utilities/hebrewCalendar";
 import CalendarPage from "./CalendarPage";
+import { readingLabel } from "./studyText";
 import { monthEvents } from "./useCalendarPageController";
 
 // The calendar page on a fixed day: Sunday, 10 Tevet 5787 (a fast), 2026-12-20,
@@ -198,12 +201,43 @@ describe("the calendar page", () => {
     expect(screen.getByRole("combobox", { name: "שיטת חישוב" })).toHaveTextContent("לוח אור החיים (פסקי הגר״ע יוסף)");
   });
 
+  it("shows what is learned on the chosen day, and follows the language", async () => {
+    const user = userEvent.setup();
+    at("2026-12-27T10:00:00+02:00");
+    renderPage();
+    expect(row("הלימוד היומי", "הדף היומי")).toHaveTextContent("תמורה, דף ז׳");
+    expect(row("הלימוד היומי", "עמוד יומי")).toHaveTextContent("סוכה, דף ל״ו עמוד ב׳");
+    expect(row("הלימוד היומי", "משנה יומית")).toHaveTextContent("נגעים, פרק י״א משניות ט׳\u2060–\u2060י׳");
+    expect(row("הלימוד היומי", "הדף היומי בהלכה")).toHaveTextContent("סימן תנ״ב סעיף ב׳");
+    expect(row("הלימוד היומי", "רמב״ם יומי, שלושה פרקים")).toHaveTextContent("הלכות עדות, פרקים כ׳\u2060–\u2060כ״ב");
+    expect(row("הלימוד היומי", "חומש יומי")).toHaveTextContent("שמות, ראשון");
+    expect(row("הלימוד היומי", "תהילים יומי")).toHaveTextContent("פרקים פ״ג\u2060–\u2060פ״ז");
+
+    await user.click(cell(/^י״ח בטבת תשפ״ז/));
+    expect(row("הלימוד היומי", "הדף היומי")).toHaveTextContent("תמורה, דף ח׳");
+    await act(() => changeLanguage("en"));
+    expect(row("Daily learning", "Daf Yomi")).toHaveTextContent("Temurah 8");
+    await act(() => changeLanguage("he"));
+  });
+
   it("is worded in the interface's language, dates and all", async () => {
     renderPage();
     await act(() => changeLanguage("en"));
     expect(screen.getByRole("heading", { level: 1, name: "10 Tevet 5787" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Shabbat times · Parashat Vayechi" })).toBeInTheDocument();
     expect(cell(/^10 Tevet 5787, .*December.*Fast of 10 Tevet/)).toBeInTheDocument();
+  });
+});
+
+describe("the daily study", () => {
+  it("every reading of ten years is worded, with no key or variable left showing", () => {
+    const [t, tCalendar] = ["study", "calendar"].map((ns) => i18n.getFixedT("he", ns));
+    for (let iso = "2020-01-01"; iso < "2030-01-01"; iso = addDays(iso, 1)) {
+      for (const { id, reading } of dailyStudyOn(iso)) {
+        const label = readingLabel(t, tCalendar, reading);
+        if (/[a-z{}]|undefined|NaN/i.test(label)) throw new Error(`${iso} ${id}: ${label}`);
+      }
+    }
   });
 });
 

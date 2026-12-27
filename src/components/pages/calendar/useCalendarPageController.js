@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CALENDAR_SYSTEMS, readCalendarKind, rememberCalendarKind, stepsOf } from "../../features/DatePicker/calendarSystems";
 import { weekdayLetters, weekStartFor } from "../../../utilities/calendar";
+import { dailyStudyOn } from "../../../utilities/dailyStudy";
 import { addDays } from "../../../utilities/hebrewCalendar";
 import { holidaysOn, isShabbat } from "../../../utilities/jewishHolidays";
 import { parashaOn } from "../../../utilities/parasha";
@@ -154,6 +155,7 @@ export const useCalendarPageController = () => {
       selectDay,
       city,
     },
+    study: dailyStudyOn(selected, abroad),
     day: {
       iso: selected,
       isToday: selected === today,

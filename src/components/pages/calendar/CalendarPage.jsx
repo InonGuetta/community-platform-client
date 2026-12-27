@@ -8,6 +8,7 @@ import { longDateLabel } from "../../../utilities/calendar";
 import { hebrewDateLabel } from "../../../utilities/hebrewCalendar";
 import { DAWN_METHODS } from "../../../utilities/zmanim";
 import CityField from "./CityField";
+import DailyStudyCard from "./DailyStudyCard";
 import DayPanel from "./DayPanel";
 import MonthBoard from "./MonthBoard";
 import ShabbatCard from "./ShabbatCard";
@@ -15,8 +16,8 @@ import { useCalendarPageController } from "./useCalendarPageController";
 
 // The Jewish calendar (the owner, 2026-12-20): Hebrew and Gregorian dates side
 // by side, the holidays as kept in Israel, the day's halachic times, and when
-// Shabbat comes in and goes out. All of it is computed in the browser
-// (utilities/jewishHolidays.js, zmanim.js), for the city chosen here and by the
+// Shabbat comes in and goes out, and what the daily study programs learn. All of it is computed in the browser
+// (utilities/jewishHolidays.js, zmanim.js, dailyStudy.js), for the city chosen here and by the
 // method of reckoning chosen beside it.
 const CalendarPage = () => {
   "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
@@ -50,9 +51,23 @@ const CalendarPage = () => {
         }
       />
       <ShabbatCard shabbat={c.shabbat} city={c.city} method={c.method} />
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.9fr) minmax(0, 1fr)" }, gap: 3, alignItems: "start", mt: 3 }}>
+      {/* The day's times are a column of their own beside the month and, under
+          it, the day's study; on a phone they come between the two. */}
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.9fr) minmax(0, 1fr)" },
+          gridTemplateRows: { md: "auto 1fr" },
+          gap: 3,
+          alignItems: "start",
+          mt: 3,
+        }}
+      >
         <MonthBoard board={c.board} today={c.today} />
-        <DayPanel day={c.day} city={c.city} />
+        <Box sx={{ gridRow: { md: "span 2" }, minWidth: 0 }}>
+          <DayPanel day={c.day} city={c.city} />
+        </Box>
+        <DailyStudyCard iso={c.day.iso} study={c.study} />
       </Box>
       {c.abroad && <Typography sx={{ mt: 3, fontSize: 14, color: "text.secondary" }}>{t("abroad")}</Typography>}
       <Typography sx={{ mt: c.abroad ? 1 : 3, fontSize: 14, color: "text.secondary" }}>

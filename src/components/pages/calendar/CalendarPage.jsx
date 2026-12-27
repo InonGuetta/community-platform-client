@@ -8,7 +8,7 @@ import { longDateLabel } from "../../../utilities/calendar";
 import { hebrewDateLabel } from "../../../utilities/hebrewCalendar";
 import { DAWN_METHODS } from "../../../utilities/zmanim";
 import CityField from "./CityField";
-import DailyStudyCard from "./DailyStudyCard";
+import DailyStudySection from "./DailyStudySection";
 import DayPanel from "./DayPanel";
 import MonthBoard from "./MonthBoard";
 import ShabbatCard from "./ShabbatCard";
@@ -51,23 +51,21 @@ const CalendarPage = () => {
         }
       />
       <ShabbatCard shabbat={c.shabbat} city={c.city} method={c.method} />
-      {/* The day's times are a column of their own beside the month and, under
-          it, the day's study; on a phone they come between the two. */}
+      {/* The month and, in the same card, the day's study; the day's times are a
+          column of their own beside them, and on a phone come after them. */}
       <Box
         sx={{
           display: "grid",
           gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.9fr) minmax(0, 1fr)" },
-          gridTemplateRows: { md: "auto 1fr" },
           gap: 3,
           alignItems: "start",
           mt: 3,
         }}
       >
-        <MonthBoard board={c.board} today={c.today} />
-        <Box sx={{ gridRow: { md: "span 2" }, minWidth: 0 }}>
-          <DayPanel day={c.day} city={c.city} />
-        </Box>
-        <DailyStudyCard iso={c.day.iso} study={c.study} />
+        <MonthBoard board={c.board} today={c.today}>
+          <DailyStudySection iso={c.day.iso} study={c.study} />
+        </MonthBoard>
+        <DayPanel day={c.day} city={c.city} />
       </Box>
       {c.abroad && <Typography sx={{ mt: 3, fontSize: 14, color: "text.secondary" }}>{t("abroad")}</Typography>}
       <Typography sx={{ mt: c.abroad ? 1 : 3, fontSize: 14, color: "text.secondary" }}>

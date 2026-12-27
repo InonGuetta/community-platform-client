@@ -34,8 +34,8 @@ const DayList = ({ title, rows, onSelect, sx }) => (
 
 // The month, laid out by either calendar, each day carrying both dates; and
 // under it its holidays, and on a phone, whose squares have no room for a name,
-// its Shabbatot's portions.
-const MonthBoard = ({ board, today }) => {
+// its Shabbatot's portions. `children` go on in the same card, below them.
+const MonthBoard = ({ board, today, children }) => {
   "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
   const { t } = useTranslation("calendar");
   const { kind, cells, weekdays, monthLabel, yearLabel, otherLabel, events, selected } = board;
@@ -77,6 +77,7 @@ const MonthBoard = ({ board, today }) => {
         rows={board.parashot.map(({ iso, parasha }) => ({ key: iso, iso, name: parashaName(t, parasha), color: "text.primary", dates: shortDateLabel(iso) }))}
         sx={{ display: { sm: "none" } }}
       />
+      {children}
     </SectionCard>
   );
 };

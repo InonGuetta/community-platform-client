@@ -1,21 +1,34 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import { useTranslation } from "react-i18next";
-import SectionCard from "../../features/SectionCard/SectionCard";
 import { hebrewDateLabel } from "../../../utilities/hebrewCalendar";
 import { RADIUS } from "../../../theme/tokens";
 import { readingLabel } from "./studyText";
 
 // What the daily programs learn on the chosen day (utilities/dailyStudy.js):
-// Daf Yomi, Mishnah, halacha, Rambam, Chumash, Tehillim and more.
-const DailyStudyCard = ({ iso, study }) => {
+// Daf Yomi, Mishnah, halacha, Rambam, Chumash, Tehillim and more. It has no card
+// of its own: it is the lower part of the month's (MonthBoard), under an
+// ornamental line.
+const OrnamentLine = () => (
+  <Box aria-hidden sx={{ display: "flex", alignItems: "center", gap: 1.25, my: { xs: 3, sm: 4 } }}>
+    <Box sx={{ flex: 1, height: "1px", bgcolor: "divider" }} />
+    {[6, 10, 6].map((size, i) => (
+      <Box key={i} sx={{ width: size, height: size, flexShrink: 0, transform: "rotate(45deg)", borderRadius: "2px", bgcolor: "primary.main", opacity: size === 10 ? 1 : 0.4 }} />
+    ))}
+    <Box sx={{ flex: 1, height: "1px", bgcolor: "divider" }} />
+  </Box>
+);
+
+const DailyStudySection = ({ iso, study }) => {
   "use no memo"; // dates and numbers are worded in i18next's language while rendering: compiled, they would keep the old one
   const { t } = useTranslation("study");
   const { t: tCalendar } = useTranslation("calendar");
 
   return (
-    <SectionCard title={t("title")}>
-      <Typography sx={{ mt: -2, mb: 2, color: "text.secondary", fontWeight: 500 }}>{hebrewDateLabel(iso)}</Typography>
+    <Box sx={{ px: 1, pb: 1 }}>
+      <OrnamentLine />
+      <Typography variant="display" component="h2" sx={{ display: "block", fontSize: { xs: 24, md: 28 } }}>{t("title")}</Typography>
+      <Typography sx={{ mt: 1, mb: 2, color: "text.secondary", fontWeight: 500 }}>{hebrewDateLabel(iso)}</Typography>
       <Box
         component="ul"
         aria-label={t("title")}
@@ -29,8 +42,8 @@ const DailyStudyCard = ({ iso, study }) => {
           </Box>
         ))}
       </Box>
-    </SectionCard>
+    </Box>
   );
 };
 
-export default DailyStudyCard;
+export default DailyStudySection;

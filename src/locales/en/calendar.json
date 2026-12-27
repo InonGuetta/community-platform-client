@@ -261,6 +261,8 @@
   },
   "zmanim": {
     "title": "Times of the day",
+    "display": "Synagogue display",
+    "exitDisplay": "Exit display",
     "next": "Next",
     "names": {
       "alot90": "Dawn",

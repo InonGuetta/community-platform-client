@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ThemeProvider } from "@mui/material/styles";
 import i18n, { changeLanguage } from "../../../i18n/i18n";
@@ -206,12 +206,12 @@ describe("the calendar page", () => {
     at("2026-12-27T10:00:00+02:00");
     renderPage();
     expect(row("הלימוד היומי", "הדף היומי")).toHaveTextContent("תמורה, דף ז׳");
-    expect(row("הלימוד היומי", "עמוד יומי")).toHaveTextContent("סוכה, דף ל״ו עמוד ב׳");
-    expect(row("הלימוד היומי", "משנה יומית")).toHaveTextContent("נגעים, פרק י״א משניות ט׳\u2060–\u2060י׳");
     expect(row("הלימוד היומי", "הדף היומי בהלכה")).toHaveTextContent("סימן תנ״ב סעיף ב׳");
     expect(row("הלימוד היומי", "רמב״ם יומי, שלושה פרקים")).toHaveTextContent("הלכות עדות, פרקים כ׳\u2060–\u2060כ״ב");
-    expect(row("הלימוד היומי", "חומש יומי")).toHaveTextContent("שמות, ראשון");
     expect(row("הלימוד היומי", "תהילים יומי")).toHaveTextContent("פרקים פ״ג\u2060–\u2060פ״ז");
+
+    // The programs the owner chose, and no others.
+    expect(within(screen.getByRole("list", { name: "הלימוד היומי" })).getAllByRole("listitem")).toHaveLength(6);
 
     await user.click(cell(/^י״ח בטבת תשפ״ז/));
     expect(row("הלימוד היומי", "הדף היומי")).toHaveTextContent("תמורה, דף ח׳");
@@ -229,12 +229,71 @@ describe("the calendar page", () => {
   });
 });
 
+describe("the synagogue display", () => {
+  // jsdom has no Fullscreen API: a stand-in that says what the browser would.
+  let element = null;
+  const setElement = (next) => { element = next; document.dispatchEvent(new Event("fullscreenchange")); };
+  const offerFullscreen = (enabled) => {
+    Object.defineProperty(document, "fullscreenEnabled", { configurable: true, value: enabled });
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => element });
+    document.documentElement.requestFullscreen = vi.fn(async () => setElement(document.documentElement));
+    document.exitFullscreen = vi.fn(async () => setElement(null));
+  };
+  afterEach(() => {
+    element = null;
+    for (const key of ["fullscreenEnabled", "fullscreenElement", "exitFullscreen"]) delete document[key];
+    delete document.documentElement.requestFullscreen;
+  });
+
+  const open = async (user) => {
+    await user.click(screen.getByRole("button", { name: "תצוגת בית כנסת" }));
+    return screen.getByRole("dialog", { name: /^זמני היום/ });
+  };
+  const closed = () => waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+  it("shows today's times alone, whichever day is chosen, and its button leaves the full screen", async () => {
+    offerFullscreen(true);
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(cell(/^ט״ז בטבת תשפ״ז/));
+    const dialog = await open(user);
+    expect(document.documentElement.requestFullscreen).toHaveBeenCalledOnce();
+    expect(dialog).toHaveTextContent("י׳ בטבת תשפ״ז");
+    expect(within(dialog).getByText("חצות היום").closest("li")).toHaveTextContent("11:36");
+    expect(within(dialog).getByText("חצות היום").closest("li")).toHaveAttribute("aria-current", "time");
+    expect(within(dialog).queryByText("הדף היומי")).toBeNull();
+
+    await user.click(within(dialog).getByRole("button", { name: "יציאה מהתצוגה" }));
+    await closed();
+    expect(document.exitFullscreen).toHaveBeenCalledOnce();
+  });
+
+  it("closes when the browser's own Esc ends the full screen", async () => {
+    offerFullscreen(true);
+    const user = userEvent.setup();
+    renderPage();
+    await open(user);
+    act(() => setElement(null));
+    await closed();
+  });
+
+  it("covers the page where there is no full screen, and Esc closes it", async () => {
+    offerFullscreen(false);
+    const user = userEvent.setup();
+    renderPage();
+    await open(user);
+    expect(document.documentElement.requestFullscreen).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    await closed();
+  });
+});
+
 describe("the daily study", () => {
   it("every reading of ten years is worded, with no key or variable left showing", () => {
-    const [t, tCalendar] = ["study", "calendar"].map((ns) => i18n.getFixedT("he", ns));
+    const t = i18n.getFixedT("he", "study");
     for (let iso = "2020-01-01"; iso < "2030-01-01"; iso = addDays(iso, 1)) {
       for (const { id, reading } of dailyStudyOn(iso)) {
-        const label = readingLabel(t, tCalendar, reading);
+        const label = readingLabel(t, reading);
         if (/[a-z{}]|undefined|NaN/i.test(label)) throw new Error(`${iso} ${id}: ${label}`);
       }
     }

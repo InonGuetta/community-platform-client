@@ -1,4 +1,6 @@
+import TvRoundedIcon from "@mui/icons-material/TvRounded";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -12,6 +14,7 @@ import DailyStudySection from "./DailyStudySection";
 import DayPanel from "./DayPanel";
 import MonthBoard from "./MonthBoard";
 import ShabbatCard from "./ShabbatCard";
+import SynagogueDisplay from "./SynagogueDisplay";
 import { useCalendarPageController } from "./useCalendarPageController";
 
 // The Jewish calendar (the owner, 2026-12-20): Hebrew and Gregorian dates side
@@ -40,16 +43,20 @@ const CalendarPage = () => {
           </>
         }
         actions={
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: { md: "flex-end" }, gap: 2, maxWidth: 520 }}>
             <CityField value={c.city.id} onChange={c.chooseCity} />
             <TextField select label={t("method")} value={c.method} onChange={(e) => c.chooseMethod(e.target.value)} sx={{ minWidth: 260, maxWidth: "100%" }}>
               {DAWN_METHODS.map((id) => (
                 <MenuItem key={id} value={id}>{t(`methods.${id}`)}</MenuItem>
               ))}
             </TextField>
+            <Button variant="outlined" startIcon={<TvRoundedIcon />} onClick={c.synagogue.show} sx={{ minHeight: 48 }}>
+              {t("zmanim.display")}
+            </Button>
           </Box>
         }
       />
+      <SynagogueDisplay open={c.synagogue.open} onClose={c.synagogue.hide} day={c.synagogue.day} city={c.city} />
       <ShabbatCard shabbat={c.shabbat} city={c.city} method={c.method} />
       {/* The month and, in the same card, the day's study; the day's times are a
           column of their own beside them, and on a phone come after them. */}

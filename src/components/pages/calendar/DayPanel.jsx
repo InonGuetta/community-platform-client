@@ -7,7 +7,7 @@ import { longDateLabel } from "../../../utilities/calendar";
 import { hebrewDateLabel } from "../../../utilities/hebrewCalendar";
 import { formatZman } from "../../../utilities/zmanim";
 import { RADIUS } from "../../../theme/tokens";
-import { holidayLabel, holidayTone, parashaLabel } from "./calendarText";
+import { holidayLabel, holidayTone, parashaLabel, zmanNote } from "./calendarText";
 
 const Row = ({ name, note, at, roundUp, city, next = null, strong = false }) => (
   <Box
@@ -53,12 +53,6 @@ const DayPanel = ({ day, city }) => {
     if (b.byDawn) return t("boundaries.byDawnNote", { context: day.method });
     return t(`boundaries.notes.${b.id}`, { context: day.method, defaultValue: "" });
   };
-  const zmanNote = (z) => {
-    if (z.at == null) return t("zmanim.notReached");
-    // Abroad a city is taken at sea level, so "by the city's height" is not said.
-    if (day.abroad && (z.id === "sunrise" || z.id === "sunset")) return "";
-    return t(`zmanim.notes.${z.id}`, { context: day.method, defaultValue: "" });
-  };
 
   return (
     <SectionCard title={hebrewDateLabel(day.iso)}>
@@ -94,7 +88,7 @@ const DayPanel = ({ day, city }) => {
             <Row
               key={z.id}
               name={t(`zmanim.names.${z.id}`)}
-              note={zmanNote(z)}
+              note={zmanNote(t, z, day)}
               at={z.at}
               roundUp={z.roundUp}
               city={city}

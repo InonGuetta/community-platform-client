@@ -261,6 +261,8 @@
   },
   "zmanim": {
     "title": "Horarios del día",
+    "display": "Vista de sinagoga",
+    "exitDisplay": "Salir de la vista",
     "next": "Próximo",
     "names": {
       "alot90": "Alba",

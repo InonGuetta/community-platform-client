@@ -6,6 +6,7 @@ import { dailyStudyOn } from "../../../utilities/dailyStudy";
 import { addDays } from "../../../utilities/hebrewCalendar";
 import { holidaysOn, isShabbat } from "../../../utilities/jewishHolidays";
 import { parashaOn } from "../../../utilities/parasha";
+import { useSynagogueDisplay } from "./useSynagogueDisplay";
 import { boundariesOn, cityById, isAbroad, methodById, shabbatOf, sunset, todayIn, zmanimFor } from "../../../utilities/zmanim";
 
 // How far the calendar goes. The end is not a round number on purpose: browsers
@@ -124,7 +125,13 @@ export const useCalendarPageController = () => {
     setShown(CALENDAR_SYSTEMS[next].viewOf(anchor));
   };
 
-  const zmanim = zmanimFor(selected, city, method);
+  const synagogue = useSynagogueDisplay();
+
+  // A day's times, and which of them is next when the day is today.
+  const timesOf = (iso) => {
+    const zmanim = zmanimFor(iso, city, method);
+    return { iso, zmanim, method, abroad, nextId: iso === today ? zmanim.find((z) => z.at > now)?.id ?? null : null };
+  };
   const shabbat = shabbatOf(today, city, method);
 
   return {
@@ -155,17 +162,15 @@ export const useCalendarPageController = () => {
       selectDay,
       city,
     },
-    study: dailyStudyOn(selected, abroad),
+    study: dailyStudyOn(selected),
+    // Always today's, whichever day is chosen: it hangs on a wall.
+    synagogue: { ...synagogue, day: timesOf(today) },
     day: {
-      iso: selected,
+      ...timesOf(selected),
       isToday: selected === today,
       holidays: holidaysOn(selected, abroad),
       parasha: parashaOn(selected, abroad),
       boundaries: boundariesOn(selected, city, method),
-      zmanim,
-      method,
-      abroad,
-      nextId: selected === today ? zmanim.find((z) => z.at > now)?.id ?? null : null,
     },
   };
 };

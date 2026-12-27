@@ -9,10 +9,11 @@ import { rememberReturnTo } from "../../../utilities/returnTo";
 import { notify } from "../../../store/slicesAndThunks/snackbarSlice";
 import i18n from "../../../i18n/i18n";
 
-// Rendered instead of the page while fetchMe is still in flight. It used to be
+// Rendered instead of the page while fetchMe is still in flight, and by App
+// while a page's own file is on its way (src/pages.js). It used to be
 // `null`, which is a blank white screen for the length of a round trip — on a
 // slow connection that reads as a broken app rather than a loading one.
-const AuthPending = () => (
+export const PagePending = () => (
   <Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
     <CircularProgress />
   </Box>
@@ -40,7 +41,7 @@ const ProtectedRoute = ({ children, allowedRoles, offlineOk = false }) => {
 
   // Auth check still in progress: don't decide routing yet, or we may
   // bounce a valid (admin) user before their role has loaded.
-  if (!initialized) return <AuthPending />;
+  if (!initialized) return <PagePending />;
 
   // The server could not be asked who this is — no network, most likely. The
   // sign-in form could not reach it either, so the reader goes to what works

@@ -26,10 +26,10 @@ const INDEX_HTML = `<!doctype html><html><head>
 <link rel="manifest" href="/manifest.webmanifest" />
 </head><body><div id="root"></div></body></html>`;
 
-const loadWorker = ({ online = true, html = INDEX_HTML } = {}) => {
+const loadWorker = ({ online = true, html = INDEX_HTML, files = null } = {}) => {
   const listeners = {};
   const caches = fakeCaches();
-  const network = { online, html, requests: [] };
+  const network = { online, html, files, requests: [] };
   const fetch = vi.fn(async (input) => {
     const url = typeof input === "string" ? input : input.url;
     network.requests.push(url);
@@ -38,6 +38,7 @@ const loadWorker = ({ online = true, html = INDEX_HTML } = {}) => {
     if (pathname === "/index.html" || pathname === "/" || !pathname.includes(".")) {
       return new Response(network.html, { headers: { "Content-Type": "text/html" } });
     }
+    if (pathname === "/app-files.json" && network.files) return new Response(JSON.stringify(network.files));
     return new Response(`body of ${pathname}`);
   });
   const self = {
@@ -110,6 +111,35 @@ describe("installing", () => {
     // The stylesheet did not change, so it was neither dropped nor fetched again.
     expect(kept).toContain("/assets/index-def456.css");
     expect(sw.network.requests.filter((u) => u.endsWith("index-def456.css"))).toHaveLength(1);
+  });
+
+  // Each page is a file of its own that index.html does not name (src/pages.js).
+  const NAMED = ["/assets/index-abc123.js", "/assets/index-def456.css"];
+
+  it("keeps every page's file, so a page never visited opens with no network", async () => {
+    const pages = [...NAMED, "/assets/DownloadsPage-1.js"];
+    const sw = loadWorker({ files: { pages, all: [...pages, "/assets/PdfViewer-2.js"] } });
+    await sw.install();
+    const kept = await shellPaths(sw.caches);
+    expect(kept).toContain("/assets/DownloadsPage-1.js");
+    // Heavy and used by few: kept only once it has been used.
+    expect(kept).not.toContain("/assets/PdfViewer-2.js");
+  });
+
+  it("does not drop a file of this build that was used once", async () => {
+    const sw = loadWorker({ files: { pages: NAMED, all: [...NAMED, "/assets/PdfViewer-2.js"] } });
+    await sw.install();
+    await sw.request("/assets/PdfViewer-2.js");
+    await sw.request("/archive", { mode: "navigate" });
+    expect(await shellPaths(sw.caches)).toContain("/assets/PdfViewer-2.js");
+  });
+
+  it("ignores a list that belongs to another build", async () => {
+    const sw = loadWorker({ files: { pages: ["/assets/Old-1.js"], all: ["/assets/Old-1.js"] } });
+    await sw.install();
+    const kept = await shellPaths(sw.caches);
+    expect(kept).toContain("/assets/index-abc123.js");
+    expect(kept).not.toContain("/assets/Old-1.js");
   });
 
   it("leaves the saved lessons alone when it activates", async () => {

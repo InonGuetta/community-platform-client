@@ -24,7 +24,7 @@ import { AuthTabs } from "./AuthParts";
 
 // The photo is a washed sepia on its own: warmed and deepened, and darkened
 // most where the white words sit, so the edges keep the mockup's warm light.
-const PHOTO = 'url("/images/entry_image.png")';
+const PHOTO = 'url("/images/entry_image.webp")';
 const PHOTO_FILTER = "saturate(1.45) contrast(1.12) brightness(.92)";
 const SHADE = "radial-gradient(ellipse 70% 55% at 50% 50%, rgba(35, 22, 8, .55) 0%, rgba(35, 22, 8, .28) 60%, rgba(35, 22, 8, .12) 100%)";
 const ON_PHOTO = "0 2px 14px rgba(0, 0, 0, .45)";

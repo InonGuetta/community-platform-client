@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { Suspense, useEffect, useState, useMemo } from "react";
 import { Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ThemeProvider, CssBaseline, Box, GlobalStyles } from "@mui/material";
@@ -17,38 +17,15 @@ import { AdminViewContext, readAdminView, saveAdminView } from "./components/lay
 import PendingRoleBanner from "./components/layout/navbar/PendingRoleBanner";
 import GlobalSnackbar from "./components/features/Notification/GlobalSnackbar";
 import WelcomeAvatarDialog from "./components/features/Avatar/WelcomeAvatarDialog";
-import ProtectedRoute from "./components/pages/auth/ProtectedRoute";
-import SignIn from "./components/pages/auth/SignIn";
-import SignUp from "./components/pages/auth/SignUp";
-import GoogleCallback from "./components/pages/auth/GoogleCallback";
-import ForgotPassword from "./components/pages/auth/ForgotPassword";
-import ResetPassword from "./components/pages/auth/ResetPassword";
-import VerifyEmail from "./components/pages/auth/VerifyEmail";
-import Unsubscribe from "./components/pages/auth/Unsubscribe";
-import { AuthShell } from "./components/pages/auth/AuthLayout";
-import ProfilePage from "./components/pages/profile/ProfilePage";
-import ArchivePage from "./components/pages/archive/ArchivePage";
-import MediaViewPage from "./components/pages/mediaView/MediaViewPage";
-import SessionsPage from "./components/pages/sessions/SessionsPage";
-import SessionRoom from "./components/pages/sessions/SessionRoom";
-import UsersPage from "./components/pages/users/UsersPage";
-import CoursesPage from "./components/pages/courses/CoursesPage";
-import MyCoursesPage from "./components/pages/courses/MyCoursesPage";
-import AdminDashboard from "./components/pages/admin/AdminDashboard";
-import CalendarPage from "./components/pages/calendar/CalendarPage";
-import DonatePage from "./components/pages/donate/DonatePage";
-import AskArchivePage from "./components/pages/askArchive/AskArchivePage";
-import DonateResultPage from "./components/pages/donate/DonateResultPage";
-import NotebookPage from "./components/pages/notebook/NotebookPage";
-import CollectionPage from "./components/pages/personal/CollectionPage";
-import PlaylistPage from "./components/pages/personal/PlaylistPage";
-import DownloadsPage from "./components/pages/downloads/DownloadsPage";
-import CreatorPage from "./components/pages/creators/CreatorPage";
-import CourseTrackPage from "./components/pages/courses/CourseTrackPage";
-import GuestLessonPage from "./components/pages/guest/GuestLessonPage";
+import ProtectedRoute, { PagePending } from "./components/pages/auth/ProtectedRoute";
+import {
+  SignIn, SignUp, GoogleCallback, ForgotPassword, ResetPassword, VerifyEmail, Unsubscribe, AuthShell,
+  ProfilePage, ArchivePage, MediaViewPage, SessionsPage, SessionRoom, UsersPage, CoursesPage, MyCoursesPage,
+  CourseTrackPage, AdminDashboard, CalendarPage, DonatePage, DonateResultPage, AskArchivePage, NotebookPage,
+  CollectionPage, PlaylistPage, DownloadsPage, CreatorPage, GuestLessonPage, usePreloadedPages,
+} from "./pages";
 import { CREATOR_ROUTE } from "./utilities/creatorPage";
 import { NOTEBOOK_SHELF, COLLECTION_SHELVES, SAVED_LIST_ROUTE, DOWNLOADS_SHELF } from "./components/layout/personalShelves";
-import { fetchMe } from "./store/slicesAndThunks/authSlice/authGet";
 import { claimOfflineLessons } from "./store/slicesAndThunks/offlineSlice/offlineGet";
 import { selectUser } from "./store/selectors/authSelectors";
 
@@ -80,22 +57,23 @@ const isGuestPath = (pathname) => pathname.startsWith("/l/");
 // dock would sit over its video controls (D-24).
 const isSessionRoom = (pathname) => /^\/sessions\/[^/]+/.test(pathname);
 
-// Mac-style page transition: each time the route changes, the new page slides
-// in gradually from the side with a fade. Keying off the pathname remounts this
-// wrapper so the CSS animation replays on every navigation.
+// Each time the route changes, the new page settles in from the side with a
+// short fade. Keying off the pathname remounts this wrapper so the CSS animation
+// replays on every navigation.
+//
+// Short on purpose: the page is not readable until it ends, so every
+// millisecond here is waiting — it was 550, with a blur the browser had to
+// repaint on every frame.
 const PageTransition = ({ pathname, children }) => (
   <Box
     key={pathname}
     sx={{
-      // Flowing but snappy: shorter duration, blur clears early so content is
-      // crisp for most of the motion, and a soft decelerating settle at the end.
-      animation: "pageSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) both",
-      willChange: "opacity, transform, filter",
+      animation: "pageSlide 0.18s ease-out both",
+      "@media (prefers-reduced-motion: reduce)": { animation: "none" },
       "@keyframes pageSlide": {
         // RTL: enter from the leading (left) edge to mirror the LTR feel.
-        "0%": { opacity: 0, transform: "translateX(-24px) scale(0.99)", filter: "blur(4px)" },
-        "45%": { opacity: 1, filter: "blur(0px)" },
-        "100%": { opacity: 1, transform: "translateX(0) scale(1)", filter: "blur(0px)" },
+        "0%": { opacity: 0, transform: "translateX(-12px)" },
+        "100%": { opacity: 1, transform: "none" },
       },
     }}
   >
@@ -181,18 +159,14 @@ const App = () => {
   // dock stands on it and every page's foot grows by its height.
   const chrome = useBottomChrome();
 
-  useEffect(() => {
-    // The httpOnly cookie isn't readable from JS, so we always ask the server who we are
-    // on first mount. fetchMe.rejected flips `initialized` true so unauth pages still render.
-    dispatch(fetchMe());
-  }, [dispatch]);
-
   // The lessons saved on this device for listening offline belong to whoever is
   // signed in — or are deleted, when someone else saved them (PRD MOB-2).
   const userId = user?.id;
   useEffect(() => {
     if (userId != null) dispatch(claimOfflineLessons(userId));
   }, [dispatch, userId]);
+
+  usePreloadedPages(user?.role);
 
   return (
     <ColorModeContext.Provider value={colorMode}>
@@ -216,6 +190,7 @@ const App = () => {
             frame down — and its photo with it — on a move between them. */}
         <PageTransition pathname={AUTH_SHELL_PATHS.includes(pathname) ? "auth-shell" : pathname}>
           <ShellColumn on={withShell} width={pageWidthFor(pathname)} dockClearance={withDock} clearance={chrome.clearance}>
+          <Suspense fallback={<PagePending />}>
           <Routes location={location}>
           {/* The pages of the way in share one frame, AuthShell, which holds the
               photo: moving between them changes only the form beside it. */}
@@ -289,6 +264,7 @@ const App = () => {
           <Route path={DOWNLOADS_SHELF.path} element={<ProtectedRoute offlineOk><DownloadsPage /></ProtectedRoute>} />
           <Route path="*" element={<Navigate to="/archive" replace />} />
         </Routes>
+          </Suspense>
           </ShellColumn>
         </PageTransition>
         {withDock && <Dock bottom={chrome.dockBottom} />}

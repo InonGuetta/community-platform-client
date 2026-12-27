@@ -47,6 +47,20 @@ const addIfMissing = async (cache, url) => {
   if (response.ok) await cache.put(url, response);
 };
 
+// The files index.html does not name: each page is one, loaded when it is opened
+// (src/pages.js). app-files.json is written by the build (vite.config.js). A
+// list that is missing, or is another build's — a deploy landing between the two
+// requests — is no list: the shell is then what index.html names, as before.
+const builtFiles = async (named) => {
+  try {
+    const response = await fetch("/app-files.json", { cache: "no-store" });
+    const { pages, all } = await response.json();
+    return named.every((url) => all.includes(url)) ? { pages, all } : { pages: [], all: [] };
+  } catch {
+    return { pages: [], all: [] };
+  }
+};
+
 // The current index.html and everything it names, stored together — the HTML
 // last, so the cache never holds a page whose files are not there yet. Files of
 // older builds are dropped: a name that is no longer referenced is never asked
@@ -55,7 +69,9 @@ const cacheShell = async () => {
   const response = await fetch("/index.html", { cache: "no-store" });
   if (!response.ok) return;
   const html = await response.clone().text();
-  const assets = assetsIn(html);
+  const named = assetsIn(html);
+  const { pages, all } = await builtFiles(named);
+  const assets = [...new Set([...named, ...pages])];
   const cache = await caches.open(SHELL_CACHE);
 
   await Promise.all(assets.map((url) => addIfMissing(cache, url)));
@@ -63,7 +79,7 @@ const cacheShell = async () => {
   await Promise.all(SHELL_STATIC.map((url) => addIfMissing(cache, url).catch(() => {})));
   await cache.put("/index.html", response);
 
-  const keep = new Set(assets);
+  const keep = new Set([...assets, ...all]);
   for (const request of await cache.keys()) {
     const { pathname } = new URL(request.url);
     if (pathname.startsWith("/assets/") && !keep.has(pathname)) await cache.delete(request);

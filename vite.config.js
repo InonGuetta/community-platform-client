@@ -24,6 +24,41 @@ const answerUnavailable = (proxy) => {
   });
 };
 
+// app-files.json, for the service worker (public/sw.js), which can read
+// index.html but cannot see from it the files that are loaded later:
+//   pages — what every page needs, kept so that each opens with no network;
+//   all   — every file of this build, so one used once (the PDF reader) is not
+//           thrown away as belonging to an older build.
+const appFiles = () => ({
+  name: "app-files",
+  apply: "build",
+  generateBundle(_options, bundle) {
+    const chunks = Object.values(bundle).filter((file) => file.type === "chunk");
+    const needed = new Set();
+    const need = (fileName) => {
+      if (needed.has(fileName)) return;
+      needed.add(fileName);
+      bundle[fileName].viteMetadata?.importedCss.forEach((css) => needed.add(css));
+      bundle[fileName].imports.filter((name) => bundle[name]).forEach(need);
+    };
+    // The pages are what the entry loads on demand from components/pages/.
+    const isPage = (name) => /\/components\/pages\//.test(bundle[name]?.facadeModuleId ?? "");
+    for (const entry of chunks.filter((chunk) => chunk.isEntry)) {
+      need(entry.fileName);
+      entry.dynamicImports.filter(isPage).forEach(need);
+    }
+    const url = (name) => `/${name}`;
+    this.emitFile({
+      type: "asset",
+      fileName: "app-files.json",
+      source: JSON.stringify({
+        pages: [...needed].map(url),
+        all: Object.keys(bundle).filter((name) => name.startsWith("assets/")).map(url),
+      }),
+    });
+  },
+});
+
 export default defineConfig({
   // The React Compiler (React 19) memoises components and hooks at build time,
   // so a re-render skips what did not change without a hand-written useMemo /
@@ -33,7 +68,7 @@ export default defineConfig({
   // opts out with a "use no memo" directive and a comment saying why — chiefly
   // one that renders i18next text outside useTranslation's t, which compiled
   // would stay in the old language (../CLAUDE.md, Conventions).
-  plugins: [react({ babel: { plugins: ["babel-plugin-react-compiler"] } })],
+  plugins: [react({ babel: { plugins: ["babel-plugin-react-compiler"] } }), appFiles()],
   // Vitest resolves the app's extensionless imports the same way the dev server
   // does, which plain node cannot.
   //

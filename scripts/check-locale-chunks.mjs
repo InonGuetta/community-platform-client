@@ -13,6 +13,7 @@
 // others), which cannot tell them apart (D-26).
 
 import { readdirSync, readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 
 const DIST = new URL("../dist/", import.meta.url);
 const LOCALES = new URL("../src/locales/", import.meta.url);
@@ -41,6 +42,15 @@ if (entry) {
   for (const lng of OTHERS) if (holds(main, names[lng])) problems.push(`the entry chunk (${entry}) holds ${lng}`);
 }
 
+// And the entry chunk stays small. Every page is a file of its own (src/pages.js);
+// one import of a page from anywhere else puts it — and all it uses — back into
+// the file every visitor downloads first, and nothing else would notice.
+const ENTRY_LIMIT_KB = 400;
+const entryKb = entry ? Math.round(gzipSync(readFileSync(new URL(`assets/${entry}`, DIST))).length / 1024) : 0;
+if (entryKb > ENTRY_LIMIT_KB) {
+  problems.push(`the entry chunk is ${entryKb}KB gzipped, over the ${ENTRY_LIMIT_KB}KB limit — is a page imported outside src/pages.js?`);
+}
+
 for (const lng of OTHERS) {
   const files = assets.filter((f) => holds(read(f), names[lng]));
   if (files.length === 0) problems.push(`no chunk holds ${lng}`);
@@ -54,4 +64,4 @@ if (problems.length) {
   console.error(`Locale chunks:\n  ${problems.join("\n  ")}`);
   process.exit(1);
 }
-console.log(`Locale chunks ok: Hebrew in ${entry}; ${OTHERS.join(", ")} each in their own chunks.`);
+console.log(`Locale chunks ok: Hebrew in ${entry}; ${OTHERS.join(", ")} each in their own chunks. Entry: ${entryKb}KB gzipped.`);

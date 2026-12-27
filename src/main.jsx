@@ -12,7 +12,16 @@ import ErrorBoundary from "./components/features/ErrorBoundary/ErrorBoundary";
 import App from "./App";
 import { registerServiceWorker } from "./utilities/serviceWorker";
 import { initMonitoring, captureError } from "./utilities/monitoring";
+import { fetchMe } from "./store/slicesAndThunks/authSlice/authGet";
+import { preloadPageAt } from "./pages";
 import { startLanguage } from "./i18n/i18n";
+
+// The two things the first screen waits for, asked for together and before React
+// has drawn anything. The httpOnly cookie isn't readable from JS, so who is
+// signed in is always a question for the server; fetchMe.rejected flips
+// `initialized` true, so the pages for a signed-out visitor still render.
+store.dispatch(fetchMe());
+preloadPageAt(window.location.pathname);
 
 // The interface's language: Hebrew renders at once, and a remembered or
 // browser language replaces it as soon as its strings have loaded. If they

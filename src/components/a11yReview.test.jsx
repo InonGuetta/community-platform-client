@@ -41,7 +41,7 @@ describe("names a screen reader can read", () => {
     );
     expect(screen.getByRole("button", { name: "עריכת דנה" })).toBeInTheDocument();
     expect(screen.getByRole("switch", { name: "השבתת דנה" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "פעולות נוספות עבור דנה" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "מחיקת דנה" })).toBeInTheDocument();
   });
 });
 

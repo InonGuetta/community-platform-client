@@ -7,16 +7,8 @@ import Skeleton from "@mui/material/Skeleton";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import Switch from "@mui/material/Switch";
-import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
-import ListItemIcon from "@mui/material/ListItemIcon";
-import ListItemText from "@mui/material/ListItemText";
 import EditIcon from "@mui/icons-material/Edit";
-import LockResetIcon from "@mui/icons-material/LockReset";
 import DeleteIcon from "@mui/icons-material/Delete";
-import MoreVertIcon from "@mui/icons-material/MoreVert";
-import { useState } from "react";
-import { useDirection, menuOrigins } from "../../../../i18n/useDirection";
 import { roleLabels } from "../../../../utilities/constant";
 import { useTranslation } from "react-i18next";
 
@@ -28,52 +20,7 @@ const ACTION_SX = { width: 36, height: 36, color: "text.secondary", "&:hover": {
 const SKELETON_ROWS = 5;
 const SKELETON_COLS = 6;
 
-// Delete is not a neighbour of edit: it lives behind ⋮, and the existing
-// confirmation dialog still stands between the click and the deletion
-// (UI_UX_FIXES 3.13).
-const RowMenu = ({ user, onResetPassword, onDelete, isSelf }) => {
-  const { t } = useTranslation("users");
-  const { end } = useDirection();
-  const [anchor, setAnchor] = useState(null);
-  const name = user.display_name || user.email;
-  // Why the server would refuse a reset, said in the menu instead of after it.
-  const noReset =
-    (isSelf && t("resetPassword.self")) ||
-    (user.is_active === false && t("resetPassword.inactive")) ||
-    (user.has_password === false && t("resetPassword.provider")) ||
-    null;
-  return (
-    <>
-      <IconButton size="small" sx={ACTION_SX} onClick={(e) => setAnchor(e.currentTarget)} aria-label={t("more", { name })} aria-haspopup="menu" aria-expanded={Boolean(anchor)}>
-        <MoreVertIcon fontSize="small" />
-      </IconButton>
-      <Menu anchorEl={anchor} open={Boolean(anchor)} onClose={() => setAnchor(null)} {...menuOrigins(end)}>
-        <MenuItem
-          disabled={Boolean(noReset)}
-          onClick={() => {
-            setAnchor(null);
-            onResetPassword(user);
-          }}
-        >
-          <ListItemIcon sx={{ minWidth: 32 }}><LockResetIcon fontSize="small" /></ListItemIcon>
-          <ListItemText primary={t("resetPassword.action")} secondary={noReset} />
-        </MenuItem>
-        <MenuItem
-          onClick={() => {
-            setAnchor(null);
-            onDelete(user);
-          }}
-          sx={{ color: "surface.danger" }}
-        >
-          <ListItemIcon sx={{ color: "inherit", minWidth: 32 }}><DeleteIcon fontSize="small" /></ListItemIcon>
-          {t("delete", { name })}
-        </MenuItem>
-      </Menu>
-    </>
-  );
-};
-
-const UsersTableContent = ({ users, onEdit, onResetPassword, onDelete, onToggleActive, canToggleActive = false, currentUserId, loading = false }) => {
+const UsersTableContent = ({ users, onEdit, onDelete, onToggleActive, canToggleActive = false, currentUserId, loading = false }) => {
   "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation("users");
   return (
@@ -131,7 +78,8 @@ const UsersTableContent = ({ users, onEdit, onResetPassword, onDelete, onToggleA
           {/* Named after the person: a row of bare icons reads "button, button,
               button" to a screen reader (PRD MOB-7 review). */}
           <IconButton size="small" sx={ACTION_SX} onClick={() => onEdit(user)} aria-label={t("edit", { name: user.display_name || user.email })}><EditIcon fontSize="small" /></IconButton>
-          <RowMenu user={user} onResetPassword={onResetPassword} onDelete={onDelete} isSelf={user.id === currentUserId} />
+          {/* The existing confirmation dialog stands between this click and the deletion. */}
+          <IconButton size="small" sx={{ ...ACTION_SX, color: "surface.danger" }} onClick={() => onDelete(user)} aria-label={t("delete", { name: user.display_name || user.email })}><DeleteIcon fontSize="small" /></IconButton>
         </TableCell>
       </TableRow>
     )))}

@@ -4,6 +4,8 @@ import Dialog from "@mui/material/Dialog";
 import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
 import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
+import LockResetIcon from "@mui/icons-material/LockReset";
 import UsersHeader from "./componentsUsers/UsersHeader";
 import UsersTable from "./componentsUsers/UsersTable";
 import PendingApprovals from "./componentsUsers/PendingApprovals";
@@ -18,10 +20,20 @@ import { useTranslation } from "react-i18next";
 
 const ROLE_OPTIONS = Object.values(roles);
 
-const UserFormDialog = ({ open, onClose, onSubmit, initial = {} }) => {
+// Why the server would refuse to reset this account's password, or null.
+const resetBlockOf = (user, currentUserId) => {
+  if (user.id === currentUserId) return "self";
+  if (user.role === roles.admin) return "admin";
+  if (user.is_active === false) return "inactive";
+  if (user.has_password === false) return "provider";
+  return null;
+};
+
+const UserFormDialog = ({ open, onClose, onSubmit, onResetPassword, currentUserId, initial = {} }) => {
   "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation(["users", "common"]);
   const [form, setForm] = useState({ email: initial.email || "", password: "", displayName: initial.display_name || "", role: initial.role || "student" });
+  const resetBlock = initial.id ? resetBlockOf(initial, currentUserId) : null;
   const set = (k) => (e) => setForm((p) => ({ ...p, [k]: e.target.value }));
 
   return (
@@ -35,6 +47,16 @@ const UserFormDialog = ({ open, onClose, onSubmit, initial = {} }) => {
           <TextField label={t("form.role")} value={form.role} onChange={set("role")} select fullWidth>
             {ROLE_OPTIONS.map((r) => <MenuItem key={r} value={r}>{roleLabels[r] || r}</MenuItem>)}
           </TextField>
+          {initial.id && (
+            <Box>
+              <Button variant="outlined" startIcon={<LockResetIcon />} disabled={Boolean(resetBlock)} onClick={() => onResetPassword(initial)}>
+                {t("resetPassword.action")}
+              </Button>
+              {resetBlock && (
+                <Typography variant="body2" color="text.secondary" sx={{ marginBlockStart: 0.5 }}>{t(`resetPassword.${resetBlock}`)}</Typography>
+              )}
+            </Box>
+          )}
         </Box>
       </DialogContent>
       <DialogActions>
@@ -74,7 +96,6 @@ const UsersPage = () => {
       <UsersTable
         users={filteredUsers}
         onEdit={setEditUser}
-        onResetPassword={setResetUser}
         onDelete={handleDeleteClick}
         onToggleActive={handleToggleActive}
         canToggleActive={isAdmin}
@@ -84,9 +105,10 @@ const UsersPage = () => {
 
       <UserFormDialog open={isCreateOpen} onClose={() => setIsCreateOpen(false)} onSubmit={handleCreateUser} />
       {editUser && (
-        <UserFormDialog open={!!editUser} onClose={() => setEditUser(null)} onSubmit={handleUpdateUser} initial={editUser} />
+        <UserFormDialog open={!!editUser} onClose={() => setEditUser(null)} onSubmit={handleUpdateUser} onResetPassword={setResetUser} currentUserId={currentUserId} initial={editUser} />
       )}
 
+      {/* Opens over the edit form, which keeps whatever was typed in it. */}
       {resetUser && <ResetPasswordDialog user={resetUser} onClose={() => setResetUser(null)} />}
 
       <ConfirmingDeletionDialog

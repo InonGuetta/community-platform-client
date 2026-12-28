@@ -27,6 +27,7 @@
     "linkNotSent": "The email was not sent. Try again, or set a new password.",
     "failed": "The password could not be reset",
     "self": "Change your own password on your account page",
+    "admin": "Another admin's password cannot be reset",
     "inactive": "The account is inactive",
     "provider": "The account signs in with Google, Apple or LinkedIn"
   },
@@ -57,6 +58,5 @@
     "status": "Status",
     "actions": "Actions"
   },
-  "phoneMasked": "Verified phone: {{phone}}",
-  "more": "More actions for {{name}}"
+  "phoneMasked": "Verified phone: {{phone}}"
 }

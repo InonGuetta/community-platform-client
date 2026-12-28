@@ -27,6 +27,7 @@
     "linkNotSent": "L'e-mail n'a pas été envoyé. Réessayez ou définissez un nouveau mot de passe.",
     "failed": "La réinitialisation du mot de passe a échoué",
     "self": "Modifiez votre propre mot de passe sur la page de votre compte",
+    "admin": "Le mot de passe d'un autre administrateur ne peut pas être réinitialisé",
     "inactive": "Le compte est inactif",
     "provider": "Le compte se connecte avec Google, Apple ou LinkedIn"
   },
@@ -57,6 +58,5 @@
     "status": "Statut",
     "actions": "Actions"
   },
-  "phoneMasked": "Téléphone vérifié : {{phone}}",
-  "more": "Plus d’actions pour {{name}}"
+  "phoneMasked": "Téléphone vérifié : {{phone}}"
 }

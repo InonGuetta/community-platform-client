@@ -27,6 +27,7 @@
     "linkNotSent": "El correo no se envió. Inténtalo de nuevo o establece una contraseña nueva.",
     "failed": "No se pudo restablecer la contraseña",
     "self": "Cambia tu propia contraseña en la página de tu cuenta",
+    "admin": "No se puede restablecer la contraseña de otro administrador",
     "inactive": "La cuenta está inactiva",
     "provider": "La cuenta inicia sesión con Google, Apple o LinkedIn"
   },
@@ -57,6 +58,5 @@
     "status": "Estado",
     "actions": "Acciones"
   },
-  "phoneMasked": "Teléfono verificado: {{phone}}",
-  "more": "Más acciones para {{name}}"
+  "phoneMasked": "Teléfono verificado: {{phone}}"
 }

@@ -10,7 +10,7 @@ import uiReducer from "../../../store/slicesAndThunks/uiSlice";
 import { usersApi } from "../../../api/usersApi";
 import UsersPage from "./UsersPage";
 
-// An admin resetting a member's password from the row's menu, by either way.
+// An admin resetting a member's password from the edit form, by either way.
 
 vi.mock("../../../api/usersApi", () => ({
   usersApi: { getAll: vi.fn(), update: vi.fn(), setPassword: vi.fn(), sendResetLink: vi.fn() },
@@ -18,6 +18,7 @@ vi.mock("../../../api/usersApi", () => ({
 
 const ADMIN = { id: 1, email: "admin@example.com", display_name: "מנהל", role: "admin", is_active: true, has_password: true };
 const MEMBER = { id: 5, email: "dana@example.com", display_name: "דנה", role: "student", is_active: true, has_password: true };
+const OTHER_ADMIN = { ...MEMBER, id: 8, email: "a2@example.com", display_name: "אבי", role: "admin" };
 const PROVIDER = { ...MEMBER, id: 6, email: "g@example.com", display_name: "גיל", has_password: false };
 const INACTIVE = { ...MEMBER, id: 7, email: "n@example.com", display_name: "נועם", is_active: false };
 
@@ -28,18 +29,18 @@ const setUp = async () => {
   await screen.findByText("דנה");
   return userEvent.setup();
 };
-const openMenu = async (user, name) => {
-  await user.click(screen.getByRole("button", { name: `פעולות נוספות עבור ${name}` }));
-  return screen.findByRole("menuitem", { name: /איפוס סיסמה/ });
+const openEdit = async (user, name) => {
+  await user.click(screen.getByRole("button", { name: `עריכת ${name}` }));
+  return within(await screen.findByRole("dialog", { name: "עריכת משתמש" }));
 };
 const openDialog = async (user) => {
-  await user.click(await openMenu(user, "דנה"));
-  return within(await screen.findByRole("dialog"));
+  await user.click((await openEdit(user, "דנה")).getByRole("button", { name: "איפוס סיסמה" }));
+  return within(await screen.findByRole("dialog", { name: /איפוס סיסמה/ }));
 };
 
 beforeEach(() => {
   vi.clearAllMocks();
-  usersApi.getAll.mockResolvedValue([ADMIN, MEMBER, PROVIDER, INACTIVE]);
+  usersApi.getAll.mockResolvedValue([ADMIN, OTHER_ADMIN, MEMBER, PROVIDER, INACTIVE]);
   usersApi.setPassword.mockResolvedValue({ id: 5 });
   usersApi.sendResetLink.mockResolvedValue({ id: 5, sent: true });
 });
@@ -89,13 +90,14 @@ it("says why the server refused", async () => {
 
 it.each([
   ["מנהל", "את הסיסמה שלך מחליפים בעמוד החשבון"],
+  ["אבי", "לא ניתן לאפס סיסמה של אדמין אחר"],
   ["גיל", "החשבון נכנס דרך Google, Apple או LinkedIn"],
   ["נועם", "החשבון לא פעיל"],
 ])("offers no reset for %s, with the reason", async (name, reason) => {
   const user = await setUp();
-  const item = await openMenu(user, name);
-  expect(item.getAttribute("aria-disabled")).toBe("true");
-  expect(within(item).getByText(reason)).toBeTruthy();
+  const form = await openEdit(user, name);
+  expect(form.getByRole("button", { name: "איפוס סיסמה" }).disabled).toBe(true);
+  expect(form.getByText(reason)).toBeTruthy();
 });
 
 // The update answers with part of the row; the rest must stay, or a
@@ -104,6 +106,12 @@ it("keeps what an update does not return", async () => {
   usersApi.update.mockResolvedValue({ id: 6, email: "g@example.com", display_name: "גיל", role: "student", is_active: true });
   const user = await setUp();
   await user.click(screen.getByRole("switch", { name: "השבתת גיל" }));
-  const item = await openMenu(user, "גיל");
-  expect(item.getAttribute("aria-disabled")).toBe("true");
+  const form = await openEdit(user, "גיל");
+  expect(form.getByRole("button", { name: "איפוס סיסמה" }).disabled).toBe(true);
+});
+
+it("has a pencil and a bin on each row, and no menu", async () => {
+  await setUp();
+  const row = within(screen.getByText("דנה").closest("tr"));
+  expect(row.getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["עריכת דנה", "מחיקת דנה"]);
 });

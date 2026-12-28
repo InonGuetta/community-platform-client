@@ -21,6 +21,7 @@ const useUsersPageController = () => {
   const [search, setSearch] = useState("");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editUser, setEditUser] = useState(null);
+  const [resetUser, setResetUser] = useState(null);
 
   useEffect(() => {
     dispatch(fetchAllUsers());
@@ -71,6 +72,7 @@ const useUsersPageController = () => {
     isAdmin, currentUserId: currentUser?.id,
     isCreateOpen, setIsCreateOpen,
     editUser, setEditUser,
+    resetUser, setResetUser,
     isDeleteOpen, itemToDelete,
     handleCreateUser, handleUpdateUser, handleToggleActive,
     handleDeleteClick, handleDeleteConfirm,

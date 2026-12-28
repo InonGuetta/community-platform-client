@@ -7,6 +7,7 @@ import Button from "@mui/material/Button";
 import UsersHeader from "./componentsUsers/UsersHeader";
 import UsersTable from "./componentsUsers/UsersTable";
 import PendingApprovals from "./componentsUsers/PendingApprovals";
+import ResetPasswordDialog from "./componentsUsers/ResetPasswordDialog";
 import ConfirmingDeletionDialog from "../../features/ConfirmingDeletionDialog/ConfirmingDeletionDialog";
 import DialogTitle from "../../features/Dialogs/DialogTitle";
 import DialogContent from "../../features/Dialogs/DialogContent";
@@ -50,6 +51,7 @@ const UsersPage = () => {
     isAdmin, currentUserId,
     isCreateOpen, setIsCreateOpen,
     editUser, setEditUser,
+    resetUser, setResetUser,
     isDeleteOpen, itemToDelete,
     handleCreateUser, handleUpdateUser, handleToggleActive,
     handleDeleteClick, handleDeleteConfirm,
@@ -72,6 +74,7 @@ const UsersPage = () => {
       <UsersTable
         users={filteredUsers}
         onEdit={setEditUser}
+        onResetPassword={setResetUser}
         onDelete={handleDeleteClick}
         onToggleActive={handleToggleActive}
         canToggleActive={isAdmin}
@@ -83,6 +86,8 @@ const UsersPage = () => {
       {editUser && (
         <UserFormDialog open={!!editUser} onClose={() => setEditUser(null)} onSubmit={handleUpdateUser} initial={editUser} />
       )}
+
+      {resetUser && <ResetPasswordDialog user={resetUser} onClose={() => setResetUser(null)} />}
 
       <ConfirmingDeletionDialog
         open={isDeleteOpen}

@@ -5,7 +5,7 @@ import { updateUser } from "./usersPut";
 import { deleteUser } from "./usersDelete";
 import { statuses } from "../../../utilities/constant";
 
-// The decision endpoints return only the columns they touched, so the stored row
+// The update and decision endpoints return only the columns they touched, so the stored row
 // is MERGED rather than replaced: overwriting would drop is_active, avatar_url
 // and created_at from the table the moment somebody was approved.
 const replaceUser = (state, action) => {
@@ -30,10 +30,7 @@ const usersSlice = createSlice({
 
       .addCase(createUser.fulfilled, (state, action) => { state.items.unshift(action.payload); })
 
-      .addCase(updateUser.fulfilled, (state, action) => {
-        const idx = state.items.findIndex((u) => u.id === action.payload.id);
-        if (idx !== -1) state.items[idx] = action.payload;
-      })
+      .addCase(updateUser.fulfilled, replaceUser)
 
       .addCase(deleteUser.fulfilled, (state, action) => {
         state.items = state.items.filter((u) => u.id !== action.payload.id);

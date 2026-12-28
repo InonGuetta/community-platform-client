@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 // Column headings, worded per language (users:headers.<key>).
 const HEADERS = ["id", "name", "email", "role", "status", "actions"];
 
-const UsersTable = ({ users, onEdit, onDelete, onToggleActive, canToggleActive = false, currentUserId, loading = false }) => {
+const UsersTable = ({ users, onEdit, onResetPassword, onDelete, onToggleActive, canToggleActive = false, currentUserId, loading = false }) => {
   const { t } = useTranslation("users");
   return (
     // minWidth keeps the columns readable; the card scrolls the table
@@ -24,6 +24,7 @@ const UsersTable = ({ users, onEdit, onDelete, onToggleActive, canToggleActive =
       <UsersTableContent
         users={users}
         onEdit={onEdit}
+        onResetPassword={onResetPassword}
         onDelete={onDelete}
         onToggleActive={onToggleActive}
         canToggleActive={canToggleActive}

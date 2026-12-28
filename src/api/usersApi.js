@@ -16,6 +16,12 @@ export const usersApi = {
     await axiosInstance.delete(`/users/delete-user/${id}`);
   },
 
+  // A member's way back in: a new password the admin hands over, or the reset
+  // link by mail — answered with `sent`, false when the mail did not go out.
+  setPassword: async (id, password) => (await axiosInstance.put(`/users/${id}/password`, { password })).data,
+
+  sendResetLink: async (id) => (await axiosInstance.post(`/users/${id}/reset-link`)).data,
+
   // ── Role approval ─────────────────────────────────────────────────────────
   //
   // Admin-only, like everything else in this file — routersUsers guards the

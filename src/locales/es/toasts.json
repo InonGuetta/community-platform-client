@@ -21,7 +21,7 @@
     "courses/delete": "El curso se eliminó",
     "courses/enroll": "El alumno se añadió al curso",
     "courses/unenroll": "El alumno se quitó del curso",
-    "courses/createJoinCode": "Se creó un nuevo código de acceso. El código anterior ya no funciona",
+    "courses/createJoinCode": "Se creó un código de acceso",
     "courses/removeJoinCode": "Se desactivó el acceso por código",
     "courses/cancelJoinRequest": "Solicitud cancelada",
     "avatar/upload": "Foto de perfil actualizada",

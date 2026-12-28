@@ -9,7 +9,8 @@ import { messageForError } from "../../../utilities/apiError";
 import { selectUser } from "../../../store/selectors/authSelectors";
 import { isPrivileged } from "../../../utilities/permissions";
 import { fetchAllCourses } from "../../../store/slicesAndThunks/coursesSlice/coursesGet";
-import { selectAssignableCourses } from "../../../store/selectors/coursesSelectors";
+import { statuses } from "../../../utilities/constant";
+import { selectAssignableCourses, selectCoursesStatus } from "../../../store/selectors/coursesSelectors";
 import { useTranslation } from "react-i18next";
 
 const useSessionsPageController = () => {
@@ -23,6 +24,7 @@ const useSessionsPageController = () => {
   // The courses a session may be held for (PRD D8) — the same list, and the
   // same rule, as filing a lesson: the server refuses any other.
   const courses = useSelector(selectAssignableCourses);
+  const coursesStatus = useSelector(selectCoursesStatus);
 
   // Only when the dialog opens, like the upload dialog: the sessions list
   // itself has no use for the courses.
@@ -84,6 +86,8 @@ const useSessionsPageController = () => {
     canCreate,
     isHost,
     courses,
+    // Until the list is read, whether there is a course to choose is unknown.
+    coursesLoading: coursesStatus === statuses.loading && courses.length === 0,
     createDialogOpen,
     setCreateDialogOpen,
     handleJoinRoom,

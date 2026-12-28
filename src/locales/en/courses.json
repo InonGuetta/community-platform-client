@@ -70,7 +70,12 @@
     "lessonLabel": "Lesson {{n}}: {{title}}",
     "lastActive": "Last active {{date}}",
     "neverListened": "Hasn't listened yet",
-    "exportFailed": "Exporting the report failed"
+    "exportFailed": "Exporting the report failed",
+    "filter": "Which students to show",
+    "everybody": "Everyone",
+    "stuck": "Stuck ({{n}})",
+    "stuckMeans": "Students who have not listened for {{days}} days and still have lessons to finish.",
+    "nobodyStuck": "Nobody is stuck: everyone listened in the last {{days}} days or has finished."
   },
   "roster": {
     "typeMore": "Type at least two letters to search",
@@ -78,7 +83,10 @@
     "search": "Search for a user to add to the course",
     "add": "Add",
     "export": "Export to CSV",
-    "empty": "No students are enrolled in this course."
+    "empty": "No students are enrolled in this course.",
+    "open": "Open the list",
+    "close": "Close the list",
+    "clear": "Clear"
   },
   "joinCode": {
     "closed": "The course is closed, so nobody can join it with a code. Joining works again if the course is reopened.",
@@ -99,7 +107,10 @@
     "codeCopied": "Code copied",
     "linkCopied": "Link copied",
     "copyFailed": "Copying did not work. You can select it and copy it by hand.",
-    "copyLink": "Copy the join link"
+    "copyLink": "Copy the join link",
+    "removeWarning": "The code will stop working immediately, even for those who already have it. Requests already sent remain, and you can create a new code at any time.",
+    "rejectTitle": "Refuse the request",
+    "rejectQuestion": "Refuse the request from <strong>{{student}}</strong>? They are told right away. They can ask again with the code."
   },
   "join": {
     "title": "Join a course",
@@ -114,7 +125,7 @@
   },
   "myStudents": {
     "title": "My students",
-    "empty": "No students are enrolled in your courses yet. You can add students from any course below."
+    "empty": "No students are enrolled in your courses yet. You can add students from any of the courses."
   },
   "track": {
     "closed": "This course is closed. You can keep listening to its lessons, and your progress is saved.",
@@ -135,7 +146,12 @@
     "start": "Start: {{title}}",
     "arrangeHint": "Drag a lesson to change the order, or select it and move it with the arrows. Students see the course in this order.",
     "empty": "There are no lessons in the course yet.",
-    "reorderFailed": "Saving the lesson order failed. The previous order was restored."
+    "reorderFailed": "Saving the lesson order failed. The previous order was restored.",
+    "notFound": "This course was not found. It may have been deleted.",
+    "lessons": "Lessons",
+    "addLesson": "Add a lesson",
+    "students": "Students",
+    "studentsFailed": "The course's students can't be loaded right now."
   },
   "mine": {
     "title": "My courses",
@@ -153,5 +169,55 @@
     "teachingFailed": "The courses you teach can't be loaded right now.",
     "createdFor": "The course was created and assigned to {{lecturer}}",
     "createdUnassigned": "The course was created without a lecturer. It is under \"Manage courses\""
+  },
+  "removeLesson": {
+    "title": "Take out of the course",
+    "of": "Take {{title}} out of the course",
+    "confirm": "Take out",
+    "question": "Take <strong>{{title}}</strong> out of the course? The lesson is not deleted, but it goes back to a draft: only whoever uploaded it and the site's admins will see it, until it is published again.",
+    "done": "The lesson was taken out of the course and is a draft again",
+    "failed": "Taking the lesson out of the course failed"
+  },
+  "steps": {
+    "title": "First steps for this course",
+    "done": "Done",
+    "lesson": {
+      "title": "Add a lesson",
+      "text": "A recording, a video or a book. Students see it once it is published.",
+      "action": "Add a lesson"
+    },
+    "student": {
+      "title": "Add a student",
+      "text": "Search for a user by name and add them to the course.",
+      "action": "To the students"
+    },
+    "code": {
+      "title": "Create a join code",
+      "text": "Optional. With a code, students ask to join by themselves.",
+      "action": "Create a code"
+    }
+  },
+  "announce": {
+    "title": "Message the students",
+    "intro_one": "One student will receive the message, in their notifications and by email. It cannot be answered on the site.",
+    "intro_other": "{{count}} students will receive the message, in their notifications and by email. It cannot be answered on the site.",
+    "message": "Message",
+    "length": "{{used}} of {{max}} characters",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent_one": "The message was sent to one student",
+    "sent_other": "The message was sent to {{count}} students",
+    "failed": "The message was not sent. You can try again."
+  },
+  "find": {
+    "search": "Search for a course or a lecturer",
+    "show": "Which courses to show",
+    "all": "All",
+    "open": "Open",
+    "closed": "Closed",
+    "waiting": "With requests",
+    "none": "No courses match.",
+    "oldRequest_one": "A request has waited a day",
+    "oldRequest_other": "A request has waited {{count}} days"
   }
 }

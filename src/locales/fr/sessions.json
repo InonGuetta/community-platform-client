@@ -15,17 +15,18 @@
     "name": "Titre",
     "type": "Type",
     "maxParticipants": "Nombre maximal de participants",
-    "course": "Cours",
+    "course": "Qui est notifié",
     "courseNotified": "Les élèves du cours seront notifiés",
     "allNotified": "Les élèves de tous vos cours seront notifiés",
-    "noCourse": "Sans cours",
     "when": "Quand",
     "scheduleSubmit": "Programmer la séance",
     "createStart": "Créer et commencer",
     "pastTime": "Cette date est déjà passée",
     "namePlaceholder": "Facultatif. Sans titre, la séance s’affiche comme « {{name}} »",
     "now": "Maintenant",
-    "later": "Plus tard"
+    "later": "Plus tard",
+    "choose": "À choisir",
+    "allStudents": "Tous mes élèves"
   },
   "notices": {
     "cannotJoin": "Impossible de rejoindre la séance",

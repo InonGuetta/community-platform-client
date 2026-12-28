@@ -15,17 +15,18 @@
     "name": "Título",
     "type": "Tipo",
     "maxParticipants": "Número máximo de participantes",
-    "course": "Curso",
+    "course": "Quién recibe la notificación",
     "courseNotified": "Los alumnos del curso recibirán una notificación",
     "allNotified": "Los alumnos de todos tus cursos recibirán una notificación",
-    "noCourse": "Sin curso",
     "when": "Cuándo",
     "scheduleSubmit": "Programar la sesión",
     "createStart": "Crear y empezar",
     "pastTime": "Esa hora ya pasó",
     "namePlaceholder": "Opcional. Sin título, la sesión aparecerá como «{{name}}»",
     "now": "Ahora",
-    "later": "Más adelante"
+    "later": "Más adelante",
+    "choose": "Elige",
+    "allStudents": "Todos mis alumnos"
   },
   "notices": {
     "cannotJoin": "No es posible unirse a la sesión",

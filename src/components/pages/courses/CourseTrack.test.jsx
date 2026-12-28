@@ -4,6 +4,10 @@ import { render, screen, waitFor, act, fireEvent } from "@testing-library/react"
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
+import authReducer from "../../../store/slicesAndThunks/authSlice/authSlice";
+import coursesReducer from "../../../store/slicesAndThunks/coursesSlice/coursesSlice";
+import usersReducer from "../../../store/slicesAndThunks/usersSlice/usersSlice";
+import uiReducer from "../../../store/slicesAndThunks/uiSlice";
 import notificationReducer from "../../../store/slicesAndThunks/snackbarSlice";
 import { coursesApi } from "../../../api/coursesApi";
 import CourseTrackPage from "./CourseTrackPage";
@@ -14,7 +18,11 @@ import { lessonStatus, progressText, placeInTrack, nextAfter, trackPath } from "
 // replaced.
 
 vi.mock("../../../api/coursesApi", () => ({
-  coursesApi: { getLessons: vi.fn(), reorderLessons: vi.fn(), getReport: vi.fn() },
+  coursesApi: {
+    getLessons: vi.fn(), reorderLessons: vi.fn(), getReport: vi.fn(),
+    // Running the course from its page: see CourseHub.test.jsx.
+    getAll: vi.fn(), getStudents: vi.fn(), getJoinRequests: vi.fn(),
+  },
 }));
 
 const LESSONS = [
@@ -32,7 +40,9 @@ const TRACK = (over = {}) => ({
 });
 
 const Address = () => <div data-testid="where">{useLocation().pathname}</div>;
-const store = () => configureStore({ reducer: { notification: notificationReducer } });
+const store = () => configureStore({
+  reducer: { auth: authReducer, courses: coursesReducer, users: usersReducer, ui: uiReducer, notification: notificationReducer },
+});
 
 const renderTrack = () =>
   render(
@@ -59,6 +69,9 @@ const REPORT = {
 beforeEach(() => {
   vi.clearAllMocks();
   coursesApi.getReport.mockResolvedValue(REPORT);
+  coursesApi.getAll.mockResolvedValue([]);
+  coursesApi.getStudents.mockResolvedValue([]);
+  coursesApi.getJoinRequests.mockResolvedValue([]);
 });
 
 describe("the words and the arithmetic", () => {

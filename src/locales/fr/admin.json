@@ -138,5 +138,14 @@
     "messages": "Messages",
     "segments": "Segments",
     "failed": "Échecs"
+  },
+  "courses": {
+    "title": "Cours à suivre",
+    "none": "Chaque cours a un enseignant et des leçons, et aucune demande d'inscription n'attend depuis longtemps.",
+    "loadFailed": "Impossible de charger l'état des cours.",
+    "noLecturer": "Sans enseignant",
+    "noLessons": "Sans leçons",
+    "oldRequests_one": "Une demande attend depuis un jour",
+    "oldRequests_other": "Une demande attend depuis {{count}} jours"
   }
 }

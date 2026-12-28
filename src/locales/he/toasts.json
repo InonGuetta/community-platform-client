@@ -21,7 +21,7 @@
     "courses/delete": "הקורס נמחק",
     "courses/enroll": "התלמיד נוסף לקורס",
     "courses/unenroll": "התלמיד הוסר מהקורס",
-    "courses/createJoinCode": "נוצר קוד הצטרפות חדש. הקוד הקודם כבר לא עובד",
+    "courses/createJoinCode": "נוצר קוד הצטרפות",
     "courses/removeJoinCode": "ההצטרפות בקוד בוטלה",
     "courses/cancelJoinRequest": "הבקשה בוטלה",
     "avatar/upload": "תמונת הפרופיל עודכנה",

@@ -21,7 +21,7 @@
     "courses/delete": "Le cours a été supprimé",
     "courses/enroll": "L'élève a été ajouté au cours",
     "courses/unenroll": "L'élève a été retiré du cours",
-    "courses/createJoinCode": "Un nouveau code d'inscription a été créé. L'ancien code ne fonctionne plus",
+    "courses/createJoinCode": "Un code d'inscription a été créé",
     "courses/removeJoinCode": "L'inscription par code a été désactivée",
     "courses/cancelJoinRequest": "Demande annulée",
     "avatar/upload": "Photo de profil mise à jour",

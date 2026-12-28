@@ -169,8 +169,23 @@ describe("the lecturer's side", () => {
     expect(store.getState().courses.studentsByCourse[4]).toEqual([{ id: 7 }]);
     expect(store.getState().courses.items[0]).toMatchObject({ student_count: 1, pending_join_count: 1 });
 
+    // Refusing asks first: the person who asked is told at once.
     await user.click(screen.getByRole("button", { name: "דחייה" }));
+    const dialog = await screen.findByRole("dialog", { name: /דחיית הבקשה/ });
+    expect(coursesApi.decideJoinRequest).toHaveBeenCalledTimes(1);
+    await user.click(within(dialog).getByRole("button", { name: "דחייה" }));
     expect(coursesApi.decideJoinRequest).toHaveBeenLastCalledWith(4, 32, false);
+  });
+
+  it("asks before turning the code off for everyone who has it", async () => {
+    coursesApi.getJoinRequests.mockResolvedValue([]);
+    renderPanel({ ...COURSE, join_code: "ABC234" });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "ביטול ההצטרפות בקוד" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(coursesApi.removeJoinCode).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole("button", { name: "ביטול ההצטרפות בקוד" }));
+    await waitFor(() => expect(coursesApi.removeJoinCode).toHaveBeenCalledWith(4));
   });
 
   it("reads the queue again when another tab already answered", async () => {

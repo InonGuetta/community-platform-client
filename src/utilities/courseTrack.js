@@ -9,6 +9,12 @@ import i18n from "../i18n/i18n";
 
 export const trackPath = (courseId) => `/my-courses/${courseId}`;
 
+// The course's page with the people waiting to join it opened: where a join
+// request's notification leads. The server's mail builds the same address
+// (lib/mailer.js, course_join_request).
+export const REQUESTS_PARAM = "requests";
+export const requestsPath = (courseId) => `${trackPath(courseId)}?${REQUESTS_PARAM}=1`;
+
 // What one lesson is, for this reader. A book is read, not finished: it is in
 // the track and not in its count.
 export const lessonStatus = (lesson) => {

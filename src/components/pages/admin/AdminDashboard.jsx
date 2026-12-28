@@ -10,6 +10,7 @@ import DonationsLedger from "./componentsAdmin/DonationsLedger";
 import TagProposals from "./componentsAdmin/TagProposals";
 import AiUsagePanel from "./componentsAdmin/AiUsagePanel";
 import SmsUsagePanel from "./componentsAdmin/SmsUsagePanel";
+import CoursesTrouble from "./componentsAdmin/CoursesTrouble";
 import { useAdminDashboardController } from "./useAdminDashboardController";
 import { CARD_SHELL_SX } from "../../../theme/tokens";
 import { useTranslation } from "react-i18next";
@@ -51,6 +52,12 @@ const AdminDashboard = () => {
         </Box>
         <Box sx={{ ...CARD_SX, gridColumn: { md: "span 6" } }}>
           <SystemHealth health={health} />
+        </Box>
+
+        {/* Courses waiting for somebody (ADM-9): people are behind these, so
+            above what things cost. */}
+        <Box sx={{ ...CARD_SX, ...FULL }}>
+          <CoursesTrouble />
         </Box>
 
         {/* What OpenAI has cost this month, against the cap (ADM-1, NFR-3). Its

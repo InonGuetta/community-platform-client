@@ -10,6 +10,8 @@ import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import { RADIUS } from "../../../../theme/tokens";
 import { formatDate } from "../../../../utilities/formatDate";
 import { formatTime } from "../../../../utilities/formatTime";
+import SegmentedControl from "../../../features/SegmentedControl/SegmentedControl";
+import { STUCK_AFTER_DAYS } from "../../../../utilities/courseReport";
 import { useCourseReport } from "./useCourseReport";
 import { useTranslation } from "react-i18next";
 
@@ -54,7 +56,7 @@ const StatusCell = ({ cell, lessonTitle }) => {
 const CourseReport = ({ courseId, courseTitle }) => {
   "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation("courses");
-  const { status, report, exportCsv } = useCourseReport(courseId);
+  const { status, report, exportCsv, students, stuckCount, only, setOnly } = useCourseReport(courseId);
 
   return (
     <Paper sx={{ p: 3, mt: 4, borderRadius: `${RADIUS.card}px` }}>
@@ -76,6 +78,27 @@ const CourseReport = ({ courseId, courseTitle }) => {
         <Typography color="text.secondary">{t("report.noRecordings")}</Typography>
       )}
 
+      {/* PRD CRS-10. Nobody stuck is worth a line; a switch with nothing behind
+          it is not. */}
+      {status === "succeeded" && report.students.length > 0 && report.lessons.length > 0 && (
+        <Box sx={{ mb: 2 }}>
+          {stuckCount > 0 ? (
+            <SegmentedControl
+              label={t("report.filter")}
+              value={only}
+              onChange={setOnly}
+              options={[
+                { value: "all", label: t("report.everybody") },
+                { value: "stuck", label: t("report.stuck", { n: stuckCount }) },
+              ]}
+            />
+          ) : <Typography variant="body2" color="text.secondary">{t("report.nobodyStuck", { days: STUCK_AFTER_DAYS })}</Typography>}
+          {only === "stuck" && (
+            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{t("report.stuckMeans", { days: STUCK_AFTER_DAYS })}</Typography>
+          )}
+        </Box>
+      )}
+
       {status === "succeeded" && report.students.length > 0 && report.lessons.length > 0 && (
         <Box sx={{ overflowX: "auto" }}>
           <Box component="table" sx={{ borderCollapse: "collapse", width: "100%" }} aria-label={t("report.tableLabel")}>
@@ -93,7 +116,7 @@ const CourseReport = ({ courseId, courseTitle }) => {
               </tr>
             </thead>
             <tbody>
-              {report.students.map((student) => (
+              {students.map((student) => (
                 <tr key={student.id}>
                   <Box component="th" scope="row" sx={nameCellSx}>
                     <Typography fontWeight={600} noWrap title={student.email}>{student.display_name || student.email}</Typography>

@@ -21,12 +21,20 @@
       "help": "Quand quelqu'un saisit le code d'inscription d'un cours que vous enseignez"
     },
     "enrolments": {
-      "label": "Réponses aux demandes d'inscription",
-      "help": "Quand l'enseignant accepte ou refuse votre demande d'inscription à un cours"
+      "label": "Votre participation aux cours",
+      "help": "Quand on répond à votre demande d'inscription à un cours, et quand on vous ajoute à un cours ou vous en retire"
     },
     "account": {
       "label": "Mon compte",
       "help": "Quand quelque chose arrive à votre compte — par exemple, votre numéro est vérifié sur un autre compte"
+    },
+    "announcements": {
+      "label": "Messages de l'enseignant",
+      "help": "Quand un enseignant écrit à tous les élèves d'un cours"
+    },
+    "teaching": {
+      "label": "Cours que vous enseignez",
+      "help": "Quand un administrateur vous confie un cours"
     }
   },
   "withHost": " avec {{name}}",
@@ -84,6 +92,21 @@
     },
     "unknown": {
       "title": "Notification"
+    },
+    "course_enrolled": {
+      "title": "Vous avez été ajouté à un cours",
+      "body": "« {{course}} » : ses leçons vous sont maintenant ouvertes"
+    },
+    "course_removed": {
+      "title": "Vous avez été retiré d'un cours",
+      "body": "« {{course}} » : ses leçons ne vous sont plus ouvertes"
+    },
+    "course_assigned": {
+      "title": "Un cours vous a été confié",
+      "body": "« {{course}} » : ajoutez des leçons et des élèves sur sa page"
+    },
+    "course_announcement": {
+      "title": "Un message du cours « {{course}} »"
     }
   },
   "age": {

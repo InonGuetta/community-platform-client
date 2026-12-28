@@ -37,9 +37,9 @@ const detectMediaType = (file) => {
 };
 
 /**
- * @param {{ open: boolean }} props
+ * @param {{ open: boolean, courseId?: number, onUploaded?: (lesson: object) => void }} props
  */
-export const useUploadMedia = ({ open }) => {
+export const useUploadMedia = ({ open, courseId, onUploaded }) => {
   const { t } = useTranslation("upload");
   const dispatch = useDispatch();
   const progress = useSelector(selectUploadProgress);
@@ -56,7 +56,8 @@ export const useUploadMedia = ({ open }) => {
   // vocabulary before any item the archive has loaded carries it.
   const [knownTags, setKnownTags] = useState([]);
   const [file, setFile] = useState(null);
-  const [fields, setFields] = useState(EMPTY_FIELDS);
+  const emptyFields = { ...EMPTY_FIELDS, courseId: courseId ?? "" };
+  const [fields, setFields] = useState(emptyFields);
   const [uploading, setUploading] = useState(false);
   // The item that has just been stored, and what the server thinks it is about.
   // Held here rather than in the archive because this is the flow that produced
@@ -184,8 +185,9 @@ export const useUploadMedia = ({ open }) => {
 
     const created = result.payload;
     setFile(null);
-    setFields(EMPTY_FIELDS);
+    setFields(emptyFields);
     handleClose();
+    onUploaded?.(created);
 
     // Asked only of an item that arrived untagged. Somebody who already said what
     // it is about does not need to be asked again, and a dialog that opens after

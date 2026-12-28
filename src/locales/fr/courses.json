@@ -70,7 +70,12 @@
     "lessonLabel": "Leçon {{n}} : {{title}}",
     "lastActive": "Dernière activité le {{date}}",
     "neverListened": "N'a pas encore écouté",
-    "exportFailed": "L'export du rapport a échoué"
+    "exportFailed": "L'export du rapport a échoué",
+    "filter": "Quels élèves afficher",
+    "everybody": "Tous",
+    "stuck": "À l'arrêt ({{n}})",
+    "stuckMeans": "Les élèves qui n'ont rien écouté depuis {{days}} jours et à qui il reste des leçons.",
+    "nobodyStuck": "Personne n'est à l'arrêt : tous ont écouté ces {{days}} derniers jours ou ont terminé."
   },
   "roster": {
     "typeMore": "Saisissez au moins deux lettres pour rechercher",
@@ -78,7 +83,10 @@
     "search": "Rechercher un utilisateur à ajouter au cours",
     "add": "Ajouter",
     "export": "Exporter en CSV",
-    "empty": "Aucun élève n'est inscrit à ce cours."
+    "empty": "Aucun élève n'est inscrit à ce cours.",
+    "open": "Ouvrir la liste",
+    "close": "Fermer la liste",
+    "clear": "Effacer"
   },
   "joinCode": {
     "closed": "Le cours est fermé : personne ne peut s'y inscrire avec un code. L'inscription reprendra si le cours est rouvert.",
@@ -99,7 +107,10 @@
     "codeCopied": "Code copié",
     "linkCopied": "Lien copié",
     "copyFailed": "La copie n'a pas fonctionné. Vous pouvez le sélectionner et le copier à la main.",
-    "copyLink": "Copier le lien d'inscription"
+    "copyLink": "Copier le lien d'inscription",
+    "removeWarning": "Le code cessera de fonctionner immédiatement, même pour ceux qui l'ont déjà. Les demandes déjà envoyées restent, et vous pouvez créer un nouveau code à tout moment.",
+    "rejectTitle": "Refuser la demande",
+    "rejectQuestion": "Refuser la demande de <strong>{{student}}</strong> ? La réponse est envoyée immédiatement. Une nouvelle demande restera possible avec le code."
   },
   "join": {
     "title": "Rejoindre un cours",
@@ -114,7 +125,7 @@
   },
   "myStudents": {
     "title": "Mes élèves",
-    "empty": "Aucun élève n'est encore inscrit à vos cours. Vous pouvez ajouter des élèves depuis chaque cours ci-dessous."
+    "empty": "Aucun élève n'est encore inscrit à vos cours. Vous pouvez ajouter des élèves depuis chaque cours."
   },
   "track": {
     "closed": "Ce cours est fermé. Vous pouvez continuer à écouter ses leçons, et votre progression est conservée.",
@@ -135,7 +146,12 @@
     "start": "Commencer : {{title}}",
     "arrangeHint": "Faites glisser une leçon pour changer l'ordre, ou sélectionnez-la et déplacez-la avec les flèches. Les élèves voient le cours dans cet ordre.",
     "empty": "Le cours ne contient encore aucune leçon.",
-    "reorderFailed": "L'enregistrement de l'ordre des leçons a échoué. L'ordre précédent a été rétabli."
+    "reorderFailed": "L'enregistrement de l'ordre des leçons a échoué. L'ordre précédent a été rétabli.",
+    "notFound": "Ce cours est introuvable. Il a peut-être été supprimé.",
+    "lessons": "Leçons",
+    "addLesson": "Ajouter une leçon",
+    "students": "Élèves",
+    "studentsFailed": "Impossible de charger les élèves du cours pour le moment."
   },
   "mine": {
     "title": "Mes cours",
@@ -153,5 +169,55 @@
     "teachingFailed": "Impossible de charger les cours que vous enseignez pour le moment.",
     "createdFor": "Le cours a été créé et attribué à {{lecturer}}",
     "createdUnassigned": "Le cours a été créé sans enseignant. Il se trouve sous « Gérer les cours »"
+  },
+  "removeLesson": {
+    "title": "Retirer du cours",
+    "of": "Retirer {{title}} du cours",
+    "confirm": "Retirer",
+    "question": "Retirer <strong>{{title}}</strong> du cours ? La leçon n'est pas supprimée, mais elle redevient un brouillon : seuls la personne qui l'a téléversée et les administrateurs la verront, jusqu'à ce qu'elle soit republiée.",
+    "done": "La leçon a été retirée du cours et redevient un brouillon",
+    "failed": "Le retrait de la leçon du cours a échoué"
+  },
+  "steps": {
+    "title": "Les premières étapes du cours",
+    "done": "Fait",
+    "lesson": {
+      "title": "Ajouter une leçon",
+      "text": "Un enregistrement, une vidéo ou un livre. Les élèves le voient une fois publié.",
+      "action": "Ajouter une leçon"
+    },
+    "student": {
+      "title": "Ajouter un élève",
+      "text": "Recherchez un utilisateur par son nom et ajoutez-le au cours.",
+      "action": "Voir les élèves"
+    },
+    "code": {
+      "title": "Créer un code d'inscription",
+      "text": "Facultatif. Avec un code, les élèves demandent eux-mêmes à s'inscrire.",
+      "action": "Créer un code"
+    }
+  },
+  "announce": {
+    "title": "Message aux élèves",
+    "intro_one": "Un élève recevra le message, dans ses notifications et par e-mail. Il ne peut pas y répondre sur le site.",
+    "intro_other": "{{count}} élèves recevront le message, dans leurs notifications et par e-mail. Ils ne peuvent pas y répondre sur le site.",
+    "message": "Message",
+    "length": "{{used}} caractères sur {{max}}",
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "sent_one": "Le message a été envoyé à un élève",
+    "sent_other": "Le message a été envoyé à {{count}} élèves",
+    "failed": "Le message n'a pas été envoyé. Vous pouvez réessayer."
+  },
+  "find": {
+    "search": "Rechercher un cours ou un enseignant",
+    "show": "Quels cours afficher",
+    "all": "Tous",
+    "open": "Ouverts",
+    "closed": "Fermés",
+    "waiting": "Avec demandes",
+    "none": "Aucun cours ne correspond.",
+    "oldRequest_one": "Une demande attend depuis un jour",
+    "oldRequest_other": "Une demande attend depuis {{count}} jours"
   }
 }

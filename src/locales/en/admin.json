@@ -138,5 +138,14 @@
     "messages": "Messages",
     "segments": "Segments",
     "failed": "Failed"
+  },
+  "courses": {
+    "title": "Courses that need attention",
+    "none": "Every course has a lecturer and lessons, and no join request has waited long.",
+    "loadFailed": "The state of the courses can't be loaded.",
+    "noLecturer": "No lecturer",
+    "noLessons": "No lessons",
+    "oldRequests_one": "A request has waited a day",
+    "oldRequests_other": "A request has waited {{count}} days"
   }
 }

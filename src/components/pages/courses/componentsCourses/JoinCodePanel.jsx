@@ -12,7 +12,7 @@ import { RADIUS } from "../../../../theme/tokens";
 import ConfirmingDeletionDialog from "../../../features/ConfirmingDeletionDialog/ConfirmingDeletionDialog";
 import useJoinCodePanel from "./useJoinCodePanel";
 import { formatDate } from "../../../../utilities/formatDate";
-import { useTranslation } from "react-i18next";
+import { useTranslation, Trans } from "react-i18next";
 
 // "הצטרפות בקוד" in a course's panel (PRD ROST-9). See useJoinCodePanel.
 
@@ -32,7 +32,7 @@ const RequestRow = ({ request, busy, onApprove, onReject }) => {
       <Button size="small" variant="tinted-success" disabled={busy} onClick={() => onApprove(request.id)}>
         {t("joinCode.approve")}
       </Button>
-      <Button size="small" variant="soft" disabled={busy} sx={{ color: "surface.danger" }} onClick={() => onReject(request.id)}>
+      <Button size="small" variant="soft" disabled={busy} sx={{ color: "surface.danger" }} onClick={() => onReject(request)}>
         {t("joinCode.reject")}
       </Button>
     </Box>
@@ -72,7 +72,7 @@ const JoinCodePanel = ({ course }) => {
             <Button size="small" variant="soft" endIcon={<LinkIcon />} onClick={p.copyLink}>{t("joinCode.copyLink")}</Button>
             <Box sx={{ flex: 1 }} />
             <Button size="small" disabled={p.busy} onClick={p.askReplace}>{t("joinCode.newCode")}</Button>
-            <Button size="small" disabled={p.busy} onClick={p.removeCode} sx={{ color: "surface.danger" }}>{t("joinCode.remove")}</Button>
+            <Button size="small" disabled={p.busy} onClick={p.askRemove} sx={{ color: "surface.danger" }}>{t("joinCode.remove")}</Button>
           </Box>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
             {t("joinCode.howItWorks")}
@@ -93,7 +93,7 @@ const JoinCodePanel = ({ course }) => {
             {t("joinCode.pending", { count: p.requests.length })}
           </Typography>
           {p.requests.map((request) => (
-            <RequestRow key={request.id} request={request} busy={p.busy} onApprove={p.approve} onReject={p.reject} />
+            <RequestRow key={request.id} request={request} busy={p.busy} onApprove={p.approve} onReject={p.askReject} />
           ))}
         </Box>
       )}
@@ -105,6 +105,31 @@ const JoinCodePanel = ({ course }) => {
         title={t("joinCode.newCode")}
         confirmLabel={t("joinCode.replaceConfirm")}
         message={t("joinCode.replaceWarning")}
+      />
+      <ConfirmingDeletionDialog
+        open={p.confirmRemove}
+        onClose={p.cancelRemove}
+        onConfirm={p.removeCode}
+        title={t("joinCode.remove")}
+        confirmLabel={t("joinCode.remove")}
+        message={t("joinCode.removeWarning")}
+      />
+      <ConfirmingDeletionDialog
+        open={Boolean(p.rejecting)}
+        onClose={p.cancelReject}
+        onConfirm={p.reject}
+        title={t("joinCode.rejectTitle")}
+        confirmLabel={t("joinCode.reject")}
+        message={
+          p.rejecting && (
+            <Trans
+              t={t}
+              i18nKey="joinCode.rejectQuestion"
+              values={{ student: p.rejecting.display_name || p.rejecting.email }}
+              components={{ strong: <strong /> }}
+            />
+          )
+        }
       />
     </Paper>
   );

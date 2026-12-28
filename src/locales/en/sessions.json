@@ -15,17 +15,18 @@
     "name": "Title",
     "type": "Type",
     "maxParticipants": "Maximum participants",
-    "course": "Course",
+    "course": "Who is notified",
     "courseNotified": "The course's students will be notified",
     "allNotified": "The students of all your courses will be notified",
-    "noCourse": "No course",
     "when": "When",
     "scheduleSubmit": "Schedule session",
     "createStart": "Create and start",
     "pastTime": "The time has already passed",
     "namePlaceholder": "Optional. Without one the session shows as “{{name}}”",
     "now": "Now",
-    "later": "Later"
+    "later": "Later",
+    "choose": "Choose",
+    "allStudents": "All my students"
   },
   "notices": {
     "cannotJoin": "The session cannot be joined",

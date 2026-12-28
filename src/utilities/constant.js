@@ -82,6 +82,10 @@ export const MAX_TAGS = 8;
 export const roleLabels = translatedLabels("format:roles", Object.values(roles));
 export const sessionTypeLabels = translatedLabels("format:sessionTypes", Object.values(sessionTypes));
 
+// The longest message a lecturer sends a course (PRD CRS-9). The server refuses
+// more: MAX_ANNOUNCEMENT_CHARS in its lib/validate.js (courseNotices.test.js).
+export const MAX_ANNOUNCEMENT_CHARS = 1000;
+
 // Below this share (percent) of readable text, a book's page says that the
 // search and the "דיון עם AI" chat cover only part of it. The server measures
 // the share when it extracts the text (lib/textQuality.js, migration 033) and

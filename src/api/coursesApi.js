@@ -56,6 +56,14 @@ export const coursesApi = {
   // Every lesson of the course, in the new order.
   reorderLessons: async (courseId, mediaIds) =>
     (await axiosInstance.put(`/courses/${courseId}/lessons/order`, { mediaIds })).data,
+  // Takes a lesson out of the course (PRD CRS-8). It is not deleted: it goes
+  // back to a draft, which its uploader or an admin may publish again.
+  removeLesson: async (courseId, mediaId) => {
+    await axiosInstance.delete(`/courses/${courseId}/lessons/${mediaId}`);
+  },
+  // A message to every student in the course (PRD CRS-9). Answers { sent }.
+  announce: async (courseId, message) =>
+    (await axiosInstance.post(`/courses/${courseId}/announcements`, { message })).data,
   // Who of the course's students heard what (PRD CRS-4) — its lecturer's only.
   // { lessons: [{ id, title, completedBy }], students: [{ …, completed,
   //   started, lastActivity, cells: { [lessonId]: { status, position } } }] }

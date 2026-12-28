@@ -33,6 +33,10 @@ const useJoinCodePanel = (course) => {
   const requests = useSelector(selectJoinRequestsFor(course.id));
   const [busy, setBusy] = useState(false);
   const [confirmReplace, setConfirmReplace] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
+  // The request about to be refused. It asks, rather than offering an undo
+  // afterwards: the person who asked is told at once.
+  const [rejecting, setRejecting] = useState(null);
 
   // Read when the panel opens (the course's accordion), not with the catalogue:
   // the queue is names and addresses, and only the open course needs them.
@@ -77,11 +81,18 @@ const useJoinCodePanel = (course) => {
     askReplace: () => setConfirmReplace(true),
     cancelReplace: () => setConfirmReplace(false),
     replaceCode: () => { setConfirmReplace(false); return run(createJoinCode(course.id)); },
-    removeCode: () => run(removeJoinCode(course.id)),
+    // Turning the code off is the same loss, to everyone who holds it.
+    confirmRemove,
+    askRemove: () => setConfirmRemove(true),
+    cancelRemove: () => setConfirmRemove(false),
+    removeCode: () => { setConfirmRemove(false); return run(removeJoinCode(course.id)); },
     copyCode: () => copyAndSay(course.join_code, "joinCode.codeCopied"),
     copyLink: () => copyAndSay(joinLink(course.join_code), "joinCode.linkCopied"),
     approve: (requestId) => decide(requestId, true),
-    reject: (requestId) => decide(requestId, false),
+    rejecting,
+    askReject: setRejecting,
+    cancelReject: () => setRejecting(null),
+    reject: () => { setRejecting(null); return decide(rejecting.id, false); },
   };
 };
 

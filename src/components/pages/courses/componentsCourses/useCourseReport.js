@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { coursesApi } from "../../../../api/coursesApi";
 import { notify } from "../../../../store/slicesAndThunks/snackbarSlice";
-import { reportCsv, reportFileName } from "../../../../utilities/courseReport";
+import { isStuck, reportCsv, reportFileName } from "../../../../utilities/courseReport";
 import { CSV_BOM } from "../../../../utilities/rosterCsv";
 import { saveBlob } from "../../../../utilities/saveBlob";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,8 @@ export const useCourseReport = (courseId) => {
   const { t } = useTranslation("courses");
   const dispatch = useDispatch();
   const [state, setState] = useState({ status: "loading", report: null });
+  // "all", or only the students who stopped (PRD CRS-10).
+  const [only, setOnly] = useState("all");
   useEffect(() => {
     let current = true;
     coursesApi.getReport(courseId)
@@ -29,5 +31,7 @@ export const useCourseReport = (courseId) => {
       dispatch(notify({ message: t("report.exportFailed"), severity: "error" }));
     }
   };
-  return { ...state, exportCsv };
+  const everybody = state.report?.students ?? [];
+  const stuck = everybody.filter((student) => isStuck(student, state.report.lessons));
+  return { ...state, exportCsv, only, setOnly, stuckCount: stuck.length, students: only === "stuck" ? stuck : everybody };
 };

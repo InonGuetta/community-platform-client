@@ -3,14 +3,14 @@ import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
 import { fetchAllCourses } from "../../../store/slicesAndThunks/coursesSlice/coursesGet";
 import { createCourse } from "../../../store/slicesAndThunks/coursesSlice/coursesPost";
-import { fetchAllUsers } from "../../../store/slicesAndThunks/usersSlice/usersGet";
+
 import { notify } from "../../../store/slicesAndThunks/snackbarSlice";
 import { selectUser } from "../../../store/selectors/authSelectors";
 import { selectCoursesStatus, selectTaughtCourses } from "../../../store/selectors/coursesSelectors";
-import { selectActiveUsers } from "../../../store/selectors/usersSelectors";
 import { roles, statuses } from "../../../utilities/constant";
-import { isPrivileged } from "../../../utilities/permissions";
+import { REQUESTS_PARAM } from "../../../utilities/courseTrack";
 import { useAdminView } from "../../layout/useAdminView";
+import { useLecturerOptions } from "./useLecturerOptions";
 import { useTranslation } from "react-i18next";
 
 // The teaching half of "הקורסים שלי": the courses the reader teaches, opening a
@@ -21,9 +21,8 @@ import { useTranslation } from "react-i18next";
 // it. For anyone else nothing here is fetched or shown; what a caller may DO is
 // the server's to decide either way.
 
-// /my-courses?requests=ID — an address rather than a state, so the count on a
-// card is a real link, and the browser's "back" closes the dialog.
-export const REQUESTS_PARAM = "requests";
+// /my-courses?requests=ID (REQUESTS_PARAM) — an address rather than a state, so
+// the count on a card is a real link, and the browser's "back" closes the dialog.
 
 export const useTeachingCourses = () => {
   const { t } = useTranslation("courses");
@@ -33,7 +32,6 @@ export const useTeachingCourses = () => {
   const { showAdmin } = useAdminView();
   const courses = useSelector(selectTaughtCourses);
   const status = useSelector(selectCoursesStatus);
-  const activeUsers = useSelector(selectActiveUsers);
 
   const isAdmin = user?.role === roles.admin;
   const teaches = user?.role === roles.lecturer || (isAdmin && showAdmin);
@@ -45,17 +43,7 @@ export const useTeachingCourses = () => {
     if (teaches) dispatch(fetchAllCourses());
   }, [dispatch, teaches]);
 
-  // Only an admin chooses the lecturer (and only an admin may read /users), so
-  // the list is read when the form opens and not with every visit to the page.
-  useEffect(() => {
-    if (createOpen && isAdmin) dispatch(fetchAllUsers());
-  }, [dispatch, createOpen, isAdmin]);
-
-  // The reader is always a choice: they are the default, and the field would
-  // otherwise hold a value with no option until the list arrives.
-  const lecturers = isAdmin
-    ? [user, ...activeUsers.filter((u) => isPrivileged(u) && Number(u.id) !== Number(user.id))]
-    : [];
+  const lecturerOptions = useLecturerOptions(createOpen);
 
   const create = async (form) => {
     if (creating) return; // a second press while the first is on its way
@@ -99,8 +87,7 @@ export const useTeachingCourses = () => {
       open: createOpen,
       onClose: () => setCreateOpen(false),
       onSubmit: create,
-      lecturers,
-      canAssignLecturer: isAdmin,
+      ...lecturerOptions,
       initial: { lecturer_id: user?.id },
     },
   };

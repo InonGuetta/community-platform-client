@@ -145,7 +145,7 @@ describe("a lecturer", () => {
   it("has both sections and both buttons with nothing in them, whatever the admin view says", async () => {
     coursesApi.getAll.mockResolvedValue([]);
     renderAs(LECTURER, { adminView: false });
-    expect(await screen.findByText("עדיין אין קורסים שאתם מלמדים.")).toBeInTheDocument();
+    expect(await screen.findByText("עדיין אין קורסים בהוראתך.")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: LEARNING })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: NEW })).toHaveClass("MuiButton-contained");
     expect(screen.getAllByRole("button", { name: JOIN })[0]).toHaveClass("MuiButton-outlined");
@@ -154,7 +154,7 @@ describe("a lecturer", () => {
   it("is told when the list could not be read, not that it is empty", async () => {
     coursesApi.getAll.mockRejectedValue(new Error("down"));
     renderAs(LECTURER);
-    expect(await screen.findByText("לא ניתן לטעון את הקורסים שאתם מלמדים כרגע.")).toBeInTheDocument();
+    expect(await screen.findByText("לא ניתן לטעון כרגע את הקורסים שבהוראתך.")).toBeInTheDocument();
   });
 
   it("follows the count of waiting requests to where they are answered", async () => {

@@ -53,7 +53,22 @@ const DEFAULT_PARTICIPANTS = 10;
 
 // A session's card: its title, its badges, and what can be done with it.
 // What goes to the server: the choice "now / later" is the dialog's own.
-const createPayload = ({ when, ...rest }) => rest;
+// Likewise "all my students" — to the server that is no course at all.
+const ALL_STUDENTS = "all";
+const createPayload = ({ when, courseId, ...rest }) => ({ ...rest, courseId: courseId === ALL_STUDENTS ? "" : courseId });
+
+const EMPTY_FORM = {
+  title: "",
+  sessionType: "group",
+  maxParticipants: DEFAULT_PARTICIPANTS,
+  // "now" starts it at once (no time is sent); "later" shows the date field
+  // and sends what is in it (UI_UX_FIXES 4.1).
+  when: "now",
+  scheduledAt: "",
+  // Not chosen yet (PRD D8). Who is notified is the host's to say, each time:
+  // a default sent every student they have a notice meant for one course.
+  courseId: "",
+};
 
 const SessionCard = ({ title, badges, actions }) => (
   <Paper sx={{ p: 3, borderRadius: `${RADIUS.card}px`, display: "flex", flexDirection: "column", gap: 2 }}>
@@ -70,19 +85,14 @@ const SessionsPage = () => {
   const { t } = useTranslation(["sessions", "common"]);
   const {
     rooms, upcoming, createDialogOpen, setCreateDialogOpen,
-    handleJoinRoom, handleStartSession, handleCreateSession, canCreate, isHost, courses,
+    handleJoinRoom, handleStartSession, handleCreateSession, canCreate, isHost, courses, coursesLoading,
   } = useSessionsPageController();
-  const [form, setForm] = useState({
-    title: "",
-    sessionType: "group",
-    maxParticipants: DEFAULT_PARTICIPANTS,
-    // "now" starts it at once (no time is sent); "later" shows the date field
-    // and sends what is in it (UI_UX_FIXES 4.1).
-    when: "now",
-    scheduledAt: "",
-    // Empty is a general session (PRD D8).
-    courseId: "",
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
+  const openCreate = () => {
+    setForm(EMPTY_FORM);
+    setCreateDialogOpen(true);
+  };
+  const audienceMissing = coursesLoading || (courses.length > 0 && !form.courseId);
 
   // The earliest moment the date field offers (UI_UX_FIXES 1.3): the first
   // whole minute at least a minute away — the server refuses anything sooner
@@ -96,7 +106,7 @@ const SessionsPage = () => {
       <PageHeader
         title={t("title")}
         actions={canCreate && (
-          <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreateDialogOpen(true)}>
+          <Button variant="contained" startIcon={<AddIcon />} onClick={openCreate}>
             {t("new")}
           </Button>
         )}
@@ -107,7 +117,7 @@ const SessionsPage = () => {
           icon={MicNoneOutlinedIcon}
           title={t("noneActive")}
           text={t("noneActiveText")}
-          action={canCreate ? { label: t("new"), onClick: () => setCreateDialogOpen(true) } : null}
+          action={canCreate ? { label: t("new"), onClick: openCreate } : null}
         />
       ) : (
         <Box sx={cardsGrid}>
@@ -218,13 +228,13 @@ const SessionsPage = () => {
                 onChange={(e) => setForm((p) => ({ ...p, courseId: e.target.value }))}
                 select
                 fullWidth
-                // Show "ללא קורס" rather than an empty box: no course is a real
-                // choice with its own consequence, stated in the helper below.
+                required
                 SelectProps={{ displayEmpty: true }}
                 InputLabelProps={{ shrink: true }}
-                helperText={form.courseId ? t("create.courseNotified") : t("create.allNotified")}
+                helperText={form.courseId && t(form.courseId === ALL_STUDENTS ? "create.allNotified" : "create.courseNotified")}
               >
-                <MenuItem value="">{t("create.noCourse")}</MenuItem>
+                <MenuItem value="" disabled>{t("create.choose")}</MenuItem>
+                <MenuItem value={ALL_STUDENTS}>{t("create.allStudents")}</MenuItem>
                 {courses.map((c) => <MenuItem key={c.id} value={c.id}>{c.title}</MenuItem>)}
               </TextField>
             )}
@@ -258,7 +268,7 @@ const SessionsPage = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setCreateDialogOpen(false)} variant="outlined">{t("common:actions.cancel")}</Button>
-          <Button onClick={() => handleCreateSession(createPayload(form))} variant="contained" disabled={scheduledInPast || (form.when === "later" && !form.scheduledAt)}>
+          <Button onClick={() => handleCreateSession(createPayload(form))} variant="contained" disabled={audienceMissing || scheduledInPast || (form.when === "later" && !form.scheduledAt)}>
             {form.when === "later" ? t("create.scheduleSubmit") : t("create.createStart")}
           </Button>
         </DialogActions>

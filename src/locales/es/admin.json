@@ -138,5 +138,14 @@
     "messages": "Mensajes",
     "segments": "Segmentos",
     "failed": "Fallidos"
+  },
+  "courses": {
+    "title": "Cursos que requieren atención",
+    "none": "Todos los cursos tienen profesor y clases, y no hay solicitudes de acceso antiguas.",
+    "loadFailed": "No se puede cargar el estado de los cursos.",
+    "noLecturer": "Sin profesor",
+    "noLessons": "Sin clases",
+    "oldRequests_one": "Una solicitud espera desde hace un día",
+    "oldRequests_other": "Una solicitud espera desde hace {{count}} días"
   }
 }

@@ -13,14 +13,16 @@ import { useUploadMedia } from "./useUploadMedia";
 import { useTranslation } from "react-i18next";
 
 // Layout only: what the dialog loads, sends and asks afterwards is useUploadMedia's.
-const UploadMedia = ({ open }) => {
+// `courseId` files the lesson in that course unless the person chooses another;
+// `onUploaded` is told of each lesson stored.
+const UploadMedia = ({ open, courseId, onUploaded }) => {
   const { t } = useTranslation(["upload", "common"]);
   const {
     progress, courses, knownCreators, knownTags, file, fields, uploading,
     justUploaded, suggestions, savingTags, typeAuto, dragging, dropProps,
     handleClose, handleDialogClose, handleFieldChange, handleFileChange, handleSubmit,
     handleSkipTags, handleSaveTags,
-  } = useUploadMedia({ open });
+  } = useUploadMedia({ open, courseId, onUploaded });
 
   return (
     <>

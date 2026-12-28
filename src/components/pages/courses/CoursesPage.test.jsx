@@ -227,3 +227,71 @@ it("shows no student count for a colleague's course, which the server withholds"
   expect(screen.getByText("תלמיד אחד")).toBeInTheDocument();
   expect(screen.queryByText("0 תלמידים")).toBeNull();
 });
+
+describe("opening a course", () => {
+  const ADMIN = { id: 1, display_name: "מנהל", role: "admin" };
+  const newCourse = () => screen.getByRole("button", { name: "קורס חדש" });
+
+  it("starts from an empty form each time", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText("גמרא");
+    await user.click(newCourse());
+    await user.type(within(screen.getByRole("dialog")).getByLabelText(/שם הקורס/), "טיוטה");
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "ביטול" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await user.click(newCourse());
+    expect(within(screen.getByRole("dialog")).getByLabelText(/שם הקורס/)).toHaveValue("");
+  });
+
+  it("puts an admin's course in their own name unless they choose otherwise", async () => {
+    const user = userEvent.setup();
+    coursesApi.create.mockResolvedValue({ id: 12, title: "חדש", lecturer_id: 1 });
+    renderPage(ADMIN);
+    await screen.findByText("גמרא");
+    await user.click(newCourse());
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByLabelText("מרצה אחראי")).toHaveTextContent("מנהל");
+    await user.type(dialog.getByLabelText(/שם הקורס/), "חדש");
+    await user.click(dialog.getByRole("button", { name: "שמירה" }));
+    await waitFor(() => expect(coursesApi.create).toHaveBeenCalledWith({ title: "חדש", description: "", lecturerId: 1 }));
+  });
+});
+
+describe("finding a course", () => {
+  const LIST = [
+    { ...COURSES[0], pending_join_count: 1, oldest_join_request_at: "2026-01-01T10:00:00Z" },
+    { ...COURSES[1], lecturer_id: 2, is_active: false },
+  ];
+  beforeEach(() => coursesApi.getAll.mockResolvedValue(LIST));
+
+  it("by its name or its lecturer's, and by what is waiting in it", async () => {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText("גמרא");
+    const search = screen.getByRole("textbox", { name: "חיפוש קורס או מרצה" });
+    await user.type(search, "כהן");
+    expect(screen.queryByText("גמרא")).toBeNull();
+    expect(screen.getByText("הלכה")).toBeInTheDocument();
+    await user.clear(search);
+
+    await user.click(screen.getByRole("button", { name: "עם בקשות" }));
+    expect(screen.queryByText("הלכה")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "סגורים" }));
+    expect(screen.queryByText("גמרא")).toBeNull();
+    await user.type(search, "אין כזה");
+    expect(screen.getByText("אין קורסים שמתאימים לחיפוש.")).toBeInTheDocument();
+  });
+
+  it("marks a request that has waited over a week", async () => {
+    renderPage();
+    expect(await screen.findByText(/בקשה ממתינה כבר \d+ ימים/)).toBeInTheDocument();
+  });
+
+  it("keeps the edit and delete buttons out of the header button", async () => {
+    renderPage();
+    await screen.findByText("גמרא");
+    expect(document.querySelectorAll(".MuiAccordionSummary-root button")).toHaveLength(0);
+    expect(screen.getAllByRole("button", { name: "עריכה" })).toHaveLength(2);
+  });
+});

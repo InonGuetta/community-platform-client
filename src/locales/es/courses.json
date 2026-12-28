@@ -70,7 +70,12 @@
     "lessonLabel": "Clase {{n}}: {{title}}",
     "lastActive": "Última actividad el {{date}}",
     "neverListened": "Todavía no ha escuchado",
-    "exportFailed": "No se pudo exportar el informe"
+    "exportFailed": "No se pudo exportar el informe",
+    "filter": "Qué alumnos mostrar",
+    "everybody": "Todos",
+    "stuck": "Parados ({{n}})",
+    "stuckMeans": "Alumnos que llevan {{days}} días sin escuchar y a los que les quedan clases.",
+    "nobodyStuck": "Nadie está parado: todos han escuchado en los últimos {{days}} días o han terminado."
   },
   "roster": {
     "typeMore": "Escribe al menos dos letras para buscar",
@@ -78,7 +83,10 @@
     "search": "Buscar un usuario para añadirlo al curso",
     "add": "Añadir",
     "export": "Exportar a CSV",
-    "empty": "No hay alumnos inscritos en este curso."
+    "empty": "No hay alumnos inscritos en este curso.",
+    "open": "Abrir la lista",
+    "close": "Cerrar la lista",
+    "clear": "Borrar"
   },
   "joinCode": {
     "closed": "El curso está cerrado, así que nadie puede unirse con un código. Volverá a ser posible si el curso se reabre.",
@@ -99,7 +107,10 @@
     "codeCopied": "Código copiado",
     "linkCopied": "Enlace copiado",
     "copyFailed": "No se pudo copiar. Puedes seleccionarlo y copiarlo a mano.",
-    "copyLink": "Copiar el enlace de acceso"
+    "copyLink": "Copiar el enlace de acceso",
+    "removeWarning": "El código dejará de funcionar de inmediato, incluso para quien ya lo tenga. Las solicitudes ya enviadas se mantienen, y puedes crear un código nuevo cuando quieras.",
+    "rejectTitle": "Rechazar la solicitud",
+    "rejectQuestion": "¿Rechazar la solicitud de <strong>{{student}}</strong>? La respuesta se envía de inmediato. Podrá volver a pedirlo con el código."
   },
   "join": {
     "title": "Unirse a un curso",
@@ -114,7 +125,7 @@
   },
   "myStudents": {
     "title": "Mis alumnos",
-    "empty": "Todavía no hay alumnos inscritos en tus cursos. Puedes añadir alumnos desde cada curso de abajo."
+    "empty": "Todavía no hay alumnos inscritos en tus cursos. Puedes añadir alumnos desde cada curso."
   },
   "track": {
     "closed": "Este curso está cerrado. Puedes seguir escuchando sus clases y tu progreso se conserva.",
@@ -135,7 +146,12 @@
     "start": "Empezar: {{title}}",
     "arrangeHint": "Arrastra una clase para cambiar el orden, o selecciónala y muévela con las flechas. Los alumnos ven el curso en este orden.",
     "empty": "Todavía no hay clases en el curso.",
-    "reorderFailed": "No se pudo guardar el orden de las clases. Se restableció el orden anterior."
+    "reorderFailed": "No se pudo guardar el orden de las clases. Se restableció el orden anterior.",
+    "notFound": "No se encontró este curso. Es posible que se haya eliminado.",
+    "lessons": "Clases",
+    "addLesson": "Añadir una clase",
+    "students": "Alumnos",
+    "studentsFailed": "No se pueden cargar ahora los alumnos del curso."
   },
   "mine": {
     "title": "Mis cursos",
@@ -153,5 +169,55 @@
     "teachingFailed": "No se pueden cargar ahora los cursos que enseñas.",
     "createdFor": "El curso se creó y se asignó a {{lecturer}}",
     "createdUnassigned": "El curso se creó sin profesor. Está en «Gestionar cursos»"
+  },
+  "removeLesson": {
+    "title": "Sacar del curso",
+    "of": "Sacar {{title}} del curso",
+    "confirm": "Sacar",
+    "question": "¿Sacar <strong>{{title}}</strong> del curso? La clase no se elimina, pero vuelve a ser un borrador: solo la verán quien la subió y los administradores, hasta que se publique de nuevo.",
+    "done": "La clase se sacó del curso y vuelve a ser un borrador",
+    "failed": "No se pudo sacar la clase del curso"
+  },
+  "steps": {
+    "title": "Primeros pasos del curso",
+    "done": "Hecho",
+    "lesson": {
+      "title": "Añadir una clase",
+      "text": "Una grabación, un vídeo o un libro. Los alumnos la ven cuando se publica.",
+      "action": "Añadir una clase"
+    },
+    "student": {
+      "title": "Añadir un alumno",
+      "text": "Busca un usuario por su nombre y añádelo al curso.",
+      "action": "Ir a los alumnos"
+    },
+    "code": {
+      "title": "Crear un código de acceso",
+      "text": "Opcional. Con un código, los alumnos piden unirse por su cuenta.",
+      "action": "Crear un código"
+    }
+  },
+  "announce": {
+    "title": "Mensaje a los alumnos",
+    "intro_one": "Un alumno recibirá el mensaje, en sus notificaciones y por correo. No se puede responder en el sitio.",
+    "intro_other": "{{count}} alumnos recibirán el mensaje, en sus notificaciones y por correo. No se puede responder en el sitio.",
+    "message": "Mensaje",
+    "length": "{{used}} de {{max}} caracteres",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "sent_one": "El mensaje se envió a un alumno",
+    "sent_other": "El mensaje se envió a {{count}} alumnos",
+    "failed": "El mensaje no se envió. Puedes intentarlo de nuevo."
+  },
+  "find": {
+    "search": "Buscar un curso o un profesor",
+    "show": "Qué cursos mostrar",
+    "all": "Todos",
+    "open": "Abiertos",
+    "closed": "Cerrados",
+    "waiting": "Con solicitudes",
+    "none": "Ningún curso coincide.",
+    "oldRequest_one": "Una solicitud espera desde hace un día",
+    "oldRequest_other": "Una solicitud espera desde hace {{count}} días"
   }
 }

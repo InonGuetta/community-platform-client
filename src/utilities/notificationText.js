@@ -1,6 +1,7 @@
 import i18n, { intlLocale } from "../i18n/i18n";
 import { formatDate } from "./formatDate";
 import { processingReasonText } from "./processingReason";
+import { requestsPath, trackPath } from "./courseTrack";
 import { roleLabels } from "./constant";
 
 // How a notification reads in the bell, and where clicking it goes.
@@ -37,6 +38,7 @@ const sessionWhen = (iso) => {
   });
 };
 
+const courseHref = (payload) => (payload.courseId ? trackPath(payload.courseId) : "/my-courses");
 const lessonHref = (payload) => (payload.mediaId ? `/media/${payload.mediaId}` : null);
 
 export const describeNotification = (notification) => {
@@ -91,7 +93,31 @@ export const describeNotification = (notification) => {
           who: payload.requesterName || t("defaults.someone"),
           course: payload.courseTitle || t("defaults.aCourse"),
         }),
-        href: "/courses",
+        // The requests themselves, on the course's page: it opens for its
+        // lecturer, and for an admin when the course has none.
+        href: payload.courseId ? requestsPath(payload.courseId) : "/courses",
+      };
+    // Somebody else changed the reader's place in a course (NOTIF-10).
+    case "course_enrolled":
+    case "course_assigned":
+      return {
+        title: t(`types.${notification.type}.title`),
+        body: t(`types.${notification.type}.body`, { course: course() }),
+        href: courseHref(payload),
+      };
+    case "course_removed":
+      return {
+        title: t("types.course_removed.title"),
+        body: t("types.course_removed.body", { course: course() }),
+        href: "/my-courses",
+      };
+    // What the lecturer wrote (CRS-9), whole and as written: this is where it
+    // is read.
+    case "course_announcement":
+      return {
+        title: t("types.course_announcement.title", { course: course() }),
+        body: [payload.message, payload.senderName].filter(Boolean).join("\n— "),
+        href: courseHref(payload),
       };
     case "course_join_approved":
     case "course_join_rejected":

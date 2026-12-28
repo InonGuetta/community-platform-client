@@ -52,6 +52,9 @@ const CourseRoster = ({ courseId, canEnroll, onEnroll, onUnenroll, onExport }) =
             // server found by email while the user typed a name.
             filterOptions={(x) => x}
             loading={searching}
+            openText={t("roster.open")}
+            closeText={t("roster.close")}
+            clearText={t("roster.clear")}
             getOptionLabel={(o) => o.display_name || o.email}
             isOptionEqualToValue={(o, v) => o.id === v.id}
             noOptionsText={

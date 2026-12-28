@@ -17,6 +17,7 @@ vi.mock("../../../api/adminApi", () => ({
 }));
 vi.mock("./componentsAdmin/AiUsagePanel", () => ({ default: () => <div data-testid="ai-usage" /> }));
 vi.mock("./componentsAdmin/SmsUsagePanel", () => ({ default: () => <div data-testid="sms-usage" /> }));
+vi.mock("./componentsAdmin/CoursesTrouble", () => ({ default: () => <div data-testid="courses-trouble" /> }));
 vi.mock("./componentsAdmin/TagProposals", () => ({ default: () => <div data-testid="tag-proposals" /> }));
 
 import AdminDashboard from "./AdminDashboard";

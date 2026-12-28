@@ -21,12 +21,20 @@
       "help": "Cuando alguien introduce el código de acceso de un curso que impartes"
     },
     "enrolments": {
-      "label": "Respuestas a solicitudes de acceso",
-      "help": "Cuando el profesor aprueba o rechaza tu solicitud para unirte a un curso"
+      "label": "Tu participación en cursos",
+      "help": "Cuando responden a tu solicitud para unirte a un curso, y cuando te añaden a un curso o te quitan de él"
     },
     "account": {
       "label": "Mi cuenta",
       "help": "Cuando pasa algo en tu cuenta — por ejemplo, tu número se verifica en otra cuenta"
+    },
+    "announcements": {
+      "label": "Mensajes del profesor",
+      "help": "Cuando un profesor escribe a todos los alumnos de un curso"
+    },
+    "teaching": {
+      "label": "Cursos que impartes",
+      "help": "Cuando un administrador te asigna un curso"
     }
   },
   "withHost": " con {{name}}",
@@ -84,6 +92,21 @@
     },
     "unknown": {
       "title": "Notificación"
+    },
+    "course_enrolled": {
+      "title": "Te añadieron a un curso",
+      "body": "«{{course}}»: sus clases ya están abiertas para ti"
+    },
+    "course_removed": {
+      "title": "Te quitaron de un curso",
+      "body": "«{{course}}»: sus clases ya no están abiertas para ti"
+    },
+    "course_assigned": {
+      "title": "Se te asignó un curso",
+      "body": "«{{course}}»: añade clases y alumnos en su página"
+    },
+    "course_announcement": {
+      "title": "Un mensaje del curso «{{course}}»"
     }
   },
   "age": {

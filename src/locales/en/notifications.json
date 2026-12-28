@@ -21,12 +21,20 @@
       "help": "When someone enters the join code of a course you teach"
     },
     "enrolments": {
-      "label": "Answers to join requests",
-      "help": "When the lecturer approves or refuses your request to join a course"
+      "label": "Your place in courses",
+      "help": "When your request to join a course is answered, and when you are added to a course or removed from it"
     },
     "account": {
       "label": "My account",
       "help": "When something happens to your account — for example, your phone number is verified on another account"
+    },
+    "announcements": {
+      "label": "Messages from the lecturer",
+      "help": "When a lecturer writes to everyone in a course"
+    },
+    "teaching": {
+      "label": "Courses you teach",
+      "help": "When an admin makes you the lecturer of a course"
     }
   },
   "withHost": " with {{name}}",
@@ -84,6 +92,21 @@
     },
     "unknown": {
       "title": "Notification"
+    },
+    "course_enrolled": {
+      "title": "You were added to a course",
+      "body": "\"{{course}}\": its lessons are open to you now"
+    },
+    "course_removed": {
+      "title": "You were removed from a course",
+      "body": "\"{{course}}\": its lessons are no longer open to you"
+    },
+    "course_assigned": {
+      "title": "You now teach a course",
+      "body": "\"{{course}}\": add lessons and students on its page"
+    },
+    "course_announcement": {
+      "title": "A message from \"{{course}}\""
     }
   },
   "age": {

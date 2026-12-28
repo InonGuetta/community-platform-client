@@ -35,7 +35,17 @@ const CourseFormDialog = ({ open, onClose, onSubmit, lecturers = [], canAssignLe
           <TextField label={t("form.name")} value={form.title} onChange={set("title")} fullWidth required autoFocus />
           <TextField label={t("form.description")} value={form.description} onChange={set("description")} fullWidth multiline rows={3} />
           {canAssignLecturer && (
-            <TextField label={t("form.lecturer")} value={form.lecturerId} onChange={set("lecturerId")} select fullWidth>
+            // "ללא מרצה" is a choice with a consequence — such a course is on
+            // nobody's list — so it is written out, not shown as an empty field.
+            <TextField
+              label={t("form.lecturer")}
+              value={form.lecturerId}
+              onChange={set("lecturerId")}
+              select
+              fullWidth
+              SelectProps={{ displayEmpty: true }}
+              InputLabelProps={{ shrink: true }}
+            >
               <MenuItem value="">{t("noLecturer")}</MenuItem>
               {lecturers.map((l) => (
                 <MenuItem key={l.id} value={l.id}>{l.display_name || l.email}</MenuItem>

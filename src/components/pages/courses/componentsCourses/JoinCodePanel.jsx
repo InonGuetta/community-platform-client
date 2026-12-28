@@ -1,3 +1,4 @@
+import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
@@ -49,6 +50,10 @@ const JoinCodePanel = ({ course }) => {
         <KeyIcon color="primary" fontSize="small" />
         <Typography fontWeight={700}>{t("joinCode.title")}</Typography>
       </Box>
+
+      {/* A closed course answers its code like a wrong one; said here, or the
+          lecturer keeps handing out a code that does not work. */}
+      {course.is_active === false && <Alert severity="info" sx={{ mb: 2 }}>{t("joinCode.closed")}</Alert>}
 
       {p.code ? (
         <>

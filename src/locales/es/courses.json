@@ -9,6 +9,9 @@
   "noneDefined": "Todavía no se ha creado ningún curso",
   "noneOwn": "Todavía no tienes cursos propios. Los cursos de otros profesores están en «Todos los cursos».",
   "inactive": "Inactivo",
+  "closed": "Cerrado",
+  "loadFailed": "No se pueden cargar los cursos ahora.",
+  "retry": "Reintentar",
   "noLecturer": "Sin profesor",
   "students_one": "Un alumno",
   "students_other": "{{count}} alumnos",
@@ -24,6 +27,20 @@
   "pageManage": "Página del curso: orden de las clases y quién escuchó qué",
   "page": "Página del curso",
   "rosterPrivate": "La lista de alumnos solo es visible para el profesor del curso.",
+  "close": {
+    "action": "Cerrar el curso",
+    "reopen": "Reabrir",
+    "question": "¿Cerrar el curso <strong>{{course}}</strong>? Los alumnos inscritos podrán seguir escuchando las clases y su progreso se conserva, pero nadie podrá unirse con un código. Se puede reabrir en cualquier momento.",
+    "closed": "El curso se cerró",
+    "reopened": "El curso se reabrió"
+  },
+  "deleteCourse": {
+    "title": "Eliminar curso",
+    "has": "El curso <strong>{{course}}</strong> tiene:",
+    "effect": "Al eliminarlo, los alumnos pierden el acceso al curso y las clases vuelven a ser borradores: solo quien las subió y los administradores las verán, hasta que se publiquen de nuevo. Esta acción no se puede deshacer.",
+    "adminOnly": "Solo un administrador puede eliminar un curso que tiene alumnos o clases.",
+    "closeInstead": "Puedes cerrar el curso en lugar de eliminarlo: los alumnos siguen escuchando las clases y nadie puede unirse con un código."
+  },
   "unenroll": {
     "title": "Quitar del curso",
     "confirm": "Quitar",
@@ -64,6 +81,7 @@
     "empty": "No hay alumnos inscritos en este curso."
   },
   "joinCode": {
+    "closed": "El curso está cerrado, así que nadie puede unirse con un código. Volverá a ser posible si el curso se reabre.",
     "requestedOn": "Lo pidió el {{date}}",
     "approve": "Aprobar",
     "reject": "Rechazar",
@@ -99,6 +117,7 @@
     "empty": "Todavía no hay alumnos inscritos en tus cursos. Puedes añadir alumnos desde cada curso de abajo."
   },
   "track": {
+    "closed": "Este curso está cerrado. Puedes seguir escuchando sus clases y tu progreso se conserva.",
     "status": {
       "done": "Completada",
       "started": "Empezada",
@@ -133,7 +152,6 @@
     "teachingNone": "Todavía no enseñas ningún curso.",
     "teachingFailed": "No se pueden cargar ahora los cursos que enseñas.",
     "createdFor": "El curso se creó y se asignó a {{lecturer}}",
-    "createdUnassigned": "El curso se creó sin profesor. Está en «Gestionar cursos»",
-    "createFailed": "No se pudo crear el curso"
+    "createdUnassigned": "El curso se creó sin profesor. Está en «Gestionar cursos»"
   }
 }

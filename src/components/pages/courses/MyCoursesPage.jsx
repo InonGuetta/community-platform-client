@@ -12,6 +12,7 @@ import EmptyState from "../../features/EmptyState/EmptyState";
 import CourseCard from "./componentsCourses/CourseCard";
 import CourseFormDialog from "./componentsCourses/CourseFormDialog";
 import JoinCourseDialog from "./componentsCourses/JoinCourseDialog";
+import LoadFailed from "./componentsCourses/LoadFailed";
 import JoinRequestsDialog from "./componentsCourses/JoinRequestsDialog";
 import { RADIUS } from "../../../theme/tokens";
 import { trackPath } from "../../../utilities/courseTrack";
@@ -42,6 +43,8 @@ const MyCoursesPage = () => {
     teaching,
     navigate,
     loadingFirstTime,
+    failed,
+    retry,
     pendingRequests,
     cancelRequest,
     join,
@@ -80,7 +83,9 @@ const MyCoursesPage = () => {
           <Box component="section" sx={{ mb: 6 }}>
             <SectionTitle>{t("mine.teaching")}</SectionTitle>
             {teaching.courses.length === 0 ? (
-              <Typography color="text.secondary">{teaching.failed ? t("mine.teachingFailed") : t("mine.teachingNone")}</Typography>
+              teaching.failed
+                ? <LoadFailed message={t("mine.teachingFailed")} onRetry={teaching.retry} />
+                : <Typography color="text.secondary">{t("mine.teachingNone")}</Typography>
             ) : (
               <Box sx={cardsGrid}>
                 {teaching.courses.map((course) => (
@@ -116,7 +121,9 @@ const MyCoursesPage = () => {
         </Paper>
       )}
 
-      {courses.length === 0 ? (
+      {failed ? (
+        <LoadFailed message={t("loadFailed")} onRetry={retry} />
+      ) : courses.length === 0 ? (
         // Joining by code is the way in a student can take themselves; the
         // archive's general library is still open to them meanwhile.
         <EmptyState

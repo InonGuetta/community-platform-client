@@ -9,6 +9,9 @@
   "noneDefined": "No courses have been set up yet",
   "noneOwn": "You don't have courses of your own yet. Other lecturers' courses are under \"All courses\".",
   "inactive": "Inactive",
+  "closed": "Closed",
+  "loadFailed": "The courses can't be loaded right now.",
+  "retry": "Try again",
   "noLecturer": "No lecturer",
   "students_one": "One student",
   "students_other": "{{count}} students",
@@ -24,6 +27,20 @@
   "pageManage": "Course page: lesson order and who listened to what",
   "page": "Course page",
   "rosterPrivate": "The student list is visible only to the course's lecturer.",
+  "close": {
+    "action": "Close the course",
+    "reopen": "Reopen",
+    "question": "Close the course <strong>{{course}}</strong>? Enrolled students can keep listening and their progress is kept, but nobody will be able to join with a code. You can reopen it at any time.",
+    "closed": "The course was closed",
+    "reopened": "The course was reopened"
+  },
+  "deleteCourse": {
+    "title": "Delete course",
+    "has": "The course <strong>{{course}}</strong> has:",
+    "effect": "Deleting it takes the course away from its students and turns its lessons back into drafts: only whoever uploaded them and the site's admins will see them until they are published again. This can't be undone.",
+    "adminOnly": "Only an admin can delete a course that has students or lessons.",
+    "closeInstead": "You can close the course instead: students keep listening to its lessons, and nobody can join with a code."
+  },
   "unenroll": {
     "title": "Remove from the course",
     "confirm": "Remove",
@@ -64,6 +81,7 @@
     "empty": "No students are enrolled in this course."
   },
   "joinCode": {
+    "closed": "The course is closed, so nobody can join it with a code. Joining works again if the course is reopened.",
     "requestedOn": "Asked on {{date}}",
     "approve": "Approve",
     "reject": "Refuse",
@@ -99,6 +117,7 @@
     "empty": "No students are enrolled in your courses yet. You can add students from any course below."
   },
   "track": {
+    "closed": "This course is closed. You can keep listening to its lessons, and your progress is saved.",
     "status": {
       "done": "Completed",
       "started": "Started",
@@ -133,7 +152,6 @@
     "teachingNone": "You don't teach any courses yet.",
     "teachingFailed": "The courses you teach can't be loaded right now.",
     "createdFor": "The course was created and assigned to {{lecturer}}",
-    "createdUnassigned": "The course was created without a lecturer. It is under \"Manage courses\"",
-    "createFailed": "The course could not be created"
+    "createdUnassigned": "The course was created without a lecturer. It is under \"Manage courses\""
   }
 }

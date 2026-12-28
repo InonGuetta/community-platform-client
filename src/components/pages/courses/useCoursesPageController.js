@@ -8,11 +8,15 @@ import { fetchAllUsers } from "../../../store/slicesAndThunks/usersSlice/usersGe
 import { selectAllCourses, selectCoursesStatus, selectMyStudents } from "../../../store/selectors/coursesSelectors";
 import { selectAllUsers } from "../../../store/selectors/usersSelectors";
 import { selectUser } from "../../../store/selectors/authSelectors";
-import { roles } from "../../../utilities/constant";
+import { roles, statuses } from "../../../utilities/constant";
+import { notify } from "../../../store/slicesAndThunks/snackbarSlice";
+import { ERROR_CODES } from "../../../utilities/apiError";
 import { saveBlob } from "../../../utilities/saveBlob";
 import { rosterCsv, rosterFileName, CSV_BOM } from "../../../utilities/rosterCsv";
+import { useTranslation } from "react-i18next";
 
 const useCoursesPageController = () => {
+  const { t } = useTranslation("courses");
   const dispatch = useDispatch();
   const courses = useSelector(selectAllCourses);
   const status = useSelector(selectCoursesStatus);
@@ -26,7 +30,10 @@ const useCoursesPageController = () => {
 
   const [createOpen, setCreateOpen] = useState(false);
   const [editCourse, setEditCourse] = useState(null);
-  const [deleteTarget, setDeleteTarget] = useState(null);
+  // Ids, not rows: the dialogs show the course as the list holds it now, so
+  // counts refreshed under an open dialog change what it says.
+  const [deleteId, setDeleteId] = useState(null);
+  const [closeId, setCloseId] = useState(null);
   const [rosterCourseId, setRosterCourseId] = useState(null);
   // ROST-7. "mine" by default: the tab is where a lecturer runs their own
   // teaching, and opening it onto every course in the yeshiva buried those
@@ -83,9 +90,26 @@ const useCoursesPageController = () => {
   };
 
   const handleDeleteConfirm = async () => {
-    await dispatch(deleteCourse(deleteTarget.id));
-    setDeleteTarget(null);
-    if (rosterCourseId === deleteTarget.id) setRosterCourseId(null);
+    const result = await dispatch(deleteCourse(deleteId));
+    if (result.meta.requestStatus !== "fulfilled") {
+      // Somebody joined, or a lesson was added, since the list was read: read it
+      // again, and the open dialog says what is in the course.
+      if (result.payload?.code === ERROR_CODES.COURSE_NOT_EMPTY) dispatch(fetchAllCourses());
+      return;
+    }
+    if (rosterCourseId === deleteId) setRosterCourseId(null);
+    setDeleteId(null);
+    dispatch(fetchMyStudents());
+  };
+
+  // Closing (PRD ROST-15) is is_active: enrolled students keep the lessons and
+  // their progress, the join code stops, and it can be opened again.
+  const setActive = async (id, isActive) => {
+    const result = await dispatch(updateCourse({ id, isActive }));
+    if (result.meta.requestStatus !== "fulfilled") return;
+    setCloseId(null);
+    setDeleteId(null);
+    dispatch(notify({ message: t(isActive ? "close.reopened" : "close.closed"), severity: "success" }));
   };
 
   // "My students" is a list across every course, built by the server, and the
@@ -127,7 +151,16 @@ const useCoursesPageController = () => {
     isLecturer, scope, setScope,
     createOpen, setCreateOpen,
     editCourse, setEditCourse,
-    deleteTarget, setDeleteTarget,
+    failed: status === statuses.failed && courses.length === 0,
+    retry: () => dispatch(fetchAllCourses()),
+    deleteTarget: courses.find((c) => c.id === deleteId) ?? null,
+    askDelete: (course) => setDeleteId(course.id),
+    cancelDelete: () => setDeleteId(null),
+    closeTarget: courses.find((c) => c.id === closeId) ?? null,
+    askClose: (course) => setCloseId(course.id),
+    cancelClose: () => setCloseId(null),
+    closeCourse: (course) => setActive(course.id, false),
+    reopenCourse: (course) => setActive(course.id, true),
     rosterCourseId, setRosterCourseId,
     handleCreate, handleUpdate, handleDeleteConfirm, handleEnroll,
     unenrollTarget, handleUnenrollRequest, handleUnenrollCancel, handleUnenrollConfirm,

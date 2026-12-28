@@ -86,6 +86,9 @@ export const useMyCoursesPageController = () => {
     teaching,
     navigate,
     loadingFirstTime,
+    // Not "no courses yet": to a student that reads as having been removed.
+    failed: status === statuses.failed && courses.length === 0,
+    retry: () => dispatch(fetchMyCourses()),
     pendingRequests,
     cancelRequest: (id) => dispatch(cancelJoinRequest(id)),
     join: {

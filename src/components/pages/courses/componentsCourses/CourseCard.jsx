@@ -54,7 +54,7 @@ const CourseCard = ({ course, onOpen, requestsTo = null }) => {
         )}
 
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
-          {requestsTo && !course.is_active && <StatusBadge tone="neutral" size="small">{t("inactive")}</StatusBadge>}
+          {course.is_active === false && <StatusBadge tone="neutral" size="small">{t("closed")}</StatusBadge>}
           {course.lecturer_name && <StatusBadge tone="neutral" size="small">{course.lecturer_name}</StatusBadge>}
           {requestsTo && (
             <StatusBadge tone="success" size="small">{t("students", { count: Number(course.student_count) || 0 })}</StatusBadge>

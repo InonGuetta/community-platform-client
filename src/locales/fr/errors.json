@@ -39,6 +39,7 @@
     "AI_ANSWER_FAILED": "Nous n'avons pas pu obtenir de réponse pour le moment. Essayez de reposer la question.",
     "JOIN_CODE_NOT_FOUND": "Aucun cours ouvert ne correspond à ce code. Vérifiez le code auprès de l'enseignant.",
     "ALREADY_ENROLLED": "Vous êtes déjà inscrit à ce cours. Il figure dans votre liste de cours.",
+    "COURSE_NOT_EMPTY": "Un cours qui a des élèves ou des leçons ne peut pas être supprimé. Vous pouvez le fermer.",
     "COURSE_IS_YOURS": "C'est un cours que vous enseignez ; inutile de vous y inscrire.",
     "JOIN_REQUEST_DECIDED": "Cette demande a déjà été tranchée. La liste a été actualisée.",
     "AI_DAILY_LIMIT": "Vous avez atteint la limite quotidienne de questions du chat. Vous pourrez continuer demain — et la recherche intelligente est disponible dès maintenant.",

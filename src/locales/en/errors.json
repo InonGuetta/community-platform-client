@@ -39,6 +39,7 @@
     "AI_ANSWER_FAILED": "We couldn't get an answer right now. Try asking again.",
     "JOIN_CODE_NOT_FOUND": "There is no open course with this code. Check the code with the lecturer.",
     "ALREADY_ENROLLED": "You are already enrolled in this course. It appears in your list of courses.",
+    "COURSE_NOT_EMPTY": "A course with students or lessons can't be deleted. You can close it.",
     "COURSE_IS_YOURS": "This is a course you teach; there's no need to join it.",
     "JOIN_REQUEST_DECIDED": "This request has already been decided. The list was refreshed.",
     "AI_DAILY_LIMIT": "You've reached the daily chat question limit. You can continue tomorrow — and smart search is available right now.",

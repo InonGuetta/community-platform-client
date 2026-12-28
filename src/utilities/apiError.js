@@ -116,6 +116,8 @@ export const ERROR_CODES = {
   ALREADY_ENROLLED: "ALREADY_ENROLLED",
   COURSE_IS_YOURS: "COURSE_IS_YOURS",
   JOIN_REQUEST_DECIDED: "JOIN_REQUEST_DECIDED",
+  // A lecturer deleting a course in use: it is closed, or an admin deletes it.
+  COURSE_NOT_EMPTY: "COURSE_NOT_EMPTY",
 
   // ── Client-originated ──────────────────────────────────────────────────────
   // These never come from the server; axiosInstance stamps them on failures the

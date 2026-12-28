@@ -9,6 +9,7 @@ import authReducer from "../../../store/slicesAndThunks/authSlice/authSlice";
 import coursesReducer from "../../../store/slicesAndThunks/coursesSlice/coursesSlice";
 import usersReducer from "../../../store/slicesAndThunks/usersSlice/usersSlice";
 import notificationReducer from "../../../store/slicesAndThunks/snackbarSlice";
+import { notificationMiddleware } from "../../../store/middleware/notificationMiddleware";
 import { coursesApi } from "../../../api/coursesApi";
 import { usersApi } from "../../../api/usersApi";
 import { AdminViewContext } from "../../layout/adminView";
@@ -70,6 +71,7 @@ const Address = () => <div data-testid="address">{useLocation().search}</div>;
 const renderAs = (user, { adminView = true, path = "/my-courses" } = {}) => {
   const store = configureStore({
     reducer: { auth: authReducer, courses: coursesReducer, users: usersReducer, notification: notificationReducer },
+    middleware: (defaults) => defaults().concat(notificationMiddleware),
   });
   store.dispatch({ type: "auth/login/fulfilled", payload: { user } });
   render(
@@ -101,6 +103,24 @@ describe("a student", () => {
   it("sees the page as it was: no teaching, no new course, no catalogue read", async () => {
     renderAs(STUDENT);
     await expectStudentPage();
+  });
+
+  it("is told when their courses could not be read, not that they have none", async () => {
+    coursesApi.getMine.mockRejectedValueOnce(new Error("down"));
+    renderAs(STUDENT);
+    expect(await screen.findByText("לא ניתן לטעון את הקורסים כרגע.")).toBeInTheDocument();
+    expect(screen.queryByText("עדיין אין קורסים")).toBeNull();
+    coursesApi.getMine.mockResolvedValue([course(11, "הלכה", 5)]);
+    await userEvent.setup().click(screen.getByRole("button", { name: "ניסיון חוזר" }));
+    expect(await screen.findByText("הלכה")).toBeInTheDocument();
+  });
+
+  it("sees which of their courses is closed, and can still open it", async () => {
+    coursesApi.getMine.mockResolvedValue([course(11, "הלכה", 5, { is_active: false }), course(14, "עיון", 5)]);
+    renderAs(STUDENT);
+    const closed = await screen.findByRole("button", { name: /הלכה/ });
+    expect(within(closed).getByText("סגור")).toBeInTheDocument();
+    expect(screen.getAllByText("סגור")).toHaveLength(1);
   });
 
   it("opens no queue by typing its address", async () => {

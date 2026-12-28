@@ -8,7 +8,6 @@ import { notify } from "../../../store/slicesAndThunks/snackbarSlice";
 import { selectUser } from "../../../store/selectors/authSelectors";
 import { selectCoursesStatus, selectTaughtCourses } from "../../../store/selectors/coursesSelectors";
 import { selectActiveUsers } from "../../../store/selectors/usersSelectors";
-import { messageForError } from "../../../utilities/apiError";
 import { roles, statuses } from "../../../utilities/constant";
 import { isPrivileged } from "../../../utilities/permissions";
 import { useAdminView } from "../../layout/useAdminView";
@@ -63,13 +62,12 @@ export const useTeachingCourses = () => {
     setCreating(true);
     const result = await dispatch(createCourse(form));
     setCreating(false);
-    if (result.meta.requestStatus !== "fulfilled") {
-      dispatch(notify({ message: messageForError(result.payload, t("mine.createFailed")), severity: "error" }));
-      return;
-    }
+    // The toast is the middleware's (toasts:failure.courses/create); the form
+    // stays, with what was typed.
+    if (result.meta.requestStatus !== "fulfilled") return;
     setCreateOpen(false);
-    // A course for somebody else does not join the list on screen, so say it
-    // was made; one's own is its own answer.
+    // A course for somebody else does not join the list on screen, so say
+    // whose it is, over the plain "created".
     const course = result.payload;
     if (Number(course.lecturer_id) !== Number(user.id)) {
       const message = course.lecturer_id
@@ -91,6 +89,7 @@ export const useTeachingCourses = () => {
     courses,
     loadingFirstTime: teaches && status === statuses.loading && courses.length === 0,
     failed: status === statuses.failed,
+    retry: () => dispatch(fetchAllCourses()),
     requestsLink: (course) => ({ search: `?${REQUESTS_PARAM}=${course.id}` }),
     // Only a course on the list: an id typed by hand opens nothing.
     requestsCourse: (teaches && courses.find((c) => c.id === requestsId)) || null,

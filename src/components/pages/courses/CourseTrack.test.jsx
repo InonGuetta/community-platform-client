@@ -201,3 +201,10 @@ describe("moving on when a lesson ends", () => {
     expect(probe.api.inTrack).toBe(false);
   });
 });
+
+it("tells a student a closed course is closed, with its lessons still open", async () => {
+  coursesApi.getLessons.mockResolvedValue(TRACK({ course: { id: 4, title: "גמרא", is_active: false } }));
+  renderTrack();
+  expect(await screen.findByText(/הקורס נסגר. אפשר להמשיך לשמוע/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "המשנה" })).toBeInTheDocument();
+});

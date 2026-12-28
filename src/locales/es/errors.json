@@ -39,6 +39,7 @@
     "AI_ANSWER_FAILED": "No pudimos obtener una respuesta en este momento. Prueba a preguntar de nuevo.",
     "JOIN_CODE_NOT_FOUND": "No hay ningún curso abierto con este código. Compruébalo con el profesor.",
     "ALREADY_ENROLLED": "Ya estás inscrito en este curso. Aparece en tu lista de cursos.",
+    "COURSE_NOT_EMPTY": "No se puede eliminar un curso que tiene alumnos o clases. Puedes cerrarlo.",
     "COURSE_IS_YOURS": "Es un curso que impartes; no hace falta que te unas.",
     "JOIN_REQUEST_DECIDED": "Esta solicitud ya se decidió. La lista se actualizó.",
     "AI_DAILY_LIMIT": "Alcanzaste el límite diario de preguntas del chat. Puedes seguir mañana, y la búsqueda inteligente está disponible ahora mismo.",

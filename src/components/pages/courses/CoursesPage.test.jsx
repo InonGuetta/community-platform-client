@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, within, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
@@ -8,6 +8,8 @@ import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "../../../store/slicesAndThunks/authSlice/authSlice";
 import coursesReducer from "../../../store/slicesAndThunks/coursesSlice/coursesSlice";
 import usersReducer from "../../../store/slicesAndThunks/usersSlice/usersSlice";
+import notificationReducer from "../../../store/slicesAndThunks/snackbarSlice";
+import { notificationMiddleware } from "../../../store/middleware/notificationMiddleware";
 import { coursesApi } from "../../../api/coursesApi";
 import CoursesPage from "./CoursesPage";
 
@@ -21,6 +23,9 @@ vi.mock("../../../api/coursesApi", () => ({
     getStudents: vi.fn(),
     getMyStudents: vi.fn(),
     unenroll: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+    create: vi.fn(),
     searchEnrollable: vi.fn(),
     // An open course of one's own shows its join-code panel (ROST-9), which
     // reads the course's queue.
@@ -47,7 +52,10 @@ beforeEach(() => {
 });
 
 const renderPage = (user = ME) => {
-  const store = configureStore({ reducer: { auth: authReducer, courses: coursesReducer, users: usersReducer } });
+  const store = configureStore({
+    reducer: { auth: authReducer, courses: coursesReducer, users: usersReducer, notification: notificationReducer },
+    middleware: (defaults) => defaults().concat(notificationMiddleware),
+  });
   store.dispatch({ type: "auth/login/fulfilled", payload: { user } });
   render(
     <Provider store={store}>
@@ -57,6 +65,7 @@ const renderPage = (user = ME) => {
       </MemoryRouter>
     </Provider>
   );
+  return store;
 };
 
 it("shows a lecturer only their own courses until they switch", async () => {
@@ -115,4 +124,106 @@ it("offers a CSV export of a roster that has students", async () => {
   await user.click(await screen.findByText("גמרא"));
   await screen.findByText("משה");
   expect(screen.getByRole("button", { name: /ייצוא ל.CSV/ })).toBeTruthy();
+});
+
+const ADMIN = { id: 1, display_name: "מנהל", role: "admin" };
+const apiError = (code, status) => Object.assign(new Error(code), { response: { status, data: { code, message: code } } });
+const askDelete = async (user) => {
+  await screen.findByText("גמרא");
+  await user.click(screen.getAllByRole("button", { name: "מחיקה" })[0]);
+  return screen.findByRole("dialog");
+};
+
+describe("deleting a course", () => {
+  it("tells an admin what is in it and what happens to that, before deleting", async () => {
+    coursesApi.remove.mockResolvedValue(undefined);
+    coursesApi.getAll.mockResolvedValue([{ ...COURSES[0], student_count: 4, media_count: 2 }]);
+    const store = renderPage(ADMIN);
+    const user = userEvent.setup();
+    const dialog = await askDelete(user);
+    expect(within(dialog).getByText("4 תלמידים")).toBeInTheDocument();
+    expect(within(dialog).getByText("2 שיעורים")).toBeInTheDocument();
+    expect(within(dialog).getByText(/השיעורים חוזרים לטיוטה/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "מחיקה" }));
+    expect(coursesApi.remove).toHaveBeenCalledWith(10);
+    await waitFor(() => expect(store.getState().notification.message).toBe("הקורס נמחק"));
+    expect(store.getState().courses.items).toEqual([]);
+  });
+
+  it("offers a lecturer closing instead, while people study in it", async () => {
+    coursesApi.update.mockResolvedValue({ ...COURSES[0], is_active: false });
+    const store = renderPage();
+    const user = userEvent.setup();
+    const dialog = await askDelete(user);
+    expect(within(dialog).queryByRole("button", { name: "מחיקה" })).toBeNull();
+    await user.click(within(dialog).getByRole("button", { name: "סגירת הקורס" }));
+    expect(coursesApi.update).toHaveBeenCalledWith(10, { isActive: false });
+    await waitFor(() => expect(store.getState().notification.message).toBe("הקורס נסגר"));
+    expect(coursesApi.remove).not.toHaveBeenCalled();
+    expect(await screen.findByText("סגור")).toBeInTheDocument();
+  });
+
+  it("lets a lecturer delete an empty course, and shows what joined it meanwhile when refused", async () => {
+    coursesApi.getAll.mockResolvedValueOnce([{ ...COURSES[0], student_count: 0 }]);
+    coursesApi.remove.mockRejectedValue(apiError("COURSE_NOT_EMPTY", 409));
+    const store = renderPage();
+    const user = userEvent.setup();
+    const dialog = await askDelete(user);
+    await user.click(within(dialog).getByRole("button", { name: "מחיקה" }));
+    await waitFor(() => expect(store.getState().notification).toMatchObject({
+      severity: "error", message: "אי אפשר למחוק קורס שיש בו תלמידים או שיעורים. אפשר לסגור אותו.",
+    }));
+    // The list was read again (COURSES: one student), under the same dialog.
+    expect(await screen.findByText(/רק מנהל האתר יכול למחוק/)).toBeInTheDocument();
+  });
+
+  it("keeps the dialog and says so when the delete failed", async () => {
+    coursesApi.remove.mockRejectedValue(new Error("down"));
+    const store = renderPage(ADMIN);
+    const user = userEvent.setup();
+    const dialog = await askDelete(user);
+    await user.click(within(dialog).getByRole("button", { name: "מחיקה" }));
+    await waitFor(() => expect(store.getState().notification).toMatchObject({ severity: "error", message: "מחיקת הקורס נכשלה" }));
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+});
+
+it("asks before closing a course, and reopens a closed one", async () => {
+  coursesApi.update.mockImplementation(async (id, { isActive }) => ({ ...COURSES[0], is_active: isActive }));
+  const store = renderPage();
+  const user = userEvent.setup();
+  await user.click(await screen.findByText("גמרא"));
+  await user.click(await screen.findByRole("button", { name: "סגירת הקורס" }));
+  expect(coursesApi.update).not.toHaveBeenCalled();
+  const dialog = screen.getByRole("dialog");
+  expect(within(dialog).getByText(/ימשיכו לשמוע את השיעורים/)).toBeInTheDocument();
+  await user.click(within(dialog).getByRole("button", { name: "סגירת הקורס" }));
+
+  // The lecturer is told the code they hand out no longer works.
+  expect(await screen.findByText(/הקורס סגור, ולכן אי אפשר להצטרף/)).toBeInTheDocument();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  await user.click(screen.getByRole("button", { name: "פתיחה מחדש" }));
+  expect(coursesApi.update).toHaveBeenLastCalledWith(10, { isActive: true });
+  await waitFor(() => expect(store.getState().notification.message).toBe("הקורס נפתח מחדש"));
+});
+
+it("says the list could not be read, and reads it again", async () => {
+  coursesApi.getAll.mockRejectedValueOnce(new Error("down"));
+  renderPage();
+  expect(await screen.findByText("לא ניתן לטעון את הקורסים כרגע.")).toBeInTheDocument();
+  expect(screen.queryByText("עדיין לא הוגדרו קורסים")).toBeNull();
+  await userEvent.setup().click(screen.getByRole("button", { name: "ניסיון חוזר" }));
+  expect(await screen.findByText("גמרא")).toBeInTheDocument();
+});
+
+it("shows no student count for a colleague's course, which the server withholds", async () => {
+  const { student_count, ...colleagues } = COURSES[1];
+  coursesApi.getAll.mockResolvedValue([COURSES[0], colleagues]);
+  const user = userEvent.setup();
+  renderPage();
+  await screen.findByText("גמרא");
+  await user.click(screen.getByRole("button", { name: "כל הקורסים" }));
+  expect(screen.getByText("הלכה")).toBeInTheDocument();
+  expect(screen.getByText("תלמיד אחד")).toBeInTheDocument();
+  expect(screen.queryByText("0 תלמידים")).toBeNull();
 });

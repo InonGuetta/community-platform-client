@@ -110,6 +110,8 @@ const CourseTrackPage = () => {
           <PageHeader title={c.course.title} subtitle={c.course.lecturer_name || undefined} />
           {c.course.description && <Typography dir="auto" sx={{ mb: 3, mt: -2, color: "text.secondary" }}>{c.course.description}</Typography>}
 
+          {c.course.is_active === false && <Alert severity="info" sx={{ mb: 3 }}>{t("track.closed")}</Alert>}
+
           {c.summary.total > 0 && (
             <Paper sx={{ p: 3, mb: 3, borderRadius: `${RADIUS.card}px` }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap" }}>

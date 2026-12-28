@@ -13,6 +13,8 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import CourseFormDialog from "./componentsCourses/CourseFormDialog";
+import DeleteCourseDialog from "./componentsCourses/DeleteCourseDialog";
+import LoadFailed from "./componentsCourses/LoadFailed";
 import CourseRoster from "./componentsCourses/CourseRoster";
 import MyStudents from "./componentsCourses/MyStudents";
 import JoinCodePanel from "./componentsCourses/JoinCodePanel";
@@ -35,7 +37,9 @@ const CoursesPage = () => {
     isLecturer, scope, setScope,
     createOpen, setCreateOpen,
     editCourse, setEditCourse,
-    deleteTarget, setDeleteTarget,
+    failed, retry,
+    deleteTarget, askDelete, cancelDelete,
+    closeTarget, askClose, cancelClose, closeCourse, reopenCourse,
     rosterCourseId, setRosterCourseId,
     handleCreate, handleUpdate, handleDeleteConfirm, handleEnroll,
     unenrollTarget, handleUnenrollRequest, handleUnenrollCancel, handleUnenrollConfirm,
@@ -86,7 +90,9 @@ const CoursesPage = () => {
         />
       )}
 
-      {totalCourses === 0 ? (
+      {failed ? (
+        <LoadFailed message={t("loadFailed")} onRetry={retry} />
+      ) : totalCourses === 0 ? (
         <EmptyState
           icon={SchoolOutlinedIcon}
           title={t("noneDefined")}
@@ -127,9 +133,12 @@ const CoursesPage = () => {
               </Box>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexGrow: 1, flexWrap: "wrap" }}>
                 <Typography fontWeight={800} fontSize={18} sx={{ marginInlineEnd: 1 }}><bdi>{course.title}</bdi></Typography>
-                {!course.is_active && <StatusBadge tone="neutral">{t("inactive")}</StatusBadge>}
+                {!course.is_active && <StatusBadge tone="neutral">{t("closed")}</StatusBadge>}
                 <StatusBadge tone="neutral">{course.lecturer_name || t("noLecturer")}</StatusBadge>
-                <StatusBadge tone="indigo">{t("students", { count: Number(course.student_count) || 0 })}</StatusBadge>
+                {/* Sent only to whoever manages the course; absent is not zero. */}
+                {course.student_count !== undefined && (
+                  <StatusBadge tone="indigo">{t("students", { count: Number(course.student_count) || 0 })}</StatusBadge>
+                )}
                 <StatusBadge tone="success">{t("lessons", { count: Number(course.media_count) || 0 })}</StatusBadge>
                 {!canManage(course) && <StatusBadge tone="neutral">{t("viewOnly")}</StatusBadge>}
                 {/* PRD ROST-9 — only the course's manager is sent the count. */}
@@ -148,7 +157,7 @@ const CoursesPage = () => {
                     </IconButton>
                   </Tooltip>
                   <Tooltip title={t("delete")}>
-                    <IconButton size="small" sx={{ "&:hover": { color: "surface.danger" } }} onClick={() => setDeleteTarget(course)}>
+                    <IconButton size="small" sx={{ "&:hover": { color: "surface.danger" } }} onClick={() => askDelete(course)}>
                       <DeleteIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
@@ -171,6 +180,9 @@ const CoursesPage = () => {
                     {course.description}
                   </Typography>
                 ) : <Box sx={{ flex: 1 }} />}
+                {canManage(course) && (course.is_active
+                  ? <Button size="small" variant="outlined" onClick={() => askClose(course)}>{t("close.action")}</Button>
+                  : <Button size="small" variant="outlined" onClick={() => reopenCourse(course)}>{t("close.reopen")}</Button>)}
                 <Button component={RouterLink} to={trackPath(course.id)} size="small" variant="contained">
                   {canManage(course) ? t("pageManage") : t("page")}
                 </Button>
@@ -239,13 +251,25 @@ const CoursesPage = () => {
         }
       />
 
-      <ConfirmingDeletionDialog
-        open={Boolean(deleteTarget)}
-        onClose={() => setDeleteTarget(null)}
-        onConfirm={handleDeleteConfirm}
-        itemName={deleteTarget?.title}
-        type="course"
-      />
+      {deleteTarget && (
+        <DeleteCourseDialog
+          course={deleteTarget}
+          isAdmin={isAdmin}
+          onClose={cancelDelete}
+          onDelete={handleDeleteConfirm}
+          onCloseCourse={() => closeCourse(deleteTarget)}
+        />
+      )}
+      {closeTarget && (
+        <ConfirmingDeletionDialog
+          open
+          onClose={cancelClose}
+          onConfirm={() => closeCourse(closeTarget)}
+          title={t("close.action")}
+          confirmLabel={t("close.action")}
+          message={<Trans t={t} i18nKey="close.question" values={{ course: closeTarget.title }} components={{ strong: <strong /> }} />}
+        />
+      )}
     </Box>
   );
 };

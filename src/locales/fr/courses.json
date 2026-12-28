@@ -9,6 +9,9 @@
   "noneDefined": "Aucun cours n'a encore été créé",
   "noneOwn": "Vous n'avez pas encore de cours à vous. Les cours des autres enseignants se trouvent sous « Tous les cours ».",
   "inactive": "Inactif",
+  "closed": "Fermé",
+  "loadFailed": "Impossible de charger les cours pour le moment.",
+  "retry": "Réessayer",
   "noLecturer": "Sans enseignant",
   "students_one": "Un élève",
   "students_other": "{{count}} élèves",
@@ -24,6 +27,20 @@
   "pageManage": "Page du cours : ordre des leçons et qui a écouté quoi",
   "page": "Page du cours",
   "rosterPrivate": "La liste des élèves n'est visible que par l'enseignant du cours.",
+  "close": {
+    "action": "Fermer le cours",
+    "reopen": "Rouvrir",
+    "question": "Fermer le cours <strong>{{course}}</strong> ? Les élèves inscrits pourront continuer à écouter les leçons et leur progression est conservée, mais personne ne pourra s'inscrire avec un code. Vous pouvez le rouvrir à tout moment.",
+    "closed": "Le cours a été fermé",
+    "reopened": "Le cours a été rouvert"
+  },
+  "deleteCourse": {
+    "title": "Supprimer le cours",
+    "has": "Le cours <strong>{{course}}</strong> comprend :",
+    "effect": "La suppression retire le cours à ses élèves et remet ses leçons en brouillon : seuls ceux qui les ont mises en ligne et les administrateurs les verront, jusqu'à une nouvelle publication. Cette action est irréversible.",
+    "adminOnly": "Seul un administrateur peut supprimer un cours qui a des élèves ou des leçons.",
+    "closeInstead": "Vous pouvez plutôt fermer le cours : les élèves continuent à écouter les leçons, et personne ne peut s'inscrire avec un code."
+  },
   "unenroll": {
     "title": "Retirer du cours",
     "confirm": "Retirer",
@@ -64,6 +81,7 @@
     "empty": "Aucun élève n'est inscrit à ce cours."
   },
   "joinCode": {
+    "closed": "Le cours est fermé : personne ne peut s'y inscrire avec un code. L'inscription reprendra si le cours est rouvert.",
     "requestedOn": "Demandé le {{date}}",
     "approve": "Accepter",
     "reject": "Refuser",
@@ -99,6 +117,7 @@
     "empty": "Aucun élève n'est encore inscrit à vos cours. Vous pouvez ajouter des élèves depuis chaque cours ci-dessous."
   },
   "track": {
+    "closed": "Ce cours est fermé. Vous pouvez continuer à écouter ses leçons, et votre progression est conservée.",
     "status": {
       "done": "Terminé",
       "started": "Commencé",
@@ -133,7 +152,6 @@
     "teachingNone": "Vous n'enseignez encore aucun cours.",
     "teachingFailed": "Impossible de charger les cours que vous enseignez pour le moment.",
     "createdFor": "Le cours a été créé et attribué à {{lecturer}}",
-    "createdUnassigned": "Le cours a été créé sans enseignant. Il se trouve sous « Gérer les cours »",
-    "createFailed": "La création du cours a échoué"
+    "createdUnassigned": "Le cours a été créé sans enseignant. Il se trouve sous « Gérer les cours »"
   }
 }

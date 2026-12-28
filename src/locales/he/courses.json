@@ -18,6 +18,7 @@
   "lessons_two": "{{count}} שיעורים",
   "lessons_other": "{{count}} שיעורים",
   "viewOnly": "צפייה בלבד",
+  "joinRequests_zero": "אין בקשות הצטרפות",
   "joinRequests_one": "בקשת הצטרפות אחת",
   "joinRequests_two": "{{count}} בקשות הצטרפות",
   "joinRequests_other": "{{count}} בקשות הצטרפות",
@@ -131,6 +132,13 @@
     "cancelRequest": "ביטול הבקשה",
     "none": "עדיין אין קורסים",
     "join": "הצטרפות לקורס",
-    "noneText": "קיבלת קוד מהמרצה? אפשר להצטרף איתו."
+    "noneText": "קיבלת קוד מהמרצה? אפשר להצטרף איתו.",
+    "teaching": "קורסים שאני מלמד",
+    "learning": "קורסים שאני לומד",
+    "teachingNone": "עדיין אין קורסים שאתם מלמדים.",
+    "teachingFailed": "לא ניתן לטעון את הקורסים שאתם מלמדים כרגע.",
+    "createdFor": "הקורס נוצר ושויך ל{{lecturer}}",
+    "createdUnassigned": "הקורס נוצר ללא מרצה. הוא מופיע תחת \"ניהול קורסים\"",
+    "createFailed": "יצירת הקורס נכשלה"
   }
 }

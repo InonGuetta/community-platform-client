@@ -7,6 +7,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import authReducer from "../../../store/slicesAndThunks/authSlice/authSlice";
 import coursesReducer from "../../../store/slicesAndThunks/coursesSlice/coursesSlice";
+import usersReducer from "../../../store/slicesAndThunks/usersSlice/usersSlice";
 import notificationReducer from "../../../store/slicesAndThunks/snackbarSlice";
 import { coursesApi } from "../../../api/coursesApi";
 import MyCoursesPage from "./MyCoursesPage";
@@ -39,7 +40,7 @@ const apiError = (code, status = 404) => {
 
 const makeStore = (courses = []) =>
   configureStore({
-    reducer: { auth: authReducer, courses: coursesReducer, notification: notificationReducer },
+    reducer: { auth: authReducer, courses: coursesReducer, users: usersReducer, notification: notificationReducer },
     preloadedState: { courses: { ...coursesReducer(undefined, { type: "init" }), items: courses } },
   });
 

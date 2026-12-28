@@ -21,6 +21,12 @@ export const selectAssignableCourses = createSelector(selectActiveCourses, selec
   items.filter((c) => canManageCourse(user, c))
 );
 
+// The courses the signed-in user is the lecturer of — not "may manage": an
+// admin manages every course, and teaches only their own.
+export const selectTaughtCourses = createSelector(selectAllCourses, selectUser, (items, user) =>
+  user ? items.filter((c) => c.lecturer_id != null && Number(c.lecturer_id) === Number(user.id)) : []
+);
+
 // A factory, not a selector: the roster is per course, so the caller supplies
 // the id. Returns a stable [] for a course whose roster hasn't been fetched, so
 // a component can map over it without a null check.

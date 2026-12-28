@@ -16,6 +16,7 @@
   "lessons_one": "Une leçon",
   "lessons_other": "{{count}} leçons",
   "viewOnly": "Lecture seule",
+  "joinRequests_zero": "Aucune demande d'inscription",
   "joinRequests_one": "Une demande d'inscription",
   "joinRequests_other": "{{count}} demandes d'inscription",
   "edit": "Modifier",
@@ -126,6 +127,13 @@
     "cancelRequest": "Annuler la demande",
     "none": "Pas encore de cours",
     "join": "Rejoindre un cours",
-    "noneText": "Vous avez reçu un code de l'enseignant ? Vous pouvez vous inscrire avec."
+    "noneText": "Vous avez reçu un code de l'enseignant ? Vous pouvez vous inscrire avec.",
+    "teaching": "Cours que j'enseigne",
+    "learning": "Cours que je suis",
+    "teachingNone": "Vous n'enseignez encore aucun cours.",
+    "teachingFailed": "Impossible de charger les cours que vous enseignez pour le moment.",
+    "createdFor": "Le cours a été créé et attribué à {{lecturer}}",
+    "createdUnassigned": "Le cours a été créé sans enseignant. Il se trouve sous « Gérer les cours »",
+    "createFailed": "La création du cours a échoué"
   }
 }

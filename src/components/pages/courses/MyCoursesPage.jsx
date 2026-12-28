@@ -1,40 +1,45 @@
 import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
-import Card from "@mui/material/Card";
-import CardActionArea from "@mui/material/CardActionArea";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
+import AddIcon from "@mui/icons-material/Add";
 import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
 import HourglassEmptyIcon from "@mui/icons-material/HourglassEmpty";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import PageHeader from "../../features/PageHeader/PageHeader";
 import EmptyState from "../../features/EmptyState/EmptyState";
-import StatusBadge from "../../features/StatusBadge/StatusBadge";
+import CourseCard from "./componentsCourses/CourseCard";
+import CourseFormDialog from "./componentsCourses/CourseFormDialog";
 import JoinCourseDialog from "./componentsCourses/JoinCourseDialog";
+import JoinRequestsDialog from "./componentsCourses/JoinRequestsDialog";
 import { RADIUS } from "../../../theme/tokens";
 import { trackPath } from "../../../utilities/courseTrack";
 import { useMyCoursesPageController } from "./useMyCoursesPageController";
 import { useTranslation } from "react-i18next";
 
-// What a student is enrolled in.
-//
-// Until now there was no such screen, while everything behind it already
-// existed: the enrollments table, the admin's roster controls, the /courses/my
-// endpoint and even the thunk that calls it. Being enrolled was something done TO
-// a student that they could not see, and — until the visibility rule was wired —
-// something that changed nothing for them either.
+// "הקורסים שלי": what the reader is enrolled in — and, for whoever teaches, the
+// courses they teach above it, with a way to open a new one.
 //
 // Deliberately not CoursesPage with the controls hidden. That page is a
-// management screen: it creates, edits, deletes and enrols, and its every row is
-// an Accordion holding a roster. A student's answer to "what am I in" is a short
-// list, and building it out of a management screen would mean every future change
-// there having to remember a mode it was not designed for.
+// management screen: it edits, deletes and enrols, and its every row is an
+// Accordion holding a roster. "What am I in, and what do I teach" is a short
+// list of cards; the two pieces both screens need (the course form and the
+// join requests) are the same components.
+
+const cardsGrid = { display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "1fr 1fr 1fr" } };
+
+const SectionTitle = ({ children }) => (
+  <Typography variant="display" component="h2" sx={{ display: "block", fontSize: { xs: 24, md: 28 }, mb: 3 }}>
+    {children}
+  </Typography>
+);
 
 const MyCoursesPage = () => {
   const { t } = useTranslation("courses");
   const {
     courses,
+    teaching,
     navigate,
     loadingFirstTime,
     pendingRequests,
@@ -55,12 +60,43 @@ const MyCoursesPage = () => {
     <Box>
       <PageHeader
         title={t("mine.title")}
-        subtitle={courses.length > 0 ? t("mine.count", { count: courses.length }) : undefined}
+        // Two lists under one count would say neither; each has its heading.
+        subtitle={!teaching.teaches && courses.length > 0 ? t("mine.count", { count: courses.length }) : undefined}
         actions={
-          /* PRD ROST-9. */
-          <Button variant="contained" endIcon={<VpnKeyOutlinedIcon />} onClick={openJoin}>{t("mine.join")}</Button>
+          <>
+            {teaching.teaches && (
+              <Button variant="contained" startIcon={<AddIcon />} onClick={teaching.openCreate}>{t("newCourse")}</Button>
+            )}
+            {/* PRD ROST-9. */}
+            <Button variant={teaching.teaches ? "outlined" : "contained"} endIcon={<VpnKeyOutlinedIcon />} onClick={openJoin}>
+              {t("mine.join")}
+            </Button>
+          </>
         }
       />
+
+      {teaching.teaches && (
+        <>
+          <Box component="section" sx={{ mb: 6 }}>
+            <SectionTitle>{t("mine.teaching")}</SectionTitle>
+            {teaching.courses.length === 0 ? (
+              <Typography color="text.secondary">{teaching.failed ? t("mine.teachingFailed") : t("mine.teachingNone")}</Typography>
+            ) : (
+              <Box sx={cardsGrid}>
+                {teaching.courses.map((course) => (
+                  <CourseCard
+                    key={course.id}
+                    course={course}
+                    onOpen={() => navigate(trackPath(course.id))}
+                    requestsTo={teaching.requestsLink(course)}
+                  />
+                ))}
+              </Box>
+            )}
+          </Box>
+          <SectionTitle>{t("mine.learning")}</SectionTitle>
+        </>
+      )}
 
       {/* Requests the lecturer has not answered yet — so a student who typed
           a code sees that it went somewhere, until the course itself appears. */}
@@ -90,55 +126,19 @@ const MyCoursesPage = () => {
           action={{ label: t("mine.join"), onClick: openJoin }}
         />
       ) : (
-        <Box sx={{ display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "1fr 1fr 1fr" } }}>
+        <Box sx={cardsGrid}>
           {courses.map((course) => (
-            <Card key={course.id} sx={{ borderRadius: `${RADIUS.card}px` }}>
-              <CardActionArea
-                onClick={() => navigate(trackPath(course.id))}
-                sx={{ p: 3, textAlign: "start", height: "100%", display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start" }}
-              >
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1.5 }}>
-                  <Box
-                    sx={{
-                      width: 40, height: 40, flexShrink: 0, display: "grid", placeItems: "center",
-                      borderRadius: `${RADIUS.menu}px`, bgcolor: "surface.accentSoft", color: "primary.main",
-                    }}
-                  >
-                    <SchoolOutlinedIcon fontSize="small" />
-                  </Box>
-                  <Typography variant="subtitle1" fontWeight={800} dir="auto">
-                    {course.title}
-                  </Typography>
-                </Box>
-
-                {course.description && (
-                  <Typography
-                    variant="body2"
-                    color="text.secondary"
-                    dir="auto"
-                    sx={{ display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden", mb: 1.5 }}
-                  >
-                    {course.description}
-                  </Typography>
-                )}
-
-                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
-                  {course.lecturer_name && <StatusBadge tone="neutral" size="small">{course.lecturer_name}</StatusBadge>}
-                  {/* The count comes back with the row — see LIST_COLUMNS in
-                      servicesCourses — so no request per card is needed. */}
-                  {course.media_count > 0 && (
-                    <StatusBadge tone="indigo" size="small">
-                      {t("lessons", { count: Number(course.media_count) || 0 })}
-                    </StatusBadge>
-                  )}
-                </Box>
-              </CardActionArea>
-            </Card>
+            <CourseCard key={course.id} course={course} onOpen={() => navigate(trackPath(course.id))} />
           ))}
         </Box>
       )}
 
       <JoinCourseDialog {...join} />
+      {/* Mounted per opening, so a second course starts from an empty form. */}
+      {teaching.form.open && <CourseFormDialog {...teaching.form} />}
+      {teaching.requestsCourse && (
+        <JoinRequestsDialog course={teaching.requestsCourse} onClose={teaching.closeRequests} />
+      )}
     </Box>
   );
 };

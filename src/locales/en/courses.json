@@ -16,6 +16,7 @@
   "lessons_one": "One lesson",
   "lessons_other": "{{count}} lessons",
   "viewOnly": "View only",
+  "joinRequests_zero": "No join requests",
   "joinRequests_one": "One join request",
   "joinRequests_other": "{{count}} join requests",
   "edit": "Edit",
@@ -126,6 +127,13 @@
     "cancelRequest": "Cancel the request",
     "none": "No courses yet",
     "join": "Join a course",
-    "noneText": "Received a code from the lecturer? You can join with it."
+    "noneText": "Received a code from the lecturer? You can join with it.",
+    "teaching": "Courses I teach",
+    "learning": "Courses I'm taking",
+    "teachingNone": "You don't teach any courses yet.",
+    "teachingFailed": "The courses you teach can't be loaded right now.",
+    "createdFor": "The course was created and assigned to {{lecturer}}",
+    "createdUnassigned": "The course was created without a lecturer. It is under \"Manage courses\"",
+    "createFailed": "The course could not be created"
   }
 }

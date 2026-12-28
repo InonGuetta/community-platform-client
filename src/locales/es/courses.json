@@ -16,6 +16,7 @@
   "lessons_one": "Una clase",
   "lessons_other": "{{count}} clases",
   "viewOnly": "Solo lectura",
+  "joinRequests_zero": "Ninguna solicitud de acceso",
   "joinRequests_one": "Una solicitud de acceso",
   "joinRequests_other": "{{count}} solicitudes de acceso",
   "edit": "Editar",
@@ -126,6 +127,13 @@
     "cancelRequest": "Cancelar la solicitud",
     "none": "Todavía no hay cursos",
     "join": "Unirse a un curso",
-    "noneText": "¿Recibiste un código del profesor? Puedes unirte con él."
+    "noneText": "¿Recibiste un código del profesor? Puedes unirte con él.",
+    "teaching": "Cursos que enseño",
+    "learning": "Cursos que estudio",
+    "teachingNone": "Todavía no enseñas ningún curso.",
+    "teachingFailed": "No se pueden cargar ahora los cursos que enseñas.",
+    "createdFor": "El curso se creó y se asignó a {{lecturer}}",
+    "createdUnassigned": "El curso se creó sin profesor. Está en «Gestionar cursos»",
+    "createFailed": "No se pudo crear el curso"
   }
 }

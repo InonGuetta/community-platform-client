@@ -7,10 +7,12 @@ import { cancelJoinRequest } from "../../../store/slicesAndThunks/coursesSlice/c
 import { ERROR_CODES, messageForError } from "../../../utilities/apiError";
 import { statuses } from "../../../utilities/constant";
 import { selectMyCourses, selectMyCoursesStatus, selectMyJoinRequests } from "../../../store/selectors/coursesSelectors";
+import { useTeachingCourses } from "./useTeachingCourses";
 import { useTranslation } from "react-i18next";
 
-// The student's own courses: the fetch and the selection, so MyCoursesPage.jsx is
-// layout only (the useXxxPageController rule).
+// The courses the reader is enrolled in: the fetch and the selection, so
+// MyCoursesPage.jsx is layout only (the useXxxPageController rule). The courses
+// they teach are `teaching` — useTeachingCourses.
 //
 // And joining one by its code (PRD ROST-9): the dialog's state, the requests
 // still waiting for the lecturer, and the lecturer's shared link —
@@ -25,6 +27,7 @@ export const useMyCoursesPageController = () => {
   const courses = useSelector(selectMyCourses);
   const status = useSelector(selectMyCoursesStatus);
   const pendingRequests = useSelector(selectMyJoinRequests);
+  const teaching = useTeachingCourses();
 
   const [joinOpen, setJoinOpen] = useState(false);
   const [code, setCode] = useState("");
@@ -76,10 +79,11 @@ export const useMyCoursesPageController = () => {
 
   // The first load, before there is anything to show. A refetch over a list
   // already on screen keeps the list rather than flashing a spinner.
-  const loadingFirstTime = status === statuses.loading && courses.length === 0;
+  const loadingFirstTime = (status === statuses.loading && courses.length === 0) || teaching.loadingFirstTime;
 
   return {
     courses,
+    teaching,
     navigate,
     loadingFirstTime,
     pendingRequests,

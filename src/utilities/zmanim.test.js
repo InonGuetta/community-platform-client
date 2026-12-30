@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { boundariesOn, candleMinutes, CITIES, cityById, DAWN_METHODS, formatZman, isAbroad, israelToday, methodById, shabbatOf, todayIn, zmanimFor } from "./zmanim";
+import { boundariesOn, candleMinutes, CITIES, cityById, DAWN_METHODS, formatZman, isAbroad, israelToday, methodById, shabbatOf, todayIn, wallTimes, zmanimFor } from "./zmanim";
 import { addDays } from "./hebrewCalendar";
 import { sunCrossing } from "./solarTimes";
 
@@ -242,6 +242,21 @@ test("a minute is rounded the careful way", () => {
   expect(formatZman(at)).toBe("17:21");
   expect(formatZman(at, true)).toBe("17:22");
   expect(formatZman(Date.UTC(2026, 11, 25, 22, 0, 0))).toBe("00:00");
+});
+
+test("the wall: a time gives way at the minute shown for it, and is soon in the minute before", () => {
+  const clock = (time) => Date.parse(`2026-12-20T${time}+02:00`);
+  const wall = (time) => { const w = wallTimes(clock(time), jerusalem, "degrees"); return [w.next.id, w.soon, w.isTomorrow]; };
+  const shownFor = (id) => { const z = zmanimFor("2026-12-20", jerusalem, "degrees").find((x) => x.id === id); return formatZman(z.at, z.roundUp); };
+  // Midday, 11:36:40, is shown as 11:36; nightfall, 17:11:27, as 17:12.
+  expect([shownFor("chatzot"), shownFor("tzeit")]).toEqual(["11:36", "17:12"]);
+  expect(wall("11:34:59")).toEqual(["chatzot", false, false]);
+  expect(wall("11:35:00")).toEqual(["chatzot", true, false]);
+  expect(wall("11:36:00")[0]).toBe("minchaGedola");
+  expect(wall("17:11:59")).toEqual(["tzeit", true, false]);
+  expect(wall("17:12:00")).toEqual(["rabbenuTam", false, false]);
+  // After the last of today's, tomorrow's first.
+  expect(wall("23:50:00")).toEqual(["alot90", false, true]);
 });
 
 test("a sun that never sinks that low is null, not NaN", () => {

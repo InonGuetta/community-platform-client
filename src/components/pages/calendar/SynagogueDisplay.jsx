@@ -4,81 +4,166 @@ import Button from "@mui/material/Button";
 import Dialog from "@mui/material/Dialog";
 import GlobalStyles from "@mui/material/GlobalStyles";
 import Typography from "@mui/material/Typography";
+import useMediaQuery from "@mui/material/useMediaQuery";
 import { useTranslation } from "react-i18next";
 import { longDateLabel } from "../../../utilities/calendar";
 import { hebrewDateLabel } from "../../../utilities/hebrewCalendar";
-import { formatZman } from "../../../utilities/zmanim";
-import { RADIUS } from "../../../theme/tokens";
+import { formatZman, isAbroad } from "../../../utilities/zmanim";
+import { FONT_SYNAGOGUE, FONT_SYNAGOGUE_TITLE, RADIUS } from "../../../theme/tokens";
 import { zmanNote } from "./calendarText";
+import { useWallTimes } from "./useWallTimes";
 
-// Today's times alone, over the whole screen, to be read from across a room. On
-// a wide screen they stand in two columns that share its height, so nothing
-// scrolls and the type grows with the screen; on a phone they are one list.
-const SynagogueDisplay = ({ open, onClose, day, city }) => {
-  "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
+// Large enough for two columns to be read from across a room; by its height too,
+// since a small wall screen is wide but low.
+const LARGE = "(min-width: 1000px) and (min-height: 600px)";
+// The type grows with the screen on both: on a small one, never under a
+// phone's size.
+const sizesFor = (large) => (small, wide) => (large ? `min(${wide}vh, ${wide * 0.6}vw)` : `max(${small}px, ${small / 5}vmin)`);
+const TEXT = { fontFamily: FONT_SYNAGOGUE };
+const TITLE = { fontFamily: FONT_SYNAGOGUE_TITLE, fontWeight: 700 };
+const LIST = { listStyle: "none", m: 0, p: 0 };
+const SECONDS_A_ROW = 3;
+
+// In the minute before a time comes its name blinks, and its hour stays still
+// to be read. Where the system asks for less motion it is coloured instead.
+const BLINK = {
+  animation: "zman-blink 1.2s ease-in-out infinite",
+  "@keyframes zman-blink": { "50%": { opacity: 0.08 } },
+  "@media (prefers-reduced-motion: reduce)": { animation: "none", color: "error.main" },
+};
+
+const Clock = ({ z, city, sx }) => (
+  <Typography component="span" sx={{ ...TEXT, fontWeight: 700, lineHeight: 1, fontVariantNumeric: "tabular-nums", flexShrink: 0, ...sx }}>
+    {formatZman(z.at, z.roundUp, city)}
+  </Typography>
+);
+
+const Row = ({ z, note, city, large }) => {
+  const size = sizesFor(large);
   const { t } = useTranslation("calendar");
-  const size = (phone, wide) => ({ xs: phone, md: `min(${wide}vh, ${wide * 0.6}vw)` });
-
   return (
-    <Dialog fullScreen open={open} onClose={onClose} slotProps={{ paper: { sx: { borderRadius: 0 } } }} aria-labelledby="synagogue-display-title">
-      {/* The room the page keeps for its scrollbar would show as a strip at the side. */}
-      <GlobalStyles styles={{ html: { scrollbarGutter: "auto" } }} />
-      <Box sx={{ minHeight: "100%", height: { md: "100%" }, display: "flex", flexDirection: "column", gap: { xs: 2, md: "2vh" }, p: { xs: 2, md: "3vh 3vw" }, bgcolor: "background.default" }}>
-        <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 2 }}>
-          <Box>
-            <Typography id="synagogue-display-title" variant="display" component="h2" sx={{ display: "block", fontSize: size(28, 6), lineHeight: 1.15 }}>
-              {t("zmanim.title")} · {hebrewDateLabel(day.iso)}
-            </Typography>
-            <Typography sx={{ fontSize: size(15, 2.6), color: "text.secondary", mt: 0.5 }}>
-              {longDateLabel(day.iso)} · {t(`cities.${city.id}`)}
-            </Typography>
-          </Box>
-          <Button variant="outlined" startIcon={<CloseRoundedIcon />} onClick={onClose} sx={{ flexShrink: 0 }}>{t("zmanim.exitDisplay")}</Button>
-        </Box>
-        <Box
-          component="ul"
-          aria-label={t("zmanim.title")}
-          sx={{
-            listStyle: "none", m: 0, p: 0, flex: 1, minHeight: 0,
-            display: "grid",
-            columnGap: "3vw",
-            rowGap: { xs: 0.5, md: "0.8vh" },
-            gridAutoFlow: { md: "column" },
-            gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "repeat(2, minmax(0, 1fr))" },
-            gridTemplateRows: { md: `repeat(${Math.ceil(day.zmanim.length / 2)}, minmax(0, 1fr))` },
-          }}
-        >
-          {day.zmanim.map((z) => {
-            const next = z.id === day.nextId;
-            const note = zmanNote(t, z, day);
-            return (
-              <Box
-                component="li"
-                key={z.id}
-                aria-current={next ? "time" : undefined}
-                sx={{
-                  display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2,
-                  px: { xs: 1.5, md: "1.2vw" }, py: { xs: 1, md: 0 },
-                  borderRadius: `${RADIUS.cover}px`,
-                  border: 1,
-                  borderColor: next ? "primary.main" : "divider",
-                  bgcolor: next ? "surface.accentSoft" : "background.paper",
-                }}
-              >
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={{ fontSize: size(18, 3.4), fontWeight: 700, lineHeight: 1.2 }}>{t(`zmanim.names.${z.id}`)}</Typography>
-                  {note && <Typography sx={{ fontSize: size(13, 1.7), color: "text.secondary", lineHeight: 1.25 }}>{note}</Typography>}
-                </Box>
-                <Typography component="span" sx={{ fontSize: size(24, 5.4), fontWeight: 800, lineHeight: 1, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>
-                  {formatZman(z.at, z.roundUp, city)}
-                </Typography>
-              </Box>
-            );
-          })}
-        </Box>
+    <Box
+      component="li"
+      sx={{
+        display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2,
+        px: large ? "1.2vw" : 1.5, py: large ? 0 : 1, minHeight: 0,
+        borderRadius: `${RADIUS.cover}px`, border: 1, borderColor: "divider", bgcolor: "background.paper",
+      }}
+    >
+      <Box sx={{ minWidth: 0 }}>
+        <Typography sx={{ ...TEXT, fontSize: size(21, 3.5), fontWeight: 700, lineHeight: 1.15 }}>{t(`zmanim.names.${z.id}`)}</Typography>
+        {note && <Typography sx={{ ...TEXT, fontSize: size(15, 1.8), fontWeight: 500, color: "text.secondary", lineHeight: 1.2 }}>{note}</Typography>}
       </Box>
-    </Dialog>
+      <Clock z={z} city={city} sx={{ fontSize: size(28, 5.4) }} />
+    </Box>
   );
 };
+
+// A large screen: two columns that share the height left, so nothing scrolls.
+const Board = ({ label, count, children }) => (
+  <Box
+    component="ul"
+    aria-label={label}
+    sx={{
+      ...LIST, flex: 1, minHeight: 0, display: "grid", columnGap: "3vw", rowGap: "0.8vh", gridAutoFlow: "column",
+      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+      gridTemplateRows: `repeat(${Math.ceil(count / 2)}, minmax(0, 1fr))`,
+    }}
+  >
+    {children}
+  </Box>
+);
+
+// A small screen: one column that rolls up by itself, round and round. The list
+// is drawn twice, one under the other, and moves by exactly one of them, so the
+// end runs into the beginning; each is at least as tall as the window, so no
+// time is seen twice. A finger or a mouse button held on it stops it. Where the
+// system asks for less motion it is an ordinary list, scrolled by hand.
+const Ticker = ({ label, count, children }) => {
+  const still = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const list = {
+    ...LIST, boxSizing: "border-box", minHeight: "100cqh", pb: 1,
+    display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 1,
+  };
+  return (
+    <Box sx={{ flex: 1, minHeight: 0, containerType: "size", overflowY: still ? "auto" : "hidden" }}>
+      <Box
+        sx={still ? undefined : {
+          userSelect: "none",
+          animation: `zmanim-roll ${count * SECONDS_A_ROW}s linear infinite`,
+          "@keyframes zmanim-roll": { to: { transform: "translateY(-50%)" } },
+          "&:active": { animationPlayState: "paused" },
+        }}
+      >
+        <Box component="ul" aria-label={label} sx={list}>{children}</Box>
+        {!still && <Box component="ul" aria-hidden sx={list}>{children}</Box>}
+      </Box>
+    </Box>
+  );
+};
+
+const Wall = ({ city, method, onClose }) => {
+  "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
+  const { t } = useTranslation("calendar");
+  const large = useMediaQuery(LARGE);
+  const size = sizesFor(large);
+  const { iso, zmanim, next, isTomorrow, soon } = useWallTimes(city, method);
+  const reckoning = { method, abroad: isAbroad(city) };
+  const rest = isTomorrow ? zmanim : zmanim.filter((z) => z.id !== next.id);
+  const nextNote = zmanNote(t, next, reckoning);
+  const List = large ? Board : Ticker;
+
+  return (
+    <Box sx={{ height: "100%", display: "flex", flexDirection: "column", gap: large ? "1.8vh" : 1.5, p: large ? "2.4vh 3vw" : 2, bgcolor: "background.default" }}>
+      <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 2 }}>
+        <Box>
+          <Typography id="synagogue-display-title" component="h2" sx={{ ...TITLE, fontSize: size(25, 5.6), lineHeight: 1.15 }}>
+            {t("zmanim.title")} · {hebrewDateLabel(iso)}
+          </Typography>
+          <Typography sx={{ ...TEXT, fontSize: size(16, 2.6), fontWeight: 500, color: "text.secondary", lineHeight: 1.25 }}>
+            {longDateLabel(iso)} · {t(`cities.${city.id}`)}
+          </Typography>
+        </Box>
+        <Button variant="outlined" startIcon={<CloseRoundedIcon />} onClick={onClose} sx={{ flexShrink: 0 }}>{t("zmanim.exitDisplay")}</Button>
+      </Box>
+
+      {/* The nearest time, above the others and apart from them. */}
+      <Box sx={{ borderBottom: 3, borderColor: "primary.main", pb: large ? "1.8vh" : 1.5 }}>
+        <Box
+          aria-current="time"
+          sx={{
+            display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2,
+            px: large ? "1.2vw" : 1.5, py: large ? "0.8vh" : 1,
+            borderRadius: `${RADIUS.cover}px`, border: 1, borderColor: "primary.main", bgcolor: "surface.accentSoft",
+          }}
+        >
+          <Box sx={{ minWidth: 0 }}>
+            <Typography sx={{ ...TEXT, fontSize: size(16, 2.4), fontWeight: 700, color: "primary.main", lineHeight: 1.2 }}>
+              {t("zmanim.nearest", { context: isTomorrow ? "tomorrow" : undefined })}
+            </Typography>
+            <Typography component="h3" data-soon={soon || undefined} sx={{ ...TITLE, fontSize: size(26, 6), lineHeight: 1.15, ...(soon && BLINK) }}>
+              {t(`zmanim.names.${next.id}`)}
+            </Typography>
+            {nextNote && <Typography sx={{ ...TEXT, fontSize: size(15, 2), fontWeight: 500, color: "text.secondary", lineHeight: 1.2 }}>{nextNote}</Typography>}
+          </Box>
+          <Clock z={next} city={city} sx={{ fontSize: size(44, 11) }} />
+        </Box>
+      </Box>
+
+      <List label={t("zmanim.title")} count={rest.length}>
+        {rest.map((z) => <Row key={z.id} z={z} note={zmanNote(t, z, reckoning)} city={city} large={large} />)}
+      </List>
+    </Box>
+  );
+};
+
+// Today's times alone, over the whole screen, to be read from across a room.
+const SynagogueDisplay = ({ open, onClose, city, method }) => (
+  <Dialog fullScreen open={open} onClose={onClose} slotProps={{ paper: { sx: { borderRadius: 0 } } }} aria-labelledby="synagogue-display-title">
+    {/* The room the page keeps for its scrollbar would show as a strip at the side. */}
+    <GlobalStyles styles={{ html: { scrollbarGutter: "auto" } }} />
+    <Wall city={city} method={method} onClose={onClose} />
+  </Dialog>
+);
 
 export default SynagogueDisplay;

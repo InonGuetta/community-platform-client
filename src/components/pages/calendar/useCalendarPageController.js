@@ -163,8 +163,7 @@ export const useCalendarPageController = () => {
       city,
     },
     study: dailyStudyOn(selected),
-    // Always today's, whichever day is chosen: it hangs on a wall.
-    synagogue: { ...synagogue, day: timesOf(today) },
+    synagogue,
     day: {
       ...timesOf(selected),
       isToday: selected === today,

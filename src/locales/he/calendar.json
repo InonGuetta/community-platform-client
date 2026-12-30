@@ -264,6 +264,8 @@
     "title": "זמני היום",
     "display": "תצוגת בית כנסת",
     "exitDisplay": "יציאה מהתצוגה",
+    "nearest": "הזמן הקרוב",
+    "nearest_tomorrow": "הזמן הקרוב, מחר",
     "next": "הבא",
     "names": {
       "alot90": "עלות השחר",

@@ -264,6 +264,8 @@
     "title": "Times of the day",
     "display": "Synagogue display",
     "exitDisplay": "Exit display",
+    "nearest": "Coming up",
+    "nearest_tomorrow": "Coming up tomorrow",
     "next": "Next",
     "names": {
       "alot90": "Dawn",

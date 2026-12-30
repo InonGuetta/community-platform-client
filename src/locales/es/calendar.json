@@ -264,6 +264,8 @@
     "title": "Horarios del día",
     "display": "Vista de sinagoga",
     "exitDisplay": "Salir de la vista",
+    "nearest": "Próximo horario",
+    "nearest_tomorrow": "Próximo horario, mañana",
     "next": "Próximo",
     "names": {
       "alot90": "Alba",

@@ -189,6 +189,12 @@ export const MOTION = {
 // marks neither font draws (meteg U+05BD, the upper and lower dots U+05C4–05C5).
 export const FONT_TEXT = '"Assistant", "Heebo", "Segoe UI", Arial, sans-serif';
 export const FONT_DISPLAY = '"Heebo", "Assistant", "Segoe UI", Arial, sans-serif';
+// The synagogue display (the owner, 2026-12-30): Frank Ruhl, and Guttman Vilna
+// for its headings. Guttman Vilna is a commercial font that comes with Microsoft
+// Office and may not be served from the site, so it is used where the computer
+// has it, and Frank Ruhl stands in for it anywhere else.
+export const FONT_SYNAGOGUE = '"Frank Ruhl Libre", "FrankRuehl", "David", serif';
+export const FONT_SYNAGOGUE_TITLE = `"Guttman Vilna", ${FONT_SYNAGOGUE}`;
 
 // The mockups' width limits (part B, "Layout"; decision 7).
 export const CONTENT_WIDTH = { wide: 1180, narrow: 1080 };

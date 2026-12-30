@@ -56,7 +56,7 @@ const CalendarPage = () => {
           </Box>
         }
       />
-      <SynagogueDisplay open={c.synagogue.open} onClose={c.synagogue.hide} day={c.synagogue.day} city={c.city} />
+      <SynagogueDisplay open={c.synagogue.open} onClose={c.synagogue.hide} city={c.city} method={c.method} />
       <ShabbatCard shabbat={c.shabbat} city={c.city} method={c.method} />
       {/* The month and, in the same card, the day's study; the day's times are a
           column of their own beside them, and on a phone come after them. */}

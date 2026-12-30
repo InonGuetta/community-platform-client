@@ -295,8 +295,22 @@ export const israelToday = (now = Date.now()) => todayIn(null, now);
 // the minute, and rounded the careful way: up for one that something may only
 // be done after (`roundUp`), down for one it must be done by. A time that does
 // not come tonight is "—".
+const toMinute = (at, roundUp) => (roundUp ? Math.ceil(at / MINUTE) : Math.floor(at / MINUTE)) * MINUTE;
 export const formatZman = (at, roundUp = false, city = null) =>
-  at == null ? "—" : formatIn(zoneOf(city), true).format((roundUp ? Math.ceil(at / MINUTE) : Math.floor(at / MINUTE)) * MINUTE);
+  at == null ? "—" : formatIn(zoneOf(city), true).format(toMinute(at, roundUp));
+
+// The times on the synagogue's wall at the instant `now`: today's, and `next`,
+// the nearest still to come — once today's have all passed, tomorrow's first.
+// A time comes at the minute shown for it, so the wall and a clock beside it
+// agree; `soon` is the minute before that.
+export const wallTimes = (now, city, method) => {
+  const today = todayIn(city, now);
+  const zmanim = zmanimFor(today, city, method);
+  const shownAt = (z) => toMinute(z.at, z.roundUp);
+  const ofToday = zmanim.find((z) => z.at != null && shownAt(z) > now);
+  const next = ofToday ?? zmanimFor(addDays(today, 1), city, method).find((z) => z.at != null);
+  return { iso: today, zmanim, next, isTomorrow: !ofToday, soon: shownAt(next) - now <= MINUTE };
+};
 
 // From a height the horizon is lower, by the angle between the level and the
 // line that grazes the earth.

@@ -259,13 +259,50 @@ describe("the synagogue display", () => {
     const dialog = await open(user);
     expect(document.documentElement.requestFullscreen).toHaveBeenCalledOnce();
     expect(dialog).toHaveTextContent("י׳ בטבת תשפ״ז");
-    expect(within(dialog).getByText("חצות היום").closest("li")).toHaveTextContent("11:36");
-    expect(within(dialog).getByText("חצות היום").closest("li")).toHaveAttribute("aria-current", "time");
+    // The nearest time stands above the list, and not in it as well.
+    const nearest = within(dialog).getByRole("heading", { name: "חצות היום" }).closest("[aria-current=time]");
+    expect(nearest).toHaveTextContent(/^הזמן הקרובחצות היום.*11:36$/);
+    expect(within(within(dialog).getByRole("list", { name: "זמני היום" })).queryByText("חצות היום")).toBeNull();
     expect(within(dialog).queryByText("הדף היומי")).toBeNull();
 
     await user.click(within(dialog).getByRole("button", { name: "יציאה מהתצוגה" }));
     await closed();
     expect(document.exitFullscreen).toHaveBeenCalledOnce();
+  });
+
+  it("its nearest time blinks in the minute before it, name and not hour, then gives way", async () => {
+    offerFullscreen(false);
+    at("2026-12-20T11:34:58+02:00");
+    renderPage();
+    const dialog = await open(userEvent.setup());
+    const name = (text) => within(dialog).getByRole("heading", { name: text });
+    expect(name("חצות היום")).not.toHaveAttribute("data-soon");
+    at("2026-12-20T11:35:00+02:00");
+    await waitFor(() => expect(name("חצות היום")).toHaveAttribute("data-soon"), { timeout: 3000 });
+    expect(getComputedStyle(name("חצות היום")).animation).toContain("zman-blink");
+    expect(getComputedStyle(within(dialog).getByText("11:36")).animation).not.toContain("zman-blink");
+    at("2026-12-20T11:36:00+02:00");
+    await waitFor(() => expect(name("מנחה גדולה")).toBeInTheDocument(), { timeout: 3000 });
+    expect(within(within(dialog).getByRole("list", { name: "זמני היום" })).getByText("חצות היום")).toBeInTheDocument();
+  });
+
+  it("a small screen rolls one list round, a large one stands still", async () => {
+    offerFullscreen(false);
+    const user = userEvent.setup();
+    const width = (px) => { window.matchMedia = (query) => ({ matches: px >= Number(/min-width:\s*(\d+)/.exec(query)?.[1] ?? Infinity), addEventListener() {}, removeEventListener() {} }); };
+    const before = window.matchMedia;
+    try {
+      width(400);
+      renderPage();
+      const small = await open(user);
+      // Drawn twice so its end runs into its beginning, and read out once.
+      expect(small.querySelectorAll("ul")).toHaveLength(2);
+      expect(within(small).getAllByRole("list")).toHaveLength(1);
+      await user.keyboard("{Escape}");
+      await closed();
+      width(1920);
+      expect((await open(user)).querySelectorAll("ul")).toHaveLength(1);
+    } finally { window.matchMedia = before; }
   });
 
   it("closes when the browser's own Esc ends the full screen", async () => {

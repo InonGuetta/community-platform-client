@@ -34,7 +34,7 @@ const METHOD_KEY = "zmanimMethod";
 const clockState = (now, city, method) => {
   const today = todayIn(city, now);
   const next = zmanimFor(today, city, method).find((z) => z.at > now)?.id;
-  return `${today} ${now >= sunset(today, city, method)} ${next}`;
+  return `${today} ${now >= sunset(today, city)} ${next}`;
 };
 
 // The shown month in the other calendar: "כסלו – טבת תשפ״ז", or with both years
@@ -137,7 +137,7 @@ export const useCalendarPageController = () => {
   return {
     today,
     // After sunset the Hebrew date is already the next day's.
-    afterSunset: now >= sunset(today, city, method) ? addDays(today, 1) : null,
+    afterSunset: now >= sunset(today, city) ? addDays(today, 1) : null,
     city,
     abroad,
     // `now` too: it may be hours old, and another city has another date.

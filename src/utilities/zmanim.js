@@ -6,32 +6,34 @@
 //
 // Two methods, the reader's choice (DAWN_METHODS; the owner, 2026-12-20):
 //
-//   degrees   "לוח ארץ ישראל", the default. The city at sea level. Dawn when the
-//             sun is 16.1° below the horizon (standing for 72 minutes) and
-//             19.75° (for 90); a fast begins by the earlier · talit 11.5° ·
-//             nightfall and the end of a fast 7.083° (three medium stars), the
-//             end of Shabbat and yom tov 8.5° (three small stars) · Rabbenu Tam
-//             72 minutes after sunset · the Gra's hours from sunrise to sunset,
-//             the Magen Avraham's from 16.1° before one to 16.1° after the other.
+//   degrees   "לוח ארץ ישראל", the default, after Rav Tukachinsky's luach (held
+//             to it in zmanim.test.js, 2026-12-30). Dawn when the sun is 16.1°
+//             below the horizon (standing for 72 minutes) and 19.75° (for 90);
+//             a fast begins by the earlier · talit 11.5° · nightfall and the end
+//             of a fast 7.083° (three medium stars), the end of Shabbat and yom
+//             tov 8.5° (three small stars) · Rabbenu Tam 72 minutes after sunset
+//             · the Magen Avraham's day from the 90 minutes' dawn, 19.75°, to
+//             19.75° after sunset — never from 16.1°, which ends shema some ten
+//             minutes later than the luach.
 //
 //   zmaniyot  "לוח אור החיים", which follows Rav Ovadia Yosef's rulings, as its
 //             published tables show them (karvenu.co.il, checked 2026-12-20).
-//             Sunrise and sunset by the city's height (CITIES → height). A
-//             seasonal minute is a 720th of the day from sunrise to sunset:
+//             A seasonal minute is a 720th of the day from sunrise to sunset:
 //             dawn 72 of them before sunrise (90 is shown too), and a fast
 //             begins then · talit 66 before sunrise · nightfall 13.5 after
 //             sunset · Rabbenu Tam 72 after it · the Magen Avraham's day from
-//             dawn to Rabbenu Tam · mincha gedola half a seasonal hour after
-//             midday, never less than 30 minutes · plag an hour and a quarter
+//             dawn to Rabbenu Tam · plag an hour and a quarter
 //             (seasonal) before nightfall · a fast ends 20 minutes after sunset,
 //             Shabbat and yom tov 30 minutes after it · candles 20 minutes
 //             before sunset, in Jerusalem 40.
 //
-// Both: the Gra's hours (sof zman shema and tefila, midday, mincha ketana)
-// from sunrise to sunset, midnight half-way from sunset to the next sunrise.
+// Both: sunrise and sunset by the city's height (CITIES → height), the Gra's
+// hours (sof zman shema and tefila, midday, mincha ketana) from one to the
+// other, mincha gedola half a seasonal hour after midday and never less than 30
+// minutes, midnight half-way from sunset to the next sunrise.
 //
 // Far enough north, on a summer night the sun does not sink to 16.1° or 19.75°
-// (London from May to July), so by "degrees" there is no dawn, nor a Magen
+// (London from May to July; to 19.75° in Paris too), so by "degrees" there is no dawn, nor a Magen
 // Avraham's day reckoned from it: such a time is `null`, shown as "—" with a
 // word to ask a rabbi, never invented.
 
@@ -62,8 +64,8 @@ export const CITIES = [
   { id: "netanya", lat: 32.3215, lng: 34.8532, candles: 20, height: 40 },
   { id: "beitShemesh", lat: 31.747, lng: 34.9881, candles: 20, height: 340 },
   { id: "modiin", lat: 31.8969, lng: 35.0104, candles: 20, height: 220 },
-  { id: "tiberias", lat: 32.7959, lng: 35.531, candles: 20, height: 0 },
-  { id: "safed", lat: 32.9646, lng: 35.496, candles: 20, height: 890 },
+  { id: "tiberias", lat: 32.7959, lng: 35.531, candles: 30, height: 0 },
+  { id: "safed", lat: 32.9646, lng: 35.496, candles: 30, height: 890 },
   { id: "eilat", lat: 29.5577, lng: 34.9519, candles: 20, height: 0 },
   // Every other city the luach publishes (karvenu.co.il/zmanim, 92 in all),
   // fitted to its tables for 21.12.2026.
@@ -300,7 +302,7 @@ export const formatZman = (at, roundUp = false, city = null) =>
 // line that grazes the earth.
 const EARTH_RADIUS_KM = 6356.9;
 const dipOf = (metres) => (Math.acos(EARTH_RADIUS_KM / (EARTH_RADIUS_KM + metres / 1000)) * 180) / Math.PI;
-const horizonOf = (city, method) => (byLuach(method) ? HORIZON + dipOf(city.height) : HORIZON);
+const horizonOf = (city) => HORIZON + dipOf(city.height);
 
 // How many minutes before sunset Shabbat and yom tov candles are lit.
 export const candleMinutes = (city, method) => {
@@ -308,19 +310,20 @@ export const candleMinutes = (city, method) => {
   return city.id === "jerusalem" ? 40 : 20;
 };
 
-const sunrise = (iso, city, method) => sunCrossing(iso, city, horizonOf(city, method), true);
-export const sunset = (iso, city, method) => sunCrossing(iso, city, horizonOf(city, method), false);
+const sunrise = (iso, city) => sunCrossing(iso, city, horizonOf(city), true);
+export const sunset = (iso, city) => sunCrossing(iso, city, horizonOf(city), false);
 
 // Everything about the day `iso` that depends on the method.
 const reckon = (iso, city, method) => {
-  const rise = sunrise(iso, city, method);
-  const set = sunset(iso, city, method);
+  const rise = sunrise(iso, city);
+  const set = sunset(iso, city);
   const hour = (set - rise) / 12; // the Gra's seasonal hour
   const at = (hours) => rise + hours * hour;
   // The middle of the night that follows the day: half-way from its sunset to
   // the next sunrise. (Midday is the same of the day itself, its sixth hour.)
-  const midnight = (set + sunrise(addDays(iso, 1), city, method)) / 2;
-  const common = { rise, set, at, midnight };
+  const midnight = (set + sunrise(addDays(iso, 1), city)) / 2;
+  const minchaGedola = at(6) + Math.max(30 * MINUTE, hour / 2);
+  const common = { rise, set, at, midnight, minchaGedola };
 
   if (byLuach(method)) {
     const minute = hour / 60;
@@ -333,7 +336,6 @@ const reckon = (iso, city, method) => {
       alot72,
       misheyakir: rise - 66 * minute,
       magenAvraham: [alot72, rabbenuTam],
-      minchaGedola: at(6) + Math.max(30 * MINUTE, hour / 2),
       plag: tzeit - 1.25 * hour,
       tzeit,
       rabbenuTam,
@@ -350,8 +352,7 @@ const reckon = (iso, city, method) => {
     alot90,
     alot72,
     misheyakir: sunCrossing(iso, city, 11.5, true),
-    magenAvraham: [alot72, sunCrossing(iso, city, 16.1, false)], // either may be null
-    minchaGedola: at(6.5),
+    magenAvraham: [alot90, sunCrossing(iso, city, 19.75, false)], // either may be null
     plag: at(10.75),
     tzeit,
     rabbenuTam: set + 72 * MINUTE,

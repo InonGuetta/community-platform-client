@@ -38,9 +38,9 @@ describe("the calendar page", () => {
     expect(screen.queryByText(/אחרי השקיעה: אור/)).toBeNull();
 
     const shabbat = screen.getByRole("heading", { name: "זמני השבת · פרשת ויחי" }).closest("section");
-    expect(within(shabbat).getByText("כניסת השבת").closest("li")).toHaveTextContent("16:01");
+    expect(within(shabbat).getByText("כניסת השבת").closest("li")).toHaveTextContent("16:06");
     expect(within(shabbat).getByText("צאת השבת").closest("li")).toHaveTextContent("17:22");
-    expect(within(shabbat).getByText("צאת השבת לפי רבנו תם").closest("li")).toHaveTextContent("17:55");
+    expect(within(shabbat).getByText("צאת השבת לפי רבנו תם").closest("li")).toHaveTextContent("18:00");
 
     expect(row("כניסה ויציאה", "סוף הצום")).toHaveTextContent("17:12");
     expect(row("כניסה ויציאה", "תחילת הצום")).toHaveTextContent("04:58");

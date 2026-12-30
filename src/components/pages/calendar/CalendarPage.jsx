@@ -76,7 +76,7 @@ const CalendarPage = () => {
       </Box>
       {c.abroad && <Typography sx={{ mt: 3, fontSize: 14, color: "text.secondary" }}>{t("abroad")}</Typography>}
       <Typography sx={{ mt: c.abroad ? 1 : 3, fontSize: 14, color: "text.secondary" }}>
-        {t("disclaimer", { context: c.abroad && c.method === "zmaniyot" ? "zmaniyotAbroad" : c.method })}
+        {t("disclaimer", { context: c.abroad ? `${c.method}Abroad` : c.method })}
       </Typography>
     </Box>
   );

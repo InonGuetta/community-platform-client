@@ -3,27 +3,60 @@ import { boundariesOn, candleMinutes, CITIES, cityById, DAWN_METHODS, formatZman
 import { addDays } from "./hebrewCalendar";
 import { sunCrossing } from "./solarTimes";
 
-// "degrees" is held to @hebcal/core 6.17's answers for the same place (it is
-// GPL, so only the numbers are here): over 2026–2027 in Jerusalem, Haifa and
-// Eilat the two agreed to the second.
+// The astronomy of "degrees" is held to @hebcal/core 6.17's answers for the same
+// place at sea level (it is GPL, so only the numbers are here): over 2026–2027
+// in Jerusalem, Haifa and Eilat the two agreed to the second. Its rules are held
+// to the luach it is named after (TUKACHINSKY, below): hebcal cannot tell a
+// wrong rule from a right one.
 
 const jerusalem = cityById("jerusalem");
 const seconds = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 const secondsOfDay = (clock) => clock.split(":").reduce((sum, n) => sum * 60 + Number(n), 0);
 
 const REFERENCE = {
-  "2026-12-20": { alot90: "04:58:35", alot72: "05:16:32", sunrise: "06:34:24", shemaMga: "08:26:35", shemaGra: "09:05:32", tefilaMga: "09:29:57", chatzot: "11:36:40", sunset: "16:38:55", tzeit: "17:11:27", rabbenuTam: "17:50:55", chatzotLayla: "23:36:55" },
+  "2026-12-20": { alot90: "04:58:35", alot72: "05:16:32", sunrise: "06:34:24", shemaGra: "09:05:32", chatzot: "11:36:40", sunset: "16:38:55", tzeit: "17:11:27", rabbenuTam: "17:50:55", chatzotLayla: "23:36:55" },
   // Summer time, and a midnight that falls on the next civil day.
-  "2026-06-21": { alot90: "03:42:37", alot72: "04:06:26", sunrise: "05:34:08", shemaMga: "08:23:41", shemaGra: "09:07:32", tefilaMga: "09:49:26", chatzot: "12:40:56", sunset: "19:47:45", tzeit: "20:22:00", rabbenuTam: "20:59:45", chatzotLayla: "00:41:03" },
+  "2026-06-21": { alot90: "03:42:37", alot72: "04:06:26", sunrise: "05:34:08", shemaGra: "09:07:32", chatzot: "12:40:56", sunset: "19:47:45", tzeit: "20:22:00", rabbenuTam: "20:59:45", chatzotLayla: "00:41:03" },
 };
 
-test("degrees: the day's times, winter and summer", () => {
+test("degrees: the day's times at sea level, winter and summer", () => {
+  const seaLevel = { ...jerusalem, height: 0 };
   for (const [iso, times] of Object.entries(REFERENCE)) {
-    const mine = Object.fromEntries(zmanimFor(iso, jerusalem, "degrees").map((z) => [z.id, seconds.format(z.at)]));
+    const mine = Object.fromEntries(zmanimFor(iso, seaLevel, "degrees").map((z) => [z.id, seconds.format(z.at)]));
     for (const [id, clock] of Object.entries(times)) {
       expect(Math.abs(secondsOfDay(mine[id]) - secondsOfDay(clock)), `${iso} ${id} ${mine[id]}`).toBeLessThanOrEqual(2);
     }
   }
+});
+
+// Jerusalem through 2027 by Rav Tukachinsky's luach, as sky-view.co.il's
+// calculator gives it (read 2026-12-29): shema by the Magen Avraham and by the
+// Gra, mincha gedola, sunset.
+const TUKACHINSKY = {
+  "2026-12-29": "08:20 09:08 12:10 16:48", "2027-01-15": "08:25 09:12 12:17 17:01", "2027-02-15": "08:20 09:05 12:22 17:28",
+  "2027-03-15": "08:03 08:47 12:17 17:49", "2027-04-15": "08:36 09:23 13:10 19:09", "2027-05-15": "08:15 09:07 13:08 19:30",
+  "2027-06-15": "08:07 09:04 13:13 19:48", "2027-06-21": "08:08 09:05 13:15 19:50", "2027-07-15": "08:17 09:12 13:19 19:49",
+  "2027-08-15": "08:32 09:22 13:16 19:27", "2027-09-15": "08:41 09:26 13:04 18:49", "2027-10-15": "08:48 09:32 12:54 18:11",
+  "2027-11-15": "07:57 08:43 11:52 16:44", "2027-12-15": "08:13 09:01 12:03 16:41",
+};
+// How many minutes each may be before and after the luach's. Sunset is by the
+// height alone, and in early summer comes up to 4 later than the luach's; the
+// luach's dawn is then a few minutes earlier than 19.75°, and shema by it with it.
+const ALLOWED = { shemaMga: [-1, 4], shemaGra: [-1, 1], minchaGedola: [0, 3], sunset: [0, 4] };
+
+test("degrees: the rules of the luach it is named after", () => {
+  for (const [iso, line] of Object.entries(TUKACHINSKY)) {
+    const day = Object.fromEntries(zmanimFor(iso, jerusalem, "degrees").map((z) => [z.id, z.at]));
+    line.split(" ").forEach((clock, i) => {
+      const id = Object.keys(ALLOWED)[i];
+      const off = (secondsOfDay(seconds.format(day[id])) - secondsOfDay(clock) * 60) / 60;
+      expect(off, `${iso} ${id}`).toBeGreaterThanOrEqual(ALLOWED[id][0]);
+      expect(off, `${iso} ${id}`).toBeLessThanOrEqual(ALLOWED[id][1]);
+    });
+    expect(day.minchaGedola - day.chatzot, iso).toBeGreaterThanOrEqual(30 * 60_000);
+  }
+  expect(["safed", "tiberias"].map((id) => candleMinutes(cityById(id), "degrees"))).toEqual([30, 30]);
+  expect(["safed", "tiberias"].map((id) => candleMinutes(cityById(id), "zmaniyot"))).toEqual([20, 20]);
 });
 
 test("degrees unless the luach is chosen", () => {
@@ -187,14 +220,15 @@ test("every city's times run in order, all year, by each method", () => {
         const came = zmanim.filter((z) => z.at !== null);
         expect(came.every((z) => Number.isFinite(z.at)), `${method} ${city.id} ${iso}`).toBe(true);
         // Two pairs may change places in the far north, by degrees, and that is
-        // the sky, not a fault: in winter the Magen Avraham's long day ends
-        // tefila before the Gra ends shema (Manchester), and in summer the stars
-        // come out after Rabbenu Tam's fixed 72 minutes (Copenhagen).
-        const MAY_SWAP = ["shemaGra>tefilaMga", "tzeit>rabbenuTam"];
+        // the sky, not a fault: the Magen Avraham's long day ends tefila before
+        // the Gra ends shema (Manchester in winter, Seattle in July), and in
+        // summer the stars come out after Rabbenu Tam's fixed 72 minutes
+        // (Copenhagen).
+        const MAY_SWAP = { "shemaGra>tefilaMga": 47, "tzeit>rabbenuTam": 52 };
         for (let i = 1; i < came.length; i += 1) {
           const pair = `${came[i - 1].id}>${came[i].id}`;
           const swapped = came[i].at < came[i - 1].at;
-          expect(!swapped || (method === "degrees" && city.lat > 52 && MAY_SWAP.includes(pair)), `${method} ${city.id} ${iso} ${pair}`).toBe(true);
+          expect(!swapped || (method === "degrees" && city.lat > MAY_SWAP[pair]), `${method} ${city.id} ${iso} ${pair}`).toBe(true);
         }
         // Shabbat always goes out, and a fast always ends.
         expect(Number.isFinite(boundariesOn(addDays(iso, 6 - (new Date(iso).getUTCDay())), city, method).find((b) => b.id === "restEnds")?.at ?? 0), `${method} ${city.id} ${iso}`).toBe(true);
@@ -221,8 +255,8 @@ test("Israel's day, not the machine's", () => {
 
 
 test("Shabbat comes in by the city's custom and goes out twice", () => {
-  expect(shown("2026-12-25")).toEqual(["candles 16:01"]);
-  expect(shown("2026-12-26")).toEqual(["restEnds 17:22", "restEndsRabbenuTam 17:55"]);
+  expect(shown("2026-12-25")).toEqual(["candles 16:06"]);
+  expect(shown("2026-12-26")).toEqual(["restEnds 17:22", "restEndsRabbenuTam 18:00"]);
   expect(shown("2026-12-23")).toEqual([]);
   const sunset = zmanimFor("2026-12-25", cityById("haifa")).find((z) => z.id === "sunset").at;
   expect(sunset - boundariesOn("2026-12-25", cityById("haifa"))[0].at).toBe(30 * 60_000);
@@ -230,9 +264,9 @@ test("Shabbat comes in by the city's custom and goes out twice", () => {
 
 test("yom tov after Shabbat is lit for only after nightfall", () => {
   // Rosh Hashanah 5787: Shabbat and Sunday.
-  expect(shown("2026-09-11")).toEqual(["candles 18:10"]);
+  expect(shown("2026-09-11")).toEqual(["candles 18:15"]);
   expect(shown("2026-09-12")).toEqual(["candlesNight 19:26"]);
-  expect(shown("2026-09-13")).toEqual(["restEnds 19:25", "restEndsRabbenuTam 20:00"]);
+  expect(shown("2026-09-13")).toEqual(["restEnds 19:25", "restEndsRabbenuTam 20:05"]);
   // Shavuot 5787 is a Friday: for Shabbat the candles are lit before sunset.
   expect(boundariesOn("2027-06-11", jerusalem).map((b) => b.id)).toEqual(["candles"]);
 });
@@ -248,7 +282,7 @@ test("fasts: from dawn, and Tisha B'Av from the evening before", () => {
 test("the week's Shabbat, and the whole stretch when a holiday touches it", () => {
   const week = shabbatOf("2026-12-20", jerusalem);
   expect([week.eve, week.shabbat, week.last]).toEqual(["2026-12-25", "2026-12-26", "2026-12-26"]);
-  expect(formatZman(week.begins.at)).toBe("16:01");
+  expect(formatZman(week.begins.at)).toBe("16:06");
   expect(shabbatOf("2026-12-26", jerusalem).shabbat).toBe("2026-12-26");
 
   const newYear = shabbatOf("2026-09-08", jerusalem);

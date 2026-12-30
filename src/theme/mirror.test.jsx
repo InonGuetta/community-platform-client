@@ -146,3 +146,30 @@ test.each(Object.entries(drawings))("%s in rtl is the mirror image of itself in 
   expect(ltr.length).toBeGreaterThan(1);
   expect(drawn(drawing, "rtl").map(told)).toEqual(ltr.map(mirrored).map(told));
 });
+
+// The library styles a small switch from selectors stronger than the theme's
+// own, so what counts is what the thumb comes to once both are applied — by the
+// cascade, which jsdom's getComputedStyle does not weigh.
+const cascaded = (el) => {
+  const said = [...document.querySelectorAll("style")]
+    .flatMap((tag) => [...tag.textContent.replace(/@[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)])
+    .flatMap(([, selectors, body], order) => selectors.split(/,(?![^(]*\))/)
+      .filter((one) => !one.includes("::") && el.matches(one))
+      .map((one) => ({ body, weight: weigh(one), order })))
+    .sort((a, b) => a.weight - b.weight || a.order - b.order);
+  return Object.fromEntries(said.flatMap(({ body }) => body.split(";").map((line) => line.split(/:(.*)/s).slice(0, 2).map((part) => part?.trim()))));
+};
+
+test.each(["small", "medium"])("a %s switch's thumb stays inside its track, on and off", (size) => {
+  for (const direction of ["ltr", "rtl"]) {
+    const { container } = render(
+      <ThemeProvider theme={buildTheme("light", direction)}><Switch size={size} checked readOnly /></ThemeProvider>
+    );
+    const [root, base, thumb] = ["root", "switchBase", "thumb"].map((part) => cascaded(container.querySelector(`.MuiSwitch-${part}`)));
+    const air = parseFloat(base.margin) + parseFloat(base.padding);
+    const travel = Math.abs(parseFloat(base.transform.match(/translateX\((.*)px\)/)[1]));
+    expect(air * 2 + parseFloat(thumb.height)).toBe(parseFloat(root.height));
+    expect(air * 2 + parseFloat(thumb.width) + travel).toBe(parseFloat(root.width));
+    cleanup();
+  }
+});

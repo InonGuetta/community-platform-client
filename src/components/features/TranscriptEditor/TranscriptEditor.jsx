@@ -25,9 +25,9 @@ const TranscriptEditor = ({ transcript, mediaId, canEdit = false, pollingStalled
 
   return (
     <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1 }}>
         <Typography variant="display" component="h3" sx={{ fontSize: 24 }}>{t("transcript.title")}</Typography>
-        <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
+        <Box sx={{ display: "flex", gap: 1, alignItems: "center", flexWrap: "wrap" }}>
           <Chip
             label={isProcessing ? `${statusLabel}...` : statusLabel}
             color={STATUS_COLOR[status] || "default"}

@@ -181,7 +181,7 @@ const NotesIndex = ({
                     <StatusBadge size="small" tone="warning">{t("index.notSaved")}</StatusBadge>
                   )}
                   {n.media_title && (
-                    <Chip size="small" label={n.media_title} sx={{ ...META_CHIP_SX, maxWidth: 150, bgcolor: "surface.accentSoft", color: "primary.main" }} />
+                    <Chip size="small" label={n.media_title} sx={{ ...META_CHIP_SX, minWidth: 0, maxWidth: 150, bgcolor: "surface.accentSoft", color: "primary.main" }} />
                   )}
                 </Box>
               </Box>

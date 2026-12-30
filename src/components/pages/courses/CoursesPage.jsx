@@ -134,7 +134,12 @@ const CoursesPage = () => {
           >
             <Box sx={{ display: "flex", alignItems: "center" }}>
               <Box component="h2" sx={{ flex: 1, minWidth: 0, m: 0, font: "inherit" }}>
-                <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ px: { xs: 2, sm: 3 }, py: 1 }}>
+                <AccordionSummary
+                  expandIcon={<ExpandMoreIcon />}
+                  // The content may shrink, or on a narrow phone the
+                  // longest badge pushes the icon out past the card's edge.
+                  sx={{ px: { xs: 2, sm: 3 }, py: 1, "& .MuiAccordionSummary-content": { minWidth: 0 } }}
+                >
                   <Box
                     aria-hidden
                     sx={{
@@ -145,10 +150,14 @@ const CoursesPage = () => {
                   >
                     <SchoolOutlinedIcon />
                   </Box>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexGrow: 1, flexWrap: "wrap" }}>
-                    <Typography fontWeight={800} fontSize={18} sx={{ marginInlineEnd: 1 }}><bdi>{courseName(t, course.title)}</bdi></Typography>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexGrow: 1, minWidth: 0, flexWrap: "wrap" }}>
+                    <Typography fontWeight={800} fontSize={18} sx={{ marginInlineEnd: 1, minWidth: 0, overflowWrap: "anywhere" }}><bdi>{courseName(t, course.title)}</bdi></Typography>
                     {!course.is_active && <StatusBadge tone="neutral">{t("closed")}</StatusBadge>}
-                    <StatusBadge tone="neutral">{course.lecturer_name || t("noLecturer")}</StatusBadge>
+                    <StatusBadge tone="neutral" sx={{ maxWidth: "100%" }}>
+                      <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", lineHeight: 1.5 }}>
+                        {course.lecturer_name || t("noLecturer")}
+                      </Box>
+                    </StatusBadge>
                     {/* Sent only to whoever manages the course; absent is not zero. */}
                     {course.student_count !== undefined && (
                       <StatusBadge tone="indigo">{t("students", { count: Number(course.student_count) || 0 })}</StatusBadge>

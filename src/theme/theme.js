@@ -383,6 +383,9 @@ export const buildTheme = (mode, direction = "rtl", accent = null) => {
             width: 34,
             height: 20,
             "& .MuiSwitch-thumb": { width: 14, height: 14 },
+            // MUI pads a small switch's thumb by 4px from a selector stronger than
+            // `switchBase` above, which pushed it out past the end of the track.
+            "& .MuiSwitch-switchBase": { padding: 0 },
             "& .MuiSwitch-switchBase.Mui-checked": { transform: `translateX(${rtl ? -14 : 14}px)` },
           },
         },

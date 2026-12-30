@@ -50,7 +50,7 @@ const CreatorPage = () => {
           <Typography variant="display" component="h1" dir="auto" sx={{ fontSize: { xs: 40, md: 64 }, overflowWrap: "anywhere" }}>
             {c.name}
           </Typography>
-          {c.profileStatus === "loading" && <Skeleton width={280} />}
+          {c.profileStatus === "loading" && <Skeleton width={280} sx={{ maxWidth: "100%" }} />}
           {p && (
             <Typography data-testid="creator-summary" sx={{ mt: 0.5, fontSize: 15, fontWeight: 500, color: "text.secondary" }}>
               {creatorSummary(p)}

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { coursesApi } from "../../../api/coursesApi";
+import { deleteCourse } from "../../../store/slicesAndThunks/coursesSlice/coursesDelete";
 import { fetchAllCourses } from "../../../store/slicesAndThunks/coursesSlice/coursesGet";
 import { createJoinCode } from "../../../store/slicesAndThunks/coursesSlice/coursesPost";
 import { updateCourse } from "../../../store/slicesAndThunks/coursesSlice/coursesPut";
@@ -9,8 +10,9 @@ import { notify } from "../../../store/slicesAndThunks/snackbarSlice";
 import { openUpload } from "../../../store/slicesAndThunks/uiSlice";
 import { selectAllCourses, selectCoursesStatus } from "../../../store/selectors/coursesSelectors";
 import { selectUiState } from "../../../store/selectors/uiSelectors";
-import { statuses } from "../../../utilities/constant";
-import { messageForError } from "../../../utilities/apiError";
+import { selectUser } from "../../../store/selectors/authSelectors";
+import { roles, statuses } from "../../../utilities/constant";
+import { ERROR_CODES, messageForError } from "../../../utilities/apiError";
 import { REQUESTS_PARAM } from "../../../utilities/courseTrack";
 import { useCourseClosing } from "./useCourseClosing";
 import { useLecturerOptions } from "./useLecturerOptions";
@@ -29,7 +31,9 @@ import { useTranslation } from "react-i18next";
 export const useCourseManagement = ({ courseId, allowed, manages, lessons, reload, onCourse }) => {
   const { t } = useTranslation("courses");
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const user = useSelector(selectUser);
   const rows = useSelector(selectAllCourses);
   const status = useSelector(selectCoursesStatus);
   const { isUploadOpen } = useSelector(selectUiState);
@@ -37,6 +41,8 @@ export const useCourseManagement = ({ courseId, allowed, manages, lessons, reloa
   const [editing, setEditing] = useState(false);
   const [announcing, setAnnouncing] = useState(false);
   const [removing, setRemoving] = useState(null);
+  const [choosingLessons, setChoosingLessons] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const closing = useCourseClosing(onCourse);
   const lecturerOptions = useLecturerOptions(editing);
 
@@ -72,6 +78,19 @@ export const useCourseManagement = ({ courseId, allowed, manages, lessons, reloa
     reload();
   };
 
+  const lessonsAdded = () => {
+    reload();
+    dispatch(fetchAllCourses()); // the lesson count
+  };
+
+  const confirmDelete = async () => {
+    const result = await dispatch(deleteCourse(courseId));
+    if (result.meta.requestStatus === "fulfilled") navigate("/my-courses", { replace: true });
+    // Somebody joined, or a lesson was added, meanwhile: read it again, and the
+    // open dialog says what is in the course.
+    else if (result.payload?.code === ERROR_CODES.COURSE_NOT_EMPTY) dispatch(fetchAllCourses());
+  };
+
   const hasStudents = Number(course?.student_count) > 0;
   const hasCode = Boolean(course?.join_code);
   const canAddLesson = course?.is_active !== false;
@@ -87,7 +106,7 @@ export const useCourseManagement = ({ courseId, allowed, manages, lessons, reloa
 
     steps: showSteps
       ? [
-        { key: "lesson", done: lessons.length > 0, onStart: canAddLesson ? addLesson : null },
+        { key: "lesson", done: lessons.length > 0, onStart: canAddLesson ? addLesson : null, onFromArchive: canAddLesson ? () => setChoosingLessons(true) : null },
         { key: "student", done: hasStudents, onStart: () => document.getElementById(STUDENTS_ID)?.scrollIntoView({ behavior: "smooth" }) },
         { key: "code", done: hasCode, onStart: canAddLesson ? () => dispatch(createJoinCode(courseId)) : null },
       ]
@@ -101,6 +120,19 @@ export const useCourseManagement = ({ courseId, allowed, manages, lessons, reloa
     canAddLesson,
     addLesson,
     uploadOpen: isUploadOpen,
+    choosingLessons,
+    chooseLessons: () => setChoosingLessons(true),
+    closeChooseLessons: () => setChoosingLessons(false),
+    lessonsAdded,
+
+    // A course opened by mistake: with nobody and nothing in it, it may simply
+    // go. One in use is closed; deleting that is an admin's, in "ניהול קורסים".
+    canDelete: Boolean(course) && !hasStudents && lessons.length === 0,
+    deleting,
+    askDelete: () => setDeleting(true),
+    cancelDelete: () => setDeleting(false),
+    confirmDelete,
+    isAdmin: user?.role === roles.admin,
 
     edit: { open: editing, onOpen: () => setEditing(true), onClose: () => setEditing(false), onSubmit: save, ...lecturerOptions },
     closing,

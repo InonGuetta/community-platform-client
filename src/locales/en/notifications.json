@@ -84,7 +84,8 @@
       "body": "\"{{course}}\""
     },
     "new_lesson": {
-      "title": "New lesson in a course"
+      "title": "New lesson in a course",
+      "titleMany": "{{n}} new lessons in the course"
     },
     "phone_moved": {
       "title": "Phone number removed from your account",

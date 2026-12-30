@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useSearchParams } from "react-router-dom";
-import { fetchAllCourses } from "../../../store/slicesAndThunks/coursesSlice/coursesGet";
+import { fetchAllCourses, fetchMyStudents } from "../../../store/slicesAndThunks/coursesSlice/coursesGet";
 import { createCourse } from "../../../store/slicesAndThunks/coursesSlice/coursesPost";
 
 import { notify } from "../../../store/slicesAndThunks/snackbarSlice";
 import { selectUser } from "../../../store/selectors/authSelectors";
-import { selectCoursesStatus, selectTaughtCourses } from "../../../store/selectors/coursesSelectors";
+import { selectCoursesStatus, selectMyStudents, selectOthersCourses, selectTaughtCourses } from "../../../store/selectors/coursesSelectors";
 import { roles, statuses } from "../../../utilities/constant";
 import { REQUESTS_PARAM } from "../../../utilities/courseTrack";
 import { useAdminView } from "../../layout/useAdminView";
@@ -31,6 +31,8 @@ export const useTeachingCourses = () => {
   const user = useSelector(selectUser);
   const { showAdmin } = useAdminView();
   const courses = useSelector(selectTaughtCourses);
+  const others = useSelector(selectOthersCourses);
+  const students = useSelector(selectMyStudents);
   const status = useSelector(selectCoursesStatus);
 
   const isAdmin = user?.role === roles.admin;
@@ -40,7 +42,9 @@ export const useTeachingCourses = () => {
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
-    if (teaches) dispatch(fetchAllCourses());
+    if (!teaches) return;
+    dispatch(fetchAllCourses());
+    dispatch(fetchMyStudents());
   }, [dispatch, teaches]);
 
   const lecturerOptions = useLecturerOptions(createOpen);
@@ -75,6 +79,12 @@ export const useTeachingCourses = () => {
   return {
     teaches,
     courses,
+    // Everybody who learns with them, across their courses. An admin may well
+    // teach nobody, and is not told so.
+    students: teaches && (!isAdmin || students.length > 0) ? students : null,
+    // ROST-7: what colleagues teach, to look at. An admin has them all in
+    // "ניהול קורסים".
+    others: teaches && !isAdmin ? others : [],
     loadingFirstTime: teaches && status === statuses.loading && courses.length === 0,
     failed: status === statuses.failed,
     retry: () => dispatch(fetchAllCourses()),

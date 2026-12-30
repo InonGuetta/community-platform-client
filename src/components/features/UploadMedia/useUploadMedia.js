@@ -8,7 +8,8 @@ import { fetchAllCourses } from "../../../store/slicesAndThunks/coursesSlice/cou
 import { mediaApi } from "../../../api/mediaApi";
 import { selectAssignableCourses } from "../../../store/selectors/coursesSelectors";
 import { selectUser } from "../../../store/selectors/authSelectors";
-import { lecturerIdFor } from "./lessonFields";
+import { detectMediaType, isAcceptable, uploadForm } from "./uploadFiles";
+import { useUploadBatch } from "./useUploadBatch";
 import { selectUploadProgress } from "../../../store/selectors/uiSelectors";
 import { messageForError } from "../../../utilities/apiError";
 import { useTranslation } from "react-i18next";
@@ -21,20 +22,6 @@ import { useTranslation } from "react-i18next";
 // placeholder says what blank will become, and pre-filling would make the
 // default look like something the uploader chose.
 const EMPTY_FIELDS = { title: "", description: "", mediaType: "video", courseId: "", creatorName: "", tags: [] };
-
-// The type a file is filed as, read off its MIME type. A browser that reports no
-// type for an audio or video file (some do for less common containers) falls
-// back to the extension; anything else — a PDF, a Word file, plain text — is a
-// text item. The person can change the answer in the form (UI_UX_FIXES 4.12).
-const AUDIO_EXTENSION = /\.(mp3|m4a|wav|ogg|oga|aac|flac|opus)$/i;
-const VIDEO_EXTENSION = /\.(mp4|m4v|mov|webm|mkv|avi)$/i;
-const detectMediaType = (file) => {
-  if (file.type.startsWith("video/")) return "video";
-  if (file.type.startsWith("audio/")) return "audio";
-  if (!file.type && AUDIO_EXTENSION.test(file.name)) return "audio";
-  if (!file.type && VIDEO_EXTENSION.test(file.name)) return "video";
-  return "text";
-};
 
 /**
  * @param {{ open: boolean, courseId?: number, onUploaded?: (lesson: object) => void }} props
@@ -59,6 +46,7 @@ export const useUploadMedia = ({ open, courseId, onUploaded }) => {
   const emptyFields = { ...EMPTY_FIELDS, courseId: courseId ?? "" };
   const [fields, setFields] = useState(emptyFields);
   const [uploading, setUploading] = useState(false);
+  const batch = useUploadBatch({ onUploaded });
   // The item that has just been stored, and what the server thinks it is about.
   // Held here rather than in the archive because this is the flow that produced
   // it: the upload succeeded, and the question that follows belongs to the same
@@ -92,7 +80,11 @@ export const useUploadMedia = ({ open, courseId, onUploaded }) => {
       .catch(() => setKnownTags([]));
   }, [open]);
 
-  const handleClose = () => dispatch(closeUpload());
+  const handleClose = () => {
+    // A list half uploaded is not come back to: what is stored is stored.
+    batch.clear();
+    dispatch(closeUpload());
+  };
 
   // Closing mid-upload used to unmount the dialog while the request was still
   // in flight, leaving the user with no idea whether it landed.
@@ -112,21 +104,29 @@ export const useUploadMedia = ({ open, courseId, onUploaded }) => {
     setFields((prev) => ({ ...prev, [key]: val }));
   };
 
-  // The same kinds the file input offers (its `accept`): a drop is not
-  // filtered by the browser, so it is checked here.
-  const isAcceptable = (picked) =>
-    /^(video|audio)\//.test(picked.type) || /\.(pdf|txt|doc|docx)$/i.test(picked.name);
-
   const pickFile = (selected) => {
     setFile(selected);
     setFields((prev) => ({ ...prev, mediaType: detectMediaType(selected) }));
     setTypeAuto(true);
   };
 
+  // One file fills the form; several — or one more beside several — are a list
+  // (useUploadBatch), with what is the same for all of them in the form.
+  const pickFiles = (picked) => {
+    const usable = picked.filter(isAcceptable);
+    if (usable.length < picked.length) dispatch(notify({ message: t("notAllowed"), severity: "warning" }));
+    if (usable.length === 0) return;
+    if (usable.length === 1 && batch.rows.length === 0) pickFile(usable[0]);
+    else {
+      batch.add(usable);
+      setFile(null);
+    }
+  };
+
   const handleFileChange = (e) => {
-    const selected = e.target.files[0];
-    if (!selected) return;
-    pickFile(selected);
+    const picked = [...e.target.files];
+    e.target.value = ""; // so that a file taken off the list can be chosen again
+    if (picked.length > 0) pickFiles(picked);
   };
 
   const dropProps = {
@@ -139,43 +139,27 @@ export const useUploadMedia = ({ open, courseId, onUploaded }) => {
       e.preventDefault();
       setDragging(false);
       if (uploading) return;
-      const dropped = e.dataTransfer?.files?.[0];
-      if (!dropped) return;
-      if (!isAcceptable(dropped)) {
-        dispatch(notify({ message: t("notAllowed"), severity: "warning" }));
-        return;
-      }
-      pickFile(dropped);
+      pickFiles([...(e.dataTransfer?.files ?? [])]);
     },
   };
 
+  const submitBatch = async () => {
+    setUploading(true);
+    const all = await batch.upload({ fields, user, courses });
+    setUploading(false);
+    if (!all) return; // what failed is on its row, for another try
+    setFields(emptyFields);
+    handleClose();
+  };
+
   const handleSubmit = async () => {
+    if (batch.rows.length > 0) {
+      if (batch.ready) await submitBatch();
+      return;
+    }
     if (!file || !fields.title || !fields.mediaType) return;
     setUploading(true);
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("title", fields.title);
-    formData.append("description", fields.description);
-    formData.append("mediaType", fields.mediaType);
-    // Omitted entirely when no course is chosen: FormData stringifies, so an
-    // empty selection would arrive as the string "" and fail optionalId.
-    if (fields.courseId) formData.append("courseId", fields.courseId);
-    // The account the lesson credits — see lecturerIdFor. Omitted, like the
-    // course, when there is nobody to name.
-    const lecturerId = lecturerIdFor(user, courses.find((c) => String(c.id) === String(fields.courseId)));
-    if (lecturerId !== undefined) formData.append("lecturerId", lecturerId);
-    // Sent only when the uploader typed something. Omitting the key is what lets
-    // the server apply its own default, so blank here and absent here cannot
-    // produce different rows.
-    if (fields.creatorName.trim()) formData.append("creatorName", fields.creatorName.trim());
-    // A picked tag is an OBJECT from the taxonomy and travels as its id; a typed
-    // one is a plain STRING and travels as a name. The id is what disambiguates
-    // the five names that occur in two branches — a name could not say which was
-    // meant. Appended one at a time because multipart has no array type.
-    fields.tags.forEach((tag) => {
-      if (typeof tag === "string") formData.append("tags", tag);
-      else formData.append("tagIds", tag.id);
-    });
+    const formData = uploadForm({ file, fields, user, courses });
     const result = await dispatch(uploadMedia(formData));
     setUploading(false);
 
@@ -221,7 +205,7 @@ export const useUploadMedia = ({ open, courseId, onUploaded }) => {
   };
 
   return {
-    progress, courses, knownCreators, knownTags, file, fields, uploading,
+    progress, courses, knownCreators, knownTags, batch, file, fields, uploading,
     justUploaded, suggestions, savingTags, typeAuto, dragging, dropProps,
     handleClose, handleDialogClose, handleFieldChange, handleFileChange, handleSubmit,
     handleSkipTags, handleSaveTags,

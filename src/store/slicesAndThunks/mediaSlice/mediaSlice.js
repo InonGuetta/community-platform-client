@@ -1,9 +1,14 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { fetchAllMedia, fetchMoreMedia, fetchOneMedia, fetchContinueWatching, fetchHistory } from "./mediaGet";
-import { uploadMedia } from "./mediaPost";
+import { uploadMedia, uploadOneOfMany } from "./mediaPost";
 import { updateMedia } from "./mediaPut";
 import { deleteMedia } from "./mediaDelete";
 import { statuses } from "../../../utilities/constant";
+
+const addUploaded = (state, action) => {
+  state.items.unshift(action.payload);
+  if (state.total !== null) state.total += 1;
+};
 
 const mediaSlice = createSlice({
   name: "media",
@@ -131,9 +136,9 @@ const mediaSlice = createSlice({
       .addCase(uploadMedia.pending, (state) => { state.status = statuses.loading; })
       .addCase(uploadMedia.fulfilled, (state, action) => {
         state.status = statuses.succeeded;
-        state.items.unshift(action.payload);
-        if (state.total !== null) state.total += 1;
+        addUploaded(state, action);
       })
+      .addCase(uploadOneOfMany.fulfilled, addUploaded)
       .addCase(uploadMedia.rejected, (state, action) => { state.status = statuses.failed; state.error = action.payload?.message; })
 
       .addCase(updateMedia.fulfilled, (state, action) => {

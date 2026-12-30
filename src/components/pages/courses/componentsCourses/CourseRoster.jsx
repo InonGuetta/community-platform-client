@@ -6,10 +6,12 @@ import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
+import PasteStudentsDialog from "./PasteStudentsDialog";
 import { useCourseRoster, MIN_SEARCH_LENGTH } from "./useCourseRoster";
 import { useTranslation } from "react-i18next";
 
-// The enrolled students of one course, plus the control that adds another.
+// The enrolled students of one course, plus the controls that add others: a
+// search that picks any number of people, or a pasted list of them.
 //
 // `canEnroll` is now "do you manage THIS course" rather than "are you an admin":
 // the server opened enrolment to the lecturer who teaches it, and gates it on
@@ -32,15 +34,17 @@ import { useTranslation } from "react-i18next";
 // removing anybody (ROST-8), and the question names the person.
 const CourseRoster = ({ courseId, canEnroll, onEnroll, onUnenroll, onExport }) => {
   const { t } = useTranslation("courses");
-  const { enrolled, picked, setPicked, query, setQuery, options, searching, add } = useCourseRoster({ courseId, canEnroll, onEnroll });
+  const { enrolled, picked, setPicked, query, setQuery, options, searching, add, adding, pasting, setPasting } = useCourseRoster({ courseId, canEnroll, onEnroll });
 
   return (
     <Box sx={{ pt: 1 }}>
       {canEnroll && (
-        <Box sx={{ display: "flex", alignItems: "flex-end", gap: 1, mb: 2 }}>
+        <Box sx={{ display: "flex", alignItems: "flex-end", gap: 1, mb: 2, flexWrap: "wrap" }}>
           <Autocomplete
+            multiple
+            filterSelectedOptions
             size="small"
-            sx={{ flexGrow: 1 }}
+            sx={{ flex: "1 1 260px" }}
             options={options}
             value={picked}
             onChange={(_, v) => setPicked(v)}
@@ -70,11 +74,15 @@ const CourseRoster = ({ courseId, canEnroll, onEnroll, onUnenroll, onExport }) =
             variant="contained"
             startIcon={<PersonAddIcon />}
             onClick={add}
-            disabled={!picked}
+            disabled={picked.length === 0 || adding}
             sx={{ minHeight: 40, flexShrink: 0 }}
           >
-            {t("roster.add")}
+            {picked.length === 0 ? t("roster.add") : t("roster.addCount", { count: picked.length })}
           </Button>
+          <Button variant="outlined" onClick={() => setPasting(true)} sx={{ minHeight: 40, flexShrink: 0 }}>
+            {t("paste.open")}
+          </Button>
+          {pasting && <PasteStudentsDialog courseId={courseId} onEnroll={onEnroll} onClose={() => setPasting(false)} />}
         </Box>
       )}
 

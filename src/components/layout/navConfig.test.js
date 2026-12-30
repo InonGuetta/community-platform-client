@@ -22,9 +22,9 @@ test("the personal items are every shelf, then the account", () => {
   expect(PERSONAL_ITEMS.map((i) => i.to)).toEqual([...PERSONAL_SHELVES.map((s) => s.path), "/profile"]);
 });
 
-test("each role gets the management items it had before, and no more", () => {
+test("each role gets its management items, and no more", () => {
   expect(navConfigFor("student").admin).toEqual([]);
-  expect(ids(navConfigFor("lecturer").admin)).toEqual(["manageCourses", "upload"]);
+  expect(ids(navConfigFor("lecturer").admin)).toEqual(["upload"]);
   expect(ids(navConfigFor("admin").admin)).toEqual(["admin", "users", "manageCourses", "upload"]);
   expect(navConfigFor(undefined).admin).toEqual([]);
   expect(navConfigFor("something-new").admin).toEqual([]);

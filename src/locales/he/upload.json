@@ -1,7 +1,7 @@
 {
   "title": "העלאת מדיה",
   "titleLesson": "הוספת שיעור",
-  "chooseFile": "גררו קובץ לכאן או לחצו לבחירה",
+  "chooseFile": "גררו לכאן קובץ אחד או יותר, או לחצו לבחירה",
   "uploading": "מעלה... {{progress}}%",
   "processing": "מעבד בשרת...",
   "uploadingShort": "מעלה...",
@@ -19,5 +19,21 @@
   },
   "tagsSaved": "התגיות נשמרו",
   "tagsFailed": "שמירת התגיות נכשלה",
-  "notAllowed": "אפשר להעלות רק וידאו, שמע, PDF, TXT או Word"
+  "notAllowed": "אפשר להעלות רק וידאו, שמע, PDF, TXT או Word",
+  "batch": {
+    "addMore": "הוספת קבצים",
+    "shared": "הפרטים הבאים יחולו על כל הקבצים.",
+    "tagsHelper": "עד {{max}} תגיות, לכל הקבצים",
+    "files": "הקבצים להעלאה",
+    "titleOf": "כותרת עבור {{file}}",
+    "remove": "הסרת {{file}}",
+    "done": "הועלה",
+    "failed": "ההעלאה נכשלה",
+    "stop": "עצירה אחרי הקובץ הנוכחי",
+    "stopping": "נעצר אחרי הקובץ הנוכחי…",
+    "retry": "ניסיון חוזר",
+    "uploaded_one": "קובץ אחד הועלה",
+    "uploaded_other": "{{count}} קבצים הועלו",
+    "uploaded_two": "שני קבצים הועלו"
+  }
 }

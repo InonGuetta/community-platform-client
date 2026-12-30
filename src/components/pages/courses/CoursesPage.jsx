@@ -17,7 +17,6 @@ import DeleteCourseDialog from "./componentsCourses/DeleteCourseDialog";
 import LoadFailed from "./componentsCourses/LoadFailed";
 import CloseCourseDialog from "./componentsCourses/CloseCourseDialog";
 import CourseStudents from "./componentsCourses/CourseStudents";
-import MyStudents from "./componentsCourses/MyStudents";
 import JoinCodePanel from "./componentsCourses/JoinCodePanel";
 import { Link as RouterLink } from "react-router-dom";
 import { trackPath } from "../../../utilities/courseTrack";
@@ -33,11 +32,13 @@ import { statuses } from "../../../utilities/constant";
 import { oldRequestDays } from "../../../utilities/courseTrouble";
 import { useTranslation } from "react-i18next";
 
+// Every course on the site, for an admin (PRD ROST): finding one, editing,
+// closing and deleting it, and its roster. A lecturer has their own courses on
+// "הקורסים שלי" (MyCoursesPage), and runs each from its page.
 const CoursesPage = () => {
   const { t } = useTranslation("courses");
   const {
-    courses, totalCourses, scopeCount, status, isAdmin, canManage, myStudents,
-    isLecturer, scope, setScope,
+    courses, totalCourses, status,
     setSearch, show, setShow,
     createOpen, setCreateOpen, createInitial, lecturerOptions,
     editCourse, setEditCourse,
@@ -45,7 +46,7 @@ const CoursesPage = () => {
     deleteTarget, askDelete, cancelDelete,
     closeTarget, closing,
     rosterCourseId, setRosterCourseId,
-    handleCreate, handleUpdate, handleDeleteConfirm, refreshMyStudents,
+    handleCreate, handleUpdate, handleDeleteConfirm,
   } = useCoursesPageController();
 
   if (status === statuses.loading && totalCourses === 0) {
@@ -68,24 +69,8 @@ const CoursesPage = () => {
       />
 
 
-      {/* ROST-7. Other lecturers' courses are visible, read-only, one click
-          away — a lecturer planning a course wants to see what already exists —
-          but not mixed into the list they manage. */}
-      {isLecturer && totalCourses > 0 && (
-        <SegmentedControl
-          value={scope}
-          onChange={setScope}
-          label={t("title")}
-          options={[
-            { value: "mine", label: t("tabs.mine") },
-            { value: "all", label: t("tabs.all") },
-          ]}
-          sx={{ mb: 3 }}
-        />
-      )}
-
       {/* One course needs no finding. */}
-      {scopeCount > 1 && (
+      {totalCourses > 1 && (
         <Box sx={{ display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap", mb: 3 }}>
           <SearchBar onSearch={setSearch} placeholder={t("find.search")} sx={{ flex: { xs: "1 1 100%", md: "0 1 320px" } }} />
           <SegmentedControl
@@ -105,16 +90,8 @@ const CoursesPage = () => {
           title={t("noneDefined")}
           action={{ label: t("newCourse"), onClick: () => setCreateOpen(true) }}
         />
-      ) : scopeCount > 0 && courses.length === 0 ? (
-        <Typography color="text.secondary">{t("find.none")}</Typography>
       ) : courses.length === 0 ? (
-        // Courses exist, none of them this lecturer's. Saying "no courses"
-        // here would contradict the switch right above it.
-        <EmptyState
-          icon={SchoolOutlinedIcon}
-          title={t("noneOwn")}
-          action={{ label: t("newCourse"), onClick: () => setCreateOpen(true) }}
-        />
+        <Typography color="text.secondary">{t("find.none")}</Typography>
       ) : (
         courses.map((course) => (
           <Accordion
@@ -149,13 +126,9 @@ const CoursesPage = () => {
                     <Typography fontWeight={800} fontSize={18} sx={{ marginInlineEnd: 1 }}><bdi>{courseName(t, course.title)}</bdi></Typography>
                     {!course.is_active && <StatusBadge tone="neutral">{t("closed")}</StatusBadge>}
                     <StatusBadge tone="neutral">{course.lecturer_name || t("noLecturer")}</StatusBadge>
-                    {/* Sent only to whoever manages the course; absent is not zero. */}
-                    {course.student_count !== undefined && (
-                      <StatusBadge tone="indigo">{t("students", { count: Number(course.student_count) || 0 })}</StatusBadge>
-                    )}
+                    <StatusBadge tone="indigo">{t("students", { count: Number(course.student_count) || 0 })}</StatusBadge>
                     <StatusBadge tone="success">{t("lessons", { count: Number(course.media_count) || 0 })}</StatusBadge>
-                    {!canManage(course) && <StatusBadge tone="neutral">{t("viewOnly")}</StatusBadge>}
-                    {/* PRD ROST-9 — only the course's manager is sent the count. */}
+                    {/* PRD ROST-9 */}
                     {course.pending_join_count > 0 && (
                       <StatusBadge tone="warning">{t("joinRequests", { count: course.pending_join_count })}</StatusBadge>
                     )}
@@ -165,11 +138,10 @@ const CoursesPage = () => {
                   </Box>
                 </AccordionSummary>
               </Box>
-              {canManage(course) && (
-                // Beside the header, not in it: the header is itself a button,
-                // and a button inside one is reachable by neither a keyboard
-                // nor a screen reader.
-                <Box sx={{ display: "flex", gap: 0.5, flexShrink: 0, paddingInlineEnd: { xs: 1, sm: 2 } }}>
+              {/* Beside the header, not in it: the header is itself a button,
+                  and a button inside one is reachable by neither a keyboard
+                  nor a screen reader. */}
+              <Box sx={{ display: "flex", gap: 0.5, flexShrink: 0, paddingInlineEnd: { xs: 1, sm: 2 } }}>
                   <Tooltip title={t("edit")}>
                     <IconButton size="small" onClick={() => setEditCourse(course)}>
                       <EditIcon fontSize="small" />
@@ -180,8 +152,7 @@ const CoursesPage = () => {
                       <DeleteIcon fontSize="small" />
                     </IconButton>
                   </Tooltip>
-                </Box>
-              )}
+              </Box>
             </Box>
 
             <AccordionDetails sx={{ px: 3, pb: 3 }}>
@@ -199,44 +170,24 @@ const CoursesPage = () => {
                     {course.description}
                   </Typography>
                 ) : <Box sx={{ flex: 1 }} />}
-                {canManage(course) && (course.is_active
+                {course.is_active
                   ? <Button size="small" variant="outlined" onClick={() => closing.ask(course)}>{t("close.action")}</Button>
-                  : <Button size="small" variant="outlined" onClick={() => closing.reopen(course)}>{t("close.reopen")}</Button>)}
+                  : <Button size="small" variant="outlined" onClick={() => closing.reopen(course)}>{t("close.reopen")}</Button>}
                 <Button component={RouterLink} to={trackPath(course.id)} size="small" variant="contained">
                   {t("page")}
                 </Button>
               </Box>
               {/* Mounted only for the open course: it reads that course's queue
                   of names and addresses, which no other course needs. */}
-              {canManage(course) ? rosterCourseId === course.id && (
+              {rosterCourseId === course.id && (
                 <>
                   <JoinCodePanel course={course} />
-                  {/* "My students" is a list across every course, built by the
-                      server, and the roster only patches the one course — so it
-                      is asked for again after a change. */}
-                  <CourseStudents course={course} onChange={refreshMyStudents} />
+                  <CourseStudents course={course} />
                 </>
-              ) : (
-                // Not the roster: who studies in a colleague's course is names
-                // and emails, and the server refuses it. The count in the header
-                // is the part that is anybody's business.
-                <Typography variant="body2" color="text.secondary">
-                  {t("rosterPrivate")}
-                </Typography>
               )}
             </AccordionDetails>
           </Accordion>
         ))
-      )}
-
-      {/* "My students" — how many people the reader teaches, across courses.
-          Below the list: the courses are what the page is for. It says where
-          they will appear while there are none, except to an admin, who may well
-          teach nobody. */}
-      {(myStudents.length > 0 || !isAdmin) && (
-        <Box sx={{ mt: 4 }}>
-          <MyStudents students={myStudents} />
-        </Box>
       )}
 
       {/* Mounted per opening, so a form cancelled or saved does not come back
@@ -264,7 +215,7 @@ const CoursesPage = () => {
       {deleteTarget && (
         <DeleteCourseDialog
           course={deleteTarget}
-          isAdmin={isAdmin}
+          isAdmin
           onClose={cancelDelete}
           onDelete={handleDeleteConfirm}
           onCloseCourse={() => closing.close(deleteTarget)}

@@ -1,7 +1,7 @@
 {
   "title": "Upload media",
   "titleLesson": "Add a lesson",
-  "chooseFile": "Drag a file here or click to choose",
+  "chooseFile": "Drag one or more files here, or click to choose",
   "uploading": "Uploading... {{progress}}%",
   "processing": "Processing on the server...",
   "uploadingShort": "Uploading...",
@@ -19,5 +19,20 @@
   },
   "tagsSaved": "Tags saved",
   "tagsFailed": "Saving the tags failed",
-  "notAllowed": "Only video, audio, PDF, TXT or Word files can be uploaded"
+  "notAllowed": "Only video, audio, PDF, TXT or Word files can be uploaded",
+  "batch": {
+    "addMore": "Add files",
+    "shared": "The details below apply to all the files.",
+    "tagsHelper": "Up to {{max}} tags, for all the files",
+    "files": "Files to upload",
+    "titleOf": "Title for {{file}}",
+    "remove": "Remove {{file}}",
+    "done": "Uploaded",
+    "failed": "The upload failed",
+    "stop": "Stop after this file",
+    "stopping": "Stopping after this file…",
+    "retry": "Try again",
+    "uploaded_one": "{{count}} file was uploaded",
+    "uploaded_other": "{{count}} files were uploaded"
+  }
 }

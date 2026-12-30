@@ -1,3 +1,6 @@
+import Accordion from "@mui/material/Accordion";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import AccordionSummary from "@mui/material/AccordionSummary";
 import Box from "@mui/material/Box";
 import CircularProgress from "@mui/material/CircularProgress";
 import Typography from "@mui/material/Typography";
@@ -5,6 +8,7 @@ import Button from "@mui/material/Button";
 import Paper from "@mui/material/Paper";
 import AddIcon from "@mui/icons-material/Add";
 import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import HourglassEmptyIcon from "@mui/icons-material/HourglassEmpty";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import PageHeader from "../../features/PageHeader/PageHeader";
@@ -13,6 +17,7 @@ import CourseCard from "./componentsCourses/CourseCard";
 import CourseFormDialog from "./componentsCourses/CourseFormDialog";
 import JoinCourseDialog from "./componentsCourses/JoinCourseDialog";
 import LoadFailed from "./componentsCourses/LoadFailed";
+import MyStudents from "./componentsCourses/MyStudents";
 import JoinRequestsDialog from "./componentsCourses/JoinRequestsDialog";
 import { RADIUS } from "../../../theme/tokens";
 import { trackPath } from "../../../utilities/courseTrack";
@@ -20,13 +25,11 @@ import { useMyCoursesPageController } from "./useMyCoursesPageController";
 import { useTranslation } from "react-i18next";
 
 // "הקורסים שלי": what the reader is enrolled in — and, for whoever teaches, the
-// courses they teach above it, with a way to open a new one.
+// courses they teach above it, with a way to open a new one, everybody who
+// learns with them, and what their colleagues teach.
 //
-// Deliberately not CoursesPage with the controls hidden. That page is a
-// management screen: it edits, deletes and enrols, and its every row is an
-// Accordion holding a roster. "What am I in, and what do I teach" is a short
-// list of cards; the two pieces both screens need (the course form and the
-// join requests) are the same components.
+// It is a lecturer's one list of courses: running each is done on the course's
+// own page. "ניהול קורסים" (CoursesPage) is every course on the site, an admin's.
 
 const cardsGrid = { display: "grid", gap: 3, gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", lg: "1fr 1fr 1fr" } };
 
@@ -138,6 +141,27 @@ const MyCoursesPage = () => {
             <CourseCard key={course.id} course={course} onOpen={() => navigate(trackPath(course.id))} />
           ))}
         </Box>
+      )}
+
+      {teaching.students && (
+        <Box sx={{ mt: 6 }}><MyStudents students={teaching.students} /></Box>
+      )}
+
+      {/* Closed until asked for: a lecturer planning a course wants to see what
+          exists, but not mixed into what they run. */}
+      {teaching.others.length > 0 && (
+        <Accordion disableGutters slotProps={{ transition: { unmountOnExit: true } }} sx={{ mt: 4, borderRadius: `${RADIUS.card}px !important`, overflow: "hidden", "&::before": { display: "none" } }}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{ px: 3, py: 1 }}>
+            <Typography component="span" fontWeight={800} fontSize={18}>{t("mine.others", { n: teaching.others.length })}</Typography>
+          </AccordionSummary>
+          <AccordionDetails sx={{ px: 3, pb: 3 }}>
+            <Box sx={cardsGrid}>
+              {teaching.others.map((course) => (
+                <CourseCard key={course.id} course={course} onOpen={() => navigate(trackPath(course.id))} />
+              ))}
+            </Box>
+          </AccordionDetails>
+        </Accordion>
       )}
 
       <JoinCourseDialog {...join} />

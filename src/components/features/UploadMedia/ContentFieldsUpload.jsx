@@ -33,11 +33,16 @@ import { courseName } from "../../../utilities/courseName";
 // changing it afterwards would send a recording down the book pipeline. The tags
 // have their own dialog, which carries what this form cannot: proposing a new
 // tag for approval.
-const ContentFieldsUpload = ({ values, onChange, courses = [], knownCreators = [], knownTags = [], editing = false, typeAuto = false }) => {
+//
+// `many` is the form beside a list of files: a title and a type belong to each
+// file and are on its row, and a description would be the same for all of them.
+const ContentFieldsUpload = ({ values, onChange, courses = [], knownCreators = [], knownTags = [], editing = false, many = false, typeAuto = false }) => {
   "use no memo"; // reads i18next outside useTranslation's t while rendering: compiled, it would keep the old language
   const { t } = useTranslation(["upload", "format"]);
   return (
   <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+    {!many && (
+    <>
     <TextField
       label={t("fields.title")}
       value={values.title}
@@ -55,7 +60,9 @@ const ContentFieldsUpload = ({ values, onChange, courses = [], knownCreators = [
       fullWidth
       inputProps={{ dir: "auto" }}
     />
-    {!editing && (
+    </>
+    )}
+    {!editing && !many && (
       <TextField
         label={t("fields.type")}
         value={values.mediaType}
@@ -117,7 +124,7 @@ const ContentFieldsUpload = ({ values, onChange, courses = [], knownCreators = [
         // will not submit until they decide is a form they abandon. The archive
         // still needs the tag, so it is asked for again — with suggestions — once
         // the file is safely stored.
-        helperText={t("fields.tagsHelper", { max: MAX_TAGS })}
+        helperText={t(many ? "batch.tagsHelper" : "fields.tagsHelper", { max: MAX_TAGS })}
       />
     )}
 

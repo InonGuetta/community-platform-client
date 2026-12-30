@@ -27,8 +27,15 @@ export const coursesApi = {
   getStudents: async (courseId) =>
     (await axiosInstance.get(`/courses/${courseId}/students`)).data,
 
-  enroll: async (courseId, studentId) =>
-    (await axiosInstance.post(`/courses/${courseId}/students`, { studentId })).data,
+  // One or many. Answers { enrolled, skipped }: whoever is in the course already
+  // is skipped, not an error.
+  enroll: async (courseId, studentIds) =>
+    (await axiosInstance.post(`/courses/${courseId}/students/bulk`, { studentIds })).data,
+
+  // Who on a pasted list (names or addresses) is a member: for each entry
+  // { entry, status: found | enrolled | ambiguous | unknown, user? }.
+  matchStudents: async (courseId, entries) =>
+    (await axiosInstance.post(`/courses/${courseId}/students/match`, { entries })).data,
 
   unenroll: async (courseId, studentId) => {
     await axiosInstance.delete(`/courses/${courseId}/students/${studentId}`);
@@ -56,6 +63,12 @@ export const coursesApi = {
   // Every lesson of the course, in the new order.
   reorderLessons: async (courseId, mediaIds) =>
     (await axiosInstance.put(`/courses/${courseId}/lessons/order`, { mediaIds })).data,
+  // Lessons already in the archive that could join the course: { items, hasMore }.
+  getAddableLessons: async (courseId, q) =>
+    (await axiosInstance.get(`/courses/${courseId}/addable-lessons`, { params: q ? { q } : {} })).data,
+  // Answers { added, skipped }.
+  addLessons: async (courseId, mediaIds) =>
+    (await axiosInstance.post(`/courses/${courseId}/lessons`, { mediaIds })).data,
   // Takes a lesson out of the course (PRD CRS-8). It is not deleted: it goes
   // back to a draft, which its uploader or an admin may publish again.
   removeLesson: async (courseId, mediaId) => {

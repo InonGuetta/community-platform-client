@@ -53,6 +53,11 @@ describe("describeNotification", () => {
     expect(n).toEqual({ title: "שיעור חדש בקורס", body: '"דף ב" · גמרא', href: "/media/3" });
   });
 
+  it("says several lessons put into a course at once as one notice", () => {
+    const n = describeNotification({ type: "new_lesson", payload: { lessonCount: 12, courseId: 4, courseTitle: "גמרא" } });
+    expect(n).toEqual({ title: "12 שיעורים חדשים בקורס", body: "גמרא", href: "/my-courses/4" });
+  });
+
   // A server deployed ahead of this client must not produce a count over an
   // empty list.
   it("renders an unknown type generically instead of dropping it", () => {
@@ -87,7 +92,7 @@ describe("course join notifications", () => {
     const n = describeNotification({ type: "course_join_request", payload: { requesterName: "דנה", courseTitle: "גמרא" } });
     expect(n.body).toContain("דנה");
     expect(n.body).toContain("גמרא");
-    expect(n.href).toBe("/courses");
+    expect(n.href).toBe("/my-courses");
   });
 
   it("tells the student the answer, either way, and sends them to their courses", () => {

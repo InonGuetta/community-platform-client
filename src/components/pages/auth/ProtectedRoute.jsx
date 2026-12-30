@@ -33,7 +33,10 @@ const RoleDenied = () => {
 
 // `offlineOk` is for the one page that works with no server at all: the lessons
 // saved on this device (PRD MOB-2).
-const ProtectedRoute = ({ children, allowedRoles, offlineOk = false }) => {
+//
+// `insteadFor` ({ role: path }) is where a role that may not open the page is
+// taken rather than refused: a page that was theirs once has old links to it.
+const ProtectedRoute = ({ children, allowedRoles, insteadFor = {}, offlineOk = false }) => {
   const user = useSelector(selectUser);
   const initialized = useSelector(selectAuthInitialized);
   const unreachable = useSelector(selectAuthUnreachable);
@@ -60,7 +63,7 @@ const ProtectedRoute = ({ children, allowedRoles, offlineOk = false }) => {
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <RoleDenied />;
+    return insteadFor[user.role] ? <Navigate to={insteadFor[user.role]} replace /> : <RoleDenied />;
   }
 
   return children;

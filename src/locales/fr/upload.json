@@ -1,7 +1,7 @@
 {
   "title": "Téléverser un média",
   "titleLesson": "Ajouter une leçon",
-  "chooseFile": "Glissez un fichier ici ou cliquez pour choisir",
+  "chooseFile": "Glissez un ou plusieurs fichiers ici, ou cliquez pour choisir",
   "uploading": "Téléversement... {{progress}} %",
   "processing": "Traitement sur le serveur...",
   "uploadingShort": "Téléversement...",
@@ -19,5 +19,20 @@
   },
   "tagsSaved": "Étiquettes enregistrées",
   "tagsFailed": "L'enregistrement des étiquettes a échoué",
-  "notAllowed": "Seuls les fichiers vidéo, audio, PDF, TXT ou Word peuvent être envoyés"
+  "notAllowed": "Seuls les fichiers vidéo, audio, PDF, TXT ou Word peuvent être envoyés",
+  "batch": {
+    "addMore": "Ajouter des fichiers",
+    "shared": "Les informations ci-dessous s'appliquent à tous les fichiers.",
+    "tagsHelper": "Jusqu'à {{max}} étiquettes, pour tous les fichiers",
+    "files": "Fichiers à téléverser",
+    "titleOf": "Titre pour {{file}}",
+    "remove": "Retirer {{file}}",
+    "done": "Téléversé",
+    "failed": "Le téléversement a échoué",
+    "stop": "Arrêter après ce fichier",
+    "stopping": "Arrêt après ce fichier…",
+    "retry": "Réessayer",
+    "uploaded_one": "{{count}} fichier a été téléversé",
+    "uploaded_other": "{{count}} fichiers ont été téléversés"
+  }
 }

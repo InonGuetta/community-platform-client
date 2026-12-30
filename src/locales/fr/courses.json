@@ -3,12 +3,7 @@
   "named": "Cours : {{title}}",
   "newCourse": "Nouveau cours",
   "editCourse": "Modifier le cours",
-  "tabs": {
-    "mine": "Mes cours",
-    "all": "Tous les cours"
-  },
   "noneDefined": "Aucun cours n'a encore été créé",
-  "noneOwn": "Vous n'avez pas encore de cours à vous. Les cours des autres enseignants se trouvent sous « Tous les cours ».",
   "inactive": "Inactif",
   "closed": "Fermé",
   "loadFailed": "Impossible de charger les cours pour le moment.",
@@ -19,14 +14,12 @@
   "lessons_zero": "Aucune leçon",
   "lessons_one": "Une leçon",
   "lessons_other": "{{count}} leçons",
-  "viewOnly": "Lecture seule",
   "joinRequests_zero": "Aucune demande d'inscription",
   "joinRequests_one": "Une demande d'inscription",
   "joinRequests_other": "{{count}} demandes d'inscription",
   "edit": "Modifier",
   "delete": "Supprimer",
   "page": "Page du cours",
-  "rosterPrivate": "La liste des élèves n'est visible que par l'enseignant du cours.",
   "close": {
     "action": "Fermer le cours",
     "reopen": "Rouvrir",
@@ -86,7 +79,13 @@
     "empty": "Aucun élève n'est inscrit à ce cours.",
     "open": "Ouvrir la liste",
     "close": "Fermer la liste",
-    "clear": "Effacer"
+    "clear": "Effacer",
+    "addCount_one": "Ajouter {{count}} élève",
+    "addCount_other": "Ajouter {{count}} élèves",
+    "added_one": "{{count}} élève a été ajouté au cours.",
+    "added_other": "{{count}} élèves ont été ajoutés au cours.",
+    "skipped_one": "{{count}} n'a pas été ajouté : déjà dans le cours ou inactif.",
+    "skipped_other": "{{count}} n'ont pas été ajoutés : déjà dans le cours ou inactifs."
   },
   "joinCode": {
     "closed": "Le cours est fermé : personne ne peut s'y inscrire avec un code. L'inscription reprendra si le cours est rouvert.",
@@ -168,7 +167,8 @@
     "teachingNone": "Vous n'enseignez encore aucun cours.",
     "teachingFailed": "Impossible de charger les cours que vous enseignez pour le moment.",
     "createdFor": "Le cours a été créé et attribué à {{lecturer}}",
-    "createdUnassigned": "Le cours a été créé sans enseignant. Il se trouve sous « Gérer les cours »"
+    "createdUnassigned": "Le cours a été créé sans enseignant. Il se trouve sous « Gérer les cours »",
+    "others": "Cours d'autres enseignants ({{n}})"
   },
   "removeLesson": {
     "title": "Retirer du cours",
@@ -219,5 +219,39 @@
     "none": "Aucun cours ne correspond.",
     "oldRequest_one": "Une demande attend depuis un jour",
     "oldRequest_other": "Une demande attend depuis {{count}} jours"
+  },
+  "paste": {
+    "open": "Coller une liste",
+    "title": "Ajouter des élèves depuis une liste",
+    "list": "Noms ou adresses e-mail",
+    "help": "Un par ligne. Vous verrez qui a été trouvé avant tout ajout.",
+    "tooMany": "La liste contient {{n}} entrées ; {{max}} au maximum à la fois.",
+    "check": "Vérifier la liste",
+    "back": "Retour à la liste",
+    "failed": "La liste n'a pas pu être vérifiée",
+    "enrolled": "Déjà dans le cours",
+    "ambiguous": "Plusieurs membres portent ce nom. Utilisez plutôt l'adresse e-mail",
+    "unknown": "Introuvables sur le site",
+    "found_one": "{{count}} élève trouvé à ajouter",
+    "found_other": "{{count}} élèves trouvés à ajouter",
+    "found_zero": "Personne sur la liste ne peut être ajouté"
+  },
+  "addLessons": {
+    "open": "Depuis les archives",
+    "title": "Ajouter des leçons depuis les archives",
+    "intro": "Voici les leçons que vous pouvez ajouter et qui ne sont dans aucun cours. Une fois ajoutées, seuls les élèves du cours les verront.",
+    "search": "Rechercher une leçon",
+    "none": "Il n'y a aucune leçon à ajouter.",
+    "noMatch": "Aucune leçon ne correspond.",
+    "loadFailed": "Les leçons n'ont pas pu être chargées",
+    "more": "Il y a d'autres leçons. Lancez une recherche pour les trouver.",
+    "add": "Ajouter",
+    "failed": "L'ajout des leçons a échoué",
+    "addCount_one": "Ajouter {{count}} leçon",
+    "addCount_other": "Ajouter {{count}} leçons",
+    "done_one": "{{count}} leçon a été ajoutée au cours.",
+    "done_other": "{{count}} leçons ont été ajoutées au cours.",
+    "skipped_one": "{{count}} n'a pas été ajoutée, car elle est déjà dans un cours.",
+    "skipped_other": "{{count}} n'ont pas été ajoutées, car elles sont déjà dans un cours."
   }
 }

@@ -11,7 +11,7 @@ import notificationReducer from "../../../../store/slicesAndThunks/snackbarSlice
 // finds someone to add (one request per pause in typing, never for a single
 // letter) — and the course report's load, its failure, and its export.
 
-const coursesApi = vi.hoisted(() => ({ searchEnrollable: vi.fn(), getReport: vi.fn() }));
+const coursesApi = vi.hoisted(() => ({ searchEnrollable: vi.fn(), matchStudents: vi.fn(), getReport: vi.fn() }));
 vi.mock("../../../../api/coursesApi", () => ({ coursesApi }));
 const saveBlob = vi.hoisted(() => vi.fn());
 vi.mock("../../../../utilities/saveBlob", () => ({ saveBlob: (...a) => saveBlob(...a) }));
@@ -36,7 +36,7 @@ describe("the roster", () => {
   const pause = (ms) => act(() => new Promise((resolve) => setTimeout(resolve, ms)));
 
   const renderRoster = (props = {}) => {
-    const onEnroll = vi.fn().mockResolvedValue(undefined);
+    const onEnroll = vi.fn().mockResolvedValue(true);
     render(
       <Provider store={storeWithRoster([{ id: 2, display_name: "דוד", email: "d@x.co" }])}>
         <CourseRoster courseId={5} canEnroll onEnroll={onEnroll} onUnenroll={vi.fn()} {...props} />
@@ -81,13 +81,49 @@ describe("the roster", () => {
     expect(result.current.options).toEqual([{ id: 9, display_name: "שרה", email: "s@x.co" }]);
   });
 
-  test("the person picked is the one added", async () => {
-    const { onEnroll } = renderRoster();
-    await userEvent.type(box(), "שרה");
+  const pick = async (typed, id) => {
+    coursesApi.searchEnrollable.mockResolvedValue([{ id, display_name: typed, email: `${id}@x.co` }]);
+    await userEvent.type(box(), typed);
     await pause(400);
-    fireEvent.click(await screen.findByText("שרה"));
-    fireEvent.click(screen.getByRole("button", { name: "הוספה" }));
-    await waitFor(() => expect(onEnroll).toHaveBeenCalledWith(5, 9));
+    fireEvent.click(await screen.findByRole("option", { name: new RegExp(typed) }));
+  };
+
+  test("everybody picked is added in one go, and then the box is empty", async () => {
+    const { onEnroll } = renderRoster();
+    expect(screen.getByRole("button", { name: "הוספה" })).toBeDisabled();
+    await pick("שרה", 9);
+    await pick("רבקה", 12);
+    fireEvent.click(screen.getByRole("button", { name: "הוספת שני תלמידים" }));
+    await waitFor(() => expect(onEnroll).toHaveBeenCalledWith(5, [9, 12]));
+    expect(await screen.findByRole("button", { name: "הוספה" })).toBeDisabled();
+  }, 15000);
+
+  test("a failure keeps the people picked", async () => {
+    renderRoster({ onEnroll: vi.fn().mockResolvedValue(false) });
+    await pick("שרה", 9);
+    fireEvent.click(screen.getByRole("button", { name: "הוספת תלמיד אחד" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "הוספת תלמיד אחד" })).toBeEnabled());
+  });
+
+  test("a pasted list says who was found and who was not, before anybody is added", async () => {
+    coursesApi.matchStudents.mockResolvedValue([
+      { entry: "s@x.co", status: "found", user: { id: 9, display_name: "שרה", email: "s***@x.co" } },
+      { entry: "שרה", status: "found", user: { id: 9, display_name: "שרה", email: "s***@x.co" } },
+      { entry: "דוד", status: "enrolled", user: { id: 2, display_name: "דוד", email: "d***@x.co" } },
+      { entry: "פלוני", status: "unknown" },
+    ]);
+    const { onEnroll } = renderRoster();
+    fireEvent.click(screen.getByRole("button", { name: "הדבקת רשימה" }));
+    fireEvent.change(screen.getByLabelText("שמות או כתובות מייל"), { target: { value: "s@x.co\nשרה\nדוד\nפלוני" } });
+    fireEvent.click(screen.getByRole("button", { name: "בדיקת הרשימה" }));
+    expect(await screen.findByText("נמצא תלמיד אחד להוספה")).toBeInTheDocument();
+    expect(coursesApi.matchStudents).toHaveBeenCalledWith(5, ["s@x.co", "שרה", "דוד", "פלוני"]);
+    expect(screen.getByText("לא נמצאו באתר")).toBeInTheDocument();
+    expect(screen.getByText("פלוני")).toBeInTheDocument();
+    expect(onEnroll).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "הוספת תלמיד אחד" }));
+    await waitFor(() => expect(onEnroll).toHaveBeenCalledWith(5, [9]));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   test("someone who may not enrol is offered no search at all", () => {

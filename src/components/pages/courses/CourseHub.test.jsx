@@ -22,6 +22,7 @@ vi.mock("../../../api/coursesApi", () => ({
   coursesApi: {
     getLessons: vi.fn(), getReport: vi.fn(), getAll: vi.fn(), getStudents: vi.fn(), getJoinRequests: vi.fn(),
     createJoinCode: vi.fn(), update: vi.fn(), removeLesson: vi.fn(), announce: vi.fn(), unenroll: vi.fn(),
+    remove: vi.fn(), getAddableLessons: vi.fn(), addLessons: vi.fn(),
   },
 }));
 vi.mock("../../../api/usersApi", () => ({ usersApi: { getAll: vi.fn().mockResolvedValue([]) } }));
@@ -251,5 +252,84 @@ describe("students who stopped", () => {
     await user.click(await screen.findByRole("button", { name: "נתקעו (1)" }));
     expect(screen.getByText("ראובן")).toBeInTheDocument();
     expect(screen.queryByText("שמעון")).toBeNull();
+  });
+});
+
+describe("deleting a course from its page", () => {
+  const EMPTY = { ...ROW, student_count: 0, media_count: 0, pending_join_count: 0 };
+  beforeEach(() => {
+    coursesApi.getLessons.mockResolvedValue(track(true, { lessons: [], summary: { total: 0, completed: 0, nextId: null } }));
+    coursesApi.getAll.mockResolvedValue([EMPTY]);
+    coursesApi.getStudents.mockResolvedValue([]);
+  });
+
+  it("is offered only while nobody and nothing is in it", async () => {
+    coursesApi.getAll.mockResolvedValue([ROW]);
+    renderHub(LECTURER);
+    expect(await screen.findByRole("button", { name: "סגירת הקורס" })).toBeInTheDocument();
+    expect(button("מחיקה")).toBeNull();
+  });
+
+  it("asks first, and deletes", async () => {
+    coursesApi.remove.mockResolvedValue(undefined);
+    const store = renderHub(LECTURER);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "מחיקה" }));
+    expect(coursesApi.remove).not.toHaveBeenCalled();
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "מחיקה" }));
+    await waitFor(() => expect(coursesApi.remove).toHaveBeenCalledWith(4));
+    await waitFor(() => expect(store.getState().courses.items).toEqual([]));
+  });
+
+  it("offers closing instead when somebody joined meanwhile", async () => {
+    coursesApi.getAll.mockResolvedValueOnce([EMPTY]).mockResolvedValue([ROW]);
+    coursesApi.remove.mockRejectedValue(Object.assign(new Error("x"), { response: { status: 409, data: { code: "COURSE_NOT_EMPTY", message: "x" } } }));
+    coursesApi.update.mockResolvedValue({ ...ROW, is_active: false });
+    renderHub(LECTURER);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "מחיקה" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "מחיקה" }));
+    expect(await screen.findByText(/רק מנהל האתר יכול למחוק/)).toBeInTheDocument();
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "סגירת הקורס" }));
+    await waitFor(() => expect(coursesApi.update).toHaveBeenCalledWith(4, { isActive: false }));
+  });
+});
+
+describe("lessons from the archive", () => {
+  const FOUND = [
+    { id: 51, title: "ברכות א", media_type: "audio", duration_seconds: 600, creator_name: "הרב לוי", is_published: true },
+    { id: 52, title: "ברכות ב", media_type: "text", duration_seconds: null, creator_name: "כללי", is_published: false },
+  ];
+  beforeEach(() => coursesApi.getAddableLessons.mockResolvedValue({ items: FOUND, hasMore: false }));
+  const open = async (user) => user.click(await screen.findByRole("button", { name: "מהארכיון" }));
+
+  it("several are ticked and added at once, and the page reads itself again", async () => {
+    coursesApi.addLessons.mockResolvedValue({ added: 2, skipped: 0 });
+    const store = renderHub(LECTURER);
+    const user = userEvent.setup();
+    await open(user);
+    await user.click(await screen.findByRole("checkbox", { name: "ברכות א" }));
+    await user.click(screen.getByRole("checkbox", { name: "ברכות ב" }));
+    const reads = coursesApi.getLessons.mock.calls.length;
+    await user.click(screen.getByRole("button", { name: "הוספת שני שיעורים" }));
+    expect(coursesApi.addLessons).toHaveBeenCalledWith(4, [51, 52]);
+    await waitFor(() => expect(store.getState().notification.message).toBe("שני שיעורים נוספו לקורס."));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(coursesApi.getLessons.mock.calls.length).toBeGreaterThan(reads);
+  });
+
+  it("what was ticked stays ticked through a search, and through a failure", async () => {
+    coursesApi.addLessons.mockRejectedValue(new Error("down"));
+    const store = renderHub(LECTURER);
+    const user = userEvent.setup();
+    await open(user);
+    await user.click(await screen.findByRole("checkbox", { name: "ברכות א" }));
+    coursesApi.getAddableLessons.mockResolvedValue({ items: [], hasMore: false });
+    await user.type(within(screen.getByRole("dialog")).getByRole("textbox"), "שבת");
+    expect(await screen.findByText("לא נמצא שיעור מתאים.")).toBeInTheDocument();
+    expect(coursesApi.getAddableLessons).toHaveBeenLastCalledWith(4, "שבת");
+    await user.click(screen.getByRole("button", { name: "הוספת שיעור אחד" }));
+    await waitFor(() => expect(store.getState().notification.severity).toBe("error"));
+    expect(screen.getByRole("button", { name: "הוספת שיעור אחד" })).toBeEnabled();
   });
 });

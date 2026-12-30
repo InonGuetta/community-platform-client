@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { fetchAllCourses, fetchMyCourses, fetchCourseStudents, fetchMyStudents, fetchJoinRequests, fetchMyJoinRequests } from "./coursesGet";
-import { createCourse, enrollStudent, createJoinCode, decideJoinRequest } from "./coursesPost";
+import { createCourse, enrollStudents, createJoinCode, decideJoinRequest } from "./coursesPost";
 import { updateCourse } from "./coursesPut";
 import { deleteCourse, unenrollStudent, removeJoinCode, cancelJoinRequest } from "./coursesDelete";
 import { statuses } from "../../../utilities/constant";
@@ -69,13 +69,13 @@ const coursesSlice = createSlice({
       // Both enrollment changes also move student_count, which the card shows —
       // so the course row is patched alongside the roster rather than waiting
       // for the next full fetch.
-      .addCase(enrollStudent.fulfilled, (state, action) => {
+      .addCase(enrollStudents.fulfilled, (state, action) => {
         const { courseId, students } = action.payload;
         state.studentsByCourse[courseId] = students;
         const course = state.items.find((c) => c.id === Number(courseId));
         if (course) course.student_count = students.length;
       })
-      .addCase(enrollStudent.rejected, (state, action) => { state.error = action.payload?.message; })
+      .addCase(enrollStudents.rejected, (state, action) => { state.error = action.payload?.message; })
 
       .addCase(unenrollStudent.fulfilled, (state, action) => {
         const { courseId, studentId } = action.payload;

@@ -83,7 +83,7 @@ const EVERYONE = [
   MediaViewPage, MyCoursesPage, CourseTrackPage, AskArchivePage, SessionsPage, CalendarPage,
   NotebookPage, CollectionPage, PlaylistPage, DownloadsPage, ProfilePage, CreatorPage, DonatePage,
 ];
-const BY_ROLE = { lecturer: [CoursesPage], admin: [CoursesPage, UsersPage, AdminDashboard] };
+const BY_ROLE = { admin: [CoursesPage, UsersPage, AdminDashboard] };
 const SETTLED_AFTER_MS = 2500;
 
 export const usePreloadedPages = (role) => {

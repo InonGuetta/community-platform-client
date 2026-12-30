@@ -27,6 +27,13 @@ export const selectTaughtCourses = createSelector(selectAllCourses, selectUser, 
   user ? items.filter((c) => c.lecturer_id != null && Number(c.lecturer_id) === Number(user.id)) : []
 );
 
+// Everybody else's, for a lecturer to see what already exists — but not the ones
+// they study in, which are on the page already.
+export const selectOthersCourses = createSelector(
+  selectAllCourses, selectTaughtCourses, selectMyCourses,
+  (items, taught, mine) => items.filter((c) => !taught.includes(c) && !mine.some((m) => m.id === c.id))
+);
+
 // A factory, not a selector: the roster is per course, so the caller supplies
 // the id. Returns a stable [] for a course whose roster hasn't been fetched, so
 // a component can map over it without a null check.

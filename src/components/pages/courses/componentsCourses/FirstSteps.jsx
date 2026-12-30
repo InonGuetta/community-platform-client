@@ -10,14 +10,14 @@ import { useTranslation } from "react-i18next";
 // What a new course still needs before it can be taught (PRD CRS-7): a lesson,
 // a student, and a code others can join with. Each is ticked as it is done.
 //
-//   steps   [{ key, done, onStart }] — `key` names the words, courses:steps.<key>
+//   steps   [{ key, done, onStart, onFromArchive? }] — `key` names the words, courses:steps.<key>
 const FirstSteps = ({ steps }) => {
   const { t } = useTranslation("courses");
   return (
     <Paper component="section" aria-label={t("steps.title")} sx={{ p: 3, mb: 3, borderRadius: `${RADIUS.card}px` }}>
       <Typography variant="h6" component="h2" fontWeight={800}>{t("steps.title")}</Typography>
       <Box component="ul" sx={{ listStyle: "none", m: 0, mt: 1, p: 0 }}>
-        {steps.map(({ key, done, onStart }) => (
+        {steps.map(({ key, done, onStart, onFromArchive }) => (
           <Box
             component="li"
             key={key}
@@ -30,6 +30,9 @@ const FirstSteps = ({ steps }) => {
               <Typography fontWeight={700}>{t(`steps.${key}.title`)}</Typography>
               <Typography variant="body2" color="text.secondary">{t(`steps.${key}.text`)}</Typography>
             </Box>
+            {!done && onFromArchive && (
+              <Button size="small" onClick={onFromArchive}>{t("addLessons.open")}</Button>
+            )}
             {!done && onStart && (
               <Button size="small" variant="soft" onClick={onStart}>{t(`steps.${key}.action`)}</Button>
             )}

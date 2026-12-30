@@ -13,15 +13,17 @@ import { coursesApi } from "../../../../api/coursesApi";
 export const MIN_SEARCH_LENGTH = 2;
 
 /**
- * @param {{ courseId: number, canEnroll: boolean, onEnroll: (courseId: number, userId: number) => Promise<any> }} props
+ * @param {{ courseId: number, canEnroll: boolean, onEnroll: (courseId: number, userIds: number[]) => Promise<boolean> }} props
  */
 export const useCourseRoster = ({ courseId, canEnroll, onEnroll }) => {
   const selectRoster = useMemo(() => selectCourseStudents(courseId), [courseId]);
   const enrolled = useSelector(selectRoster);
-  const [picked, setPicked] = useState(null);
+  const [picked, setPicked] = useState([]);
   const [query, setQuery] = useState("");
   const [options, setOptions] = useState([]);
   const [searching, setSearching] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [pasting, setPasting] = useState(false);
 
   // Debounced, because this fires per keystroke and each one is a request.
   // The cleanup both cancels the pending timer and marks the in-flight result
@@ -54,13 +56,16 @@ export const useCourseRoster = ({ courseId, canEnroll, onEnroll }) => {
   }, [query, courseId, canEnroll]);
 
   const add = async () => {
-    if (!picked) return;
-    await onEnroll(courseId, picked.id);
-    setPicked(null);
-    // Clearing the query empties the options through the effect, so the person
+    if (picked.length === 0 || adding) return;
+    setAdding(true);
+    const added = await onEnroll(courseId, picked.map((person) => person.id));
+    setAdding(false);
+    if (!added) return; // the people picked stay, for another try
+    setPicked([]);
+    // Clearing the query empties the options through the effect, so the people
     // just added cannot be offered a second time from a stale list.
     setQuery("");
   };
 
-  return { enrolled, picked, setPicked, query, setQuery, options, searching, add };
+  return { enrolled, picked, setPicked, query, setQuery, options, searching, add, adding, pasting, setPasting };
 };

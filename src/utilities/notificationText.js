@@ -95,7 +95,7 @@ export const describeNotification = (notification) => {
         }),
         // The requests themselves, on the course's page: it opens for its
         // lecturer, and for an admin when the course has none.
-        href: payload.courseId ? requestsPath(payload.courseId) : "/courses",
+        href: payload.courseId ? requestsPath(payload.courseId) : "/my-courses",
       };
     // Somebody else changed the reader's place in a course (NOTIF-10).
     case "course_enrolled":
@@ -127,6 +127,14 @@ export const describeNotification = (notification) => {
         href: "/my-courses",
       };
     case "new_lesson":
+      // Several put into the course at once are one notice.
+      if (payload.lessonCount > 1) {
+        return {
+          title: t("types.new_lesson.titleMany", { n: payload.lessonCount }),
+          body: payload.courseTitle || "",
+          href: courseHref(payload),
+        };
+      }
       return {
         title: t("types.new_lesson.title"),
         body: `"${payload.title || t("defaults.aLesson")}"${payload.courseTitle ? ` · ${payload.courseTitle}` : ""}`,

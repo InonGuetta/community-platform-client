@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import { fetchCourseStudents } from "../../../../store/slicesAndThunks/coursesSlice/coursesGet";
-import { enrollStudent } from "../../../../store/slicesAndThunks/coursesSlice/coursesPost";
+import { enrollStudents } from "../../../../store/slicesAndThunks/coursesSlice/coursesPost";
 import { unenrollStudent } from "../../../../store/slicesAndThunks/coursesSlice/coursesDelete";
+import { notify } from "../../../../store/slicesAndThunks/snackbarSlice";
+import { useTranslation } from "react-i18next";
 import { saveBlob } from "../../../../utilities/saveBlob";
 import { rosterCsv, rosterFileName, CSV_BOM } from "../../../../utilities/rosterCsv";
 
@@ -12,6 +14,7 @@ import { rosterCsv, rosterFileName, CSV_BOM } from "../../../../utilities/roster
 // `onChange` runs after somebody was added or removed, for a page that shows
 // more than this course's roster.
 export const useCourseStudents = (course, onChange) => {
+  const { t } = useTranslation("courses");
   const dispatch = useDispatch();
   // The student awaiting confirmation. ROST-8: removing somebody takes effect
   // at once — they stop seeing the course's lessons on their next request
@@ -28,7 +31,17 @@ export const useCourseStudents = (course, onChange) => {
   };
 
   return {
-    enroll: async (courseId, studentId) => told(await dispatch(enrollStudent({ courseId, studentId }))),
+    // Answers whether it was done; a failure's toast is the middleware's.
+    enroll: async (courseId, studentIds) => {
+      const result = told(await dispatch(enrollStudents({ courseId, studentIds })));
+      if (result.meta.requestStatus !== "fulfilled") return false;
+      const { enrolled, skipped } = result.payload;
+      dispatch(notify({
+        message: [t("roster.added", { count: enrolled }), skipped > 0 && t("roster.skipped", { count: skipped })].filter(Boolean).join(" "),
+        severity: skipped > 0 ? "warning" : "success",
+      }));
+      return true;
+    },
     removing,
     askRemove: (_courseId, student) => setRemoving(student),
     cancelRemove: () => setRemoving(null),

@@ -5,13 +5,13 @@ export const createCourse = createApiThunk("courses/create", "Failed to create c
   return await coursesApi.create(payload);
 });
 
-export const enrollStudent = createApiThunk(
-  "courses/enroll", "Failed to enroll student",
-  async ({ courseId, studentId }) => {
-    await coursesApi.enroll(courseId, studentId);
+export const enrollStudents = createApiThunk(
+  "courses/enroll", "Failed to enroll students",
+  async ({ courseId, studentIds }) => {
+    const { enrolled, skipped } = await coursesApi.enroll(courseId, studentIds);
     // The enrollment row carries no display name, and the roster is rendered
     // from user rows — so re-read it rather than pushing a half-populated entry.
-    return { courseId, students: await coursesApi.getStudents(courseId) };
+    return { courseId, enrolled, skipped, students: await coursesApi.getStudents(courseId) };
   }
 );
 
@@ -26,7 +26,7 @@ export const createJoinCode = createApiThunk(
 );
 
 // Approving enrols on the server, so the roster is read again with it — the
-// same reason enrollStudent re-reads it.
+// same reason enrollStudents re-reads it.
 export const decideJoinRequest = createApiThunk(
   "courses/decideJoinRequest", "Failed to decide the join request",
   async ({ courseId, requestId, approve }) => {

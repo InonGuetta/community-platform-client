@@ -142,7 +142,7 @@ test(`[${lng}] a lecturer is approved, opens a course, enrols a student, and the
   });
 
   await test.step("the lecturer, now approved, opens a course", async () => {
-    await asLecturer.goto("/courses");
+    await asLecturer.goto("/my-courses");
     await asLecturer.getByRole("button", { name: w("courses:newCourse") }).first().click();
     await asLecturer.getByLabel(w("courses:form.name")).fill(courseTitle);
     await asLecturer.getByRole("button", { name: w("courses:form.save") }).click();
@@ -158,8 +158,8 @@ test(`[${lng}] a lecturer is approved, opens a course, enrols a student, and the
     const search = asLecturer.getByLabel(w("courses:roster.search"));
     await search.fill(student.name);
     await asLecturer.getByRole("option", { name: student.name }).click();
-    await asLecturer.getByRole("button", { name: w("courses:roster.add"), exact: true }).click();
-    await expect(asLecturer.getByText(w("courses:students", { count: 1 }), { exact: true })).toBeVisible();
+    await asLecturer.getByRole("button", { name: w("courses:roster.addCount", { count: 1 }), exact: true }).click();
+    await expect(asLecturer.getByText(w("courses:roster.added", { count: 1 }), { exact: true })).toBeVisible();
   });
 
   await test.step("the lecturer uploads a lesson into the course and publishes it", async () => {

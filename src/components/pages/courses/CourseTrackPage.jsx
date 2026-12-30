@@ -23,6 +23,8 @@ import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import { useCourseTrackPageController } from "./useCourseTrackPageController";
 import { STUDENTS_ID } from "./useCourseManagement";
+import AddLessonsDialog from "./componentsCourses/AddLessonsDialog";
+import DeleteCourseDialog from "./componentsCourses/DeleteCourseDialog";
 import AnnouncementDialog from "./componentsCourses/AnnouncementDialog";
 import CloseCourseDialog from "./componentsCourses/CloseCourseDialog";
 import CourseFormDialog from "./componentsCourses/CourseFormDialog";
@@ -121,6 +123,7 @@ const ManageActions = ({ course, manage }) => {
       {course.is_active
         ? <Button variant="outlined" onClick={() => manage.closing.ask(course)}>{t("close.action")}</Button>
         : <Button variant="contained" onClick={() => manage.closing.reopen(course)}>{t("close.reopen")}</Button>}
+      {manage.canDelete && <Button variant="outlined" color="error" onClick={manage.askDelete}>{t("delete")}</Button>}
     </>
   );
 };
@@ -194,7 +197,10 @@ const CourseTrackPage = () => {
               <SectionTitle>{t("track.lessons")}</SectionTitle>
               {/* While the first steps above offer it, not a second time. */}
               {manage.canAddLesson && (c.lessons.length > 0 || !manage.steps) && (
-                <Button size="small" variant="contained" startIcon={<AddIcon />} onClick={manage.addLesson}>{t("track.addLesson")}</Button>
+                <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+                  <Button size="small" variant="outlined" onClick={manage.chooseLessons}>{t("addLessons.open")}</Button>
+                  <Button size="small" variant="contained" startIcon={<AddIcon />} onClick={manage.addLesson}>{t("track.addLesson")}</Button>
+                </Box>
               )}
             </Box>
           )}
@@ -241,6 +247,21 @@ const CourseTrackPage = () => {
           )}
 
           {manages && <UploadMedia open={manage.uploadOpen} courseId={c.course.id} onUploaded={c.reload} />}
+          {manages && manage.choosingLessons && (
+            <AddLessonsDialog courseId={c.course.id} onAdded={manage.lessonsAdded} onClose={manage.closeChooseLessons} />
+          )}
+          {manages && manage.course && manage.deleting && (
+            <DeleteCourseDialog
+              course={manage.course}
+              isAdmin={manage.isAdmin}
+              onClose={manage.cancelDelete}
+              onDelete={manage.confirmDelete}
+              onCloseCourse={async () => {
+                await manage.closing.close(manage.course);
+                manage.cancelDelete();
+              }}
+            />
+          )}
           {manages && manage.course && manage.edit.open && (
             <CourseFormDialog
               open

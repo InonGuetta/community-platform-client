@@ -227,9 +227,9 @@ const App = () => {
               sessions list and kept in browser history. */}
           <Route path="/sessions/:id" element={<ProtectedRoute><SessionRoom /></ProtectedRoute>} />
           <Route path="/users" element={<ProtectedRoute allowedRoles={["admin"]}><UsersPage /></ProtectedRoute>} />
-          {/* Lecturers manage their own courses here, so this is not admin-only —
-              the page itself hides the controls for courses they do not teach. */}
-          <Route path="/courses" element={<ProtectedRoute allowedRoles={["lecturer", "admin"]}><CoursesPage /></ProtectedRoute>} />
+          {/* Every course, an admin's. A lecturer's are on /my-courses, where an
+              old link to this page takes them. */}
+          <Route path="/courses" element={<ProtectedRoute allowedRoles={["admin"]} insteadFor={{ lecturer: "/my-courses" }}><CoursesPage /></ProtectedRoute>} />
           {/* The student's side of the same feature, and a separate route rather
               than a mode of the one above: that page manages courses, this one
               answers "what am I in". Open to everyone — a lecturer may also be

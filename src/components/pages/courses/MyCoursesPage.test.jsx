@@ -27,6 +27,7 @@ vi.mock("../../../api/coursesApi", () => ({
     getJoinRequests: vi.fn(),
     decideJoinRequest: vi.fn(),
     getStudents: vi.fn(),
+    getMyStudents: vi.fn(),
     create: vi.fn(),
   },
 }));
@@ -56,6 +57,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   coursesApi.getAll.mockResolvedValue(CATALOGUE);
   coursesApi.getMine.mockResolvedValue([]);
+  coursesApi.getMyStudents.mockResolvedValue([]);
   coursesApi.getMyJoinRequests.mockResolvedValue([]);
   coursesApi.getJoinRequests.mockResolvedValue([]);
   usersApi.getAll.mockResolvedValue([
@@ -128,6 +130,44 @@ describe("a student", () => {
     await expectStudentPage();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(coursesApi.getJoinRequests).not.toHaveBeenCalled();
+  });
+});
+
+describe("beside what they teach", () => {
+  const others = () => screen.queryByRole("button", { name: /קורסים של מרצים אחרים/ });
+
+  it("a lecturer finds their students, and colleagues' courses closed until asked for", async () => {
+    coursesApi.getMyStudents.mockResolvedValue([{ id: 7, display_name: "משה", email: "m@x.co", courses: [{ id: 10, title: "גמרא" }] }]);
+    renderAs(LECTURER);
+    expect(await screen.findByText("משה")).toBeInTheDocument();
+    expect(others()).toHaveAttribute("aria-expanded", "false");
+    expect(others()).toHaveTextContent("(3)");
+    expect(screen.queryByText("קורס הלכה")).toBeNull();
+    await userEvent.setup().click(others());
+    expect(others()).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("קורס הלכה")).toBeInTheDocument();
+  });
+
+  it("a course the lecturer studies in is not among colleagues' as well", async () => {
+    coursesApi.getMine.mockResolvedValue([course(11, "הלכה", 5)]);
+    renderAs(LECTURER);
+    await teachingSection();
+    await waitFor(() => expect(others()).toHaveTextContent("(2)"));
+  });
+
+  it("an admin has all of them in course management, and no empty list of students", async () => {
+    renderAs(ADMIN);
+    await teachingSection();
+    await waitFor(() => expect(coursesApi.getMyStudents).toHaveBeenCalled());
+    expect(others()).toBeNull();
+    expect(screen.queryByText("התלמידים שלי")).toBeNull();
+  });
+
+  it("a student has neither, and neither is asked for", async () => {
+    renderAs(STUDENT);
+    await expectStudentPage();
+    expect(others()).toBeNull();
+    expect(coursesApi.getMyStudents).not.toHaveBeenCalled();
   });
 });
 

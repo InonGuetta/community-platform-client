@@ -3,12 +3,7 @@
   "named": "Curso: {{title}}",
   "newCourse": "Curso nuevo",
   "editCourse": "Editar curso",
-  "tabs": {
-    "mine": "Mis cursos",
-    "all": "Todos los cursos"
-  },
   "noneDefined": "Todavía no se ha creado ningún curso",
-  "noneOwn": "Todavía no tienes cursos propios. Los cursos de otros profesores están en «Todos los cursos».",
   "inactive": "Inactivo",
   "closed": "Cerrado",
   "loadFailed": "No se pueden cargar los cursos ahora.",
@@ -19,14 +14,12 @@
   "lessons_zero": "Ninguna clase",
   "lessons_one": "Una clase",
   "lessons_other": "{{count}} clases",
-  "viewOnly": "Solo lectura",
   "joinRequests_zero": "Ninguna solicitud de acceso",
   "joinRequests_one": "Una solicitud de acceso",
   "joinRequests_other": "{{count}} solicitudes de acceso",
   "edit": "Editar",
   "delete": "Eliminar",
   "page": "Página del curso",
-  "rosterPrivate": "La lista de alumnos solo es visible para el profesor del curso.",
   "close": {
     "action": "Cerrar el curso",
     "reopen": "Reabrir",
@@ -86,7 +79,13 @@
     "empty": "No hay alumnos inscritos en este curso.",
     "open": "Abrir la lista",
     "close": "Cerrar la lista",
-    "clear": "Borrar"
+    "clear": "Borrar",
+    "addCount_one": "Añadir {{count}} alumno",
+    "addCount_other": "Añadir {{count}} alumnos",
+    "added_one": "Se añadió {{count}} alumno al curso.",
+    "added_other": "Se añadieron {{count}} alumnos al curso.",
+    "skipped_one": "{{count}} no se añadió: ya está en el curso o no está activo.",
+    "skipped_other": "{{count}} no se añadieron: ya están en el curso o no están activos."
   },
   "joinCode": {
     "closed": "El curso está cerrado, así que nadie puede unirse con un código. Volverá a ser posible si el curso se reabre.",
@@ -168,7 +167,8 @@
     "teachingNone": "Todavía no enseñas ningún curso.",
     "teachingFailed": "No se pueden cargar ahora los cursos que enseñas.",
     "createdFor": "El curso se creó y se asignó a {{lecturer}}",
-    "createdUnassigned": "El curso se creó sin profesor. Está en «Gestionar cursos»"
+    "createdUnassigned": "El curso se creó sin profesor. Está en «Gestionar cursos»",
+    "others": "Cursos de otros profesores ({{n}})"
   },
   "removeLesson": {
     "title": "Sacar del curso",
@@ -219,5 +219,39 @@
     "none": "Ningún curso coincide.",
     "oldRequest_one": "Una solicitud espera desde hace un día",
     "oldRequest_other": "Una solicitud espera desde hace {{count}} días"
+  },
+  "paste": {
+    "open": "Pegar una lista",
+    "title": "Añadir alumnos desde una lista",
+    "list": "Nombres o correos electrónicos",
+    "help": "Uno por línea. Verás a quién se encontró antes de añadir a nadie.",
+    "tooMany": "La lista tiene {{n}} entradas; se admiten hasta {{max}} cada vez.",
+    "check": "Comprobar la lista",
+    "back": "Volver a la lista",
+    "failed": "No se pudo comprobar la lista",
+    "enrolled": "Ya están en el curso",
+    "ambiguous": "Hay varios miembros con este nombre. Usa el correo electrónico",
+    "unknown": "No se encontraron en el sitio",
+    "found_one": "{{count}} alumno encontrado para añadir",
+    "found_other": "{{count}} alumnos encontrados para añadir",
+    "found_zero": "No hay nadie en la lista para añadir"
+  },
+  "addLessons": {
+    "open": "Desde el archivo",
+    "title": "Añadir clases desde el archivo",
+    "intro": "Estas son las clases que puedes añadir y que no están en ningún curso. Una vez añadidas, solo las verán los alumnos del curso.",
+    "search": "Buscar una clase",
+    "none": "No hay clases para añadir.",
+    "noMatch": "Ninguna clase coincide.",
+    "loadFailed": "No se cargaron las clases",
+    "more": "Hay más clases. Búscalas para encontrarlas.",
+    "add": "Añadir",
+    "failed": "No se pudieron añadir las clases",
+    "addCount_one": "Añadir {{count}} clase",
+    "addCount_other": "Añadir {{count}} clases",
+    "done_one": "Se añadió {{count}} clase al curso.",
+    "done_other": "Se añadieron {{count}} clases al curso.",
+    "skipped_one": "{{count}} no se añadió porque ya está en un curso.",
+    "skipped_other": "{{count}} no se añadieron porque ya están en un curso."
   }
 }

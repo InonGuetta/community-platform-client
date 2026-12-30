@@ -142,14 +142,12 @@ describe("what each role is offered in the avatar menu", () => {
     expect(within(menu).queryByText("העלאת מדיה")).toBeNull();
   });
 
-  test("a lecturer: course management and upload, and no admin pages", async () => {
+  test("a lecturer: upload, and no admin pages", async () => {
     renderHeader("lecturer");
     await openAvatarMenu();
     const menu = await openManagement();
     const hrefs = menuHrefs(menu);
-    expect(hrefs).toContain("/courses");
-    expect(hrefs).not.toContain("/users");
-    expect(hrefs).not.toContain("/admin");
+    for (const page of ["/courses", "/users", "/admin"]) expect(hrefs).not.toContain(page);
     expect(within(menu).getByRole("menuitem", { name: "העלאת מדיה" })).toBeInTheDocument();
   });
 

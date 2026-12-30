@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { test, expect, describe, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { Provider } from "react-redux";
 import { configureStore } from "@reduxjs/toolkit";
 import uiReducer, { openUpload } from "../../../store/slicesAndThunks/uiSlice";
@@ -154,7 +154,7 @@ describe("the tag question after it", () => {
 // its type is read off it and can still be changed; other kinds are refused.
 describe("dropping a file", () => {
   const drop = (file) =>
-    fireEvent.drop(screen.getByRole("button", { name: /גררו קובץ לכאן/ }), { dataTransfer: { files: [file] } });
+    fireEvent.drop(screen.getByRole("button", { name: /גררו לכאן קובץ/ }), { dataTransfer: { files: [file] } });
 
   test("is picked, and its type is read off it", () => {
     renderUpload();
@@ -168,5 +168,76 @@ describe("dropping a file", () => {
     drop(new File(["x"], "pic.png", { type: "image/png" }));
     expect(screen.queryByText("pic.png")).not.toBeInTheDocument();
     expect(notices(store)).toContain("אפשר להעלות רק וידאו");
+  });
+});
+
+describe("several files at once", () => {
+  const audio = (name) => new File(["x"], name, { type: "audio/mpeg" });
+  const choose = (...files) => fireEvent.change(document.getElementById("media-file-input"), { target: { files } });
+  const rows = () => within(screen.getByRole("list", { name: "הקבצים להעלאה" })).getAllByRole("listitem");
+  const titles = () => mediaApi.upload.mock.calls.map(([form]) => form.get("title"));
+  const press = (name) => fireEvent.click(screen.getByRole("button", { name }));
+
+  test("a row each with a title from the file's name, and one title field gone from the form", () => {
+    renderUpload();
+    choose(audio("ברכות_א.mp3"), new File(["x"], "דף.pdf", { type: "application/pdf" }));
+    expect(rows()).toHaveLength(2);
+    expect(screen.getByLabelText(/כותרת עבור ברכות_א.mp3/)).toHaveValue("ברכות א");
+    expect(screen.queryByLabelText(/^כותרת( \*)?$/)).toBeNull();
+    expect(screen.queryByLabelText(/תיאור/)).toBeNull();
+  });
+
+  test("each is sent under its own title, one at a time, then the dialog closes and no tags are asked", async () => {
+    let finish;
+    mediaApi.upload.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    const store = renderUpload();
+    choose(audio("א.mp3"), audio("ב.mp3"));
+    fireEvent.change(screen.getByLabelText(/כותרת עבור ב.mp3/), { target: { value: "שיעור שני" } });
+    press("העלאה");
+    await waitFor(() => expect(titles()).toEqual(["א"]));
+    finish({ id: 40, title: "א", tags: [] });
+    await waitFor(() => expect(titles()).toEqual(["א", "שיעור שני"]));
+    await waitFor(() => expect(store.getState().ui.isUploadOpen).toBe(false));
+    expect(store.getState().notification.message).toBe("שני קבצים הועלו");
+    expect(store.getState().media.items).toHaveLength(2);
+    expect(mediaApi.tagSuggestions).not.toHaveBeenCalled();
+  });
+
+  test("one that fails stays with its reason, the rest go on, and only it is sent again", async () => {
+    mediaApi.upload.mockRejectedValueOnce(new Error("down"));
+    const store = renderUpload();
+    choose(audio("א.mp3"), audio("ב.mp3"));
+    press("העלאה");
+    expect(await screen.findByRole("button", { name: "ניסיון חוזר" })).toBeEnabled();
+    expect(titles()).toEqual(["א", "ב"]);
+    expect(store.getState().ui.isUploadOpen).toBe(true);
+    expect(within(rows()[1]).getByText(/הועלה/)).toBeInTheDocument();
+    press("ניסיון חוזר");
+    await waitFor(() => expect(titles()).toEqual(["א", "ב", "א"]));
+    await waitFor(() => expect(store.getState().ui.isUploadOpen).toBe(false));
+  });
+
+  test("stopping lets the file on its way finish and sends no other", async () => {
+    let finish;
+    mediaApi.upload.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    const store = renderUpload();
+    choose(audio("א.mp3"), audio("ב.mp3"));
+    press("העלאה");
+    fireEvent.click(await screen.findByRole("button", { name: "עצירה אחרי הקובץ הנוכחי" }));
+    finish({ id: 40, title: "א", tags: [] });
+    expect(await screen.findByRole("button", { name: "העלאה" })).toBeEnabled();
+    expect(titles()).toEqual(["א"]);
+    expect(store.getState().ui.isUploadOpen).toBe(true);
+  });
+
+  test("a row can be taken off, one of a wrong kind is refused, and an empty title holds it back", () => {
+    const store = renderUpload();
+    choose(audio("א.mp3"), audio("ב.mp3"), new File(["x"], "pic.png", { type: "image/png" }));
+    expect(rows()).toHaveLength(2);
+    expect(notices(store)).toContain("אפשר להעלות רק וידאו");
+    press("הסרת א.mp3");
+    expect(rows()).toHaveLength(1);
+    fireEvent.change(screen.getByLabelText(/כותרת עבור ב.mp3/), { target: { value: " " } });
+    expect(screen.getByRole("button", { name: "העלאה" })).toBeDisabled();
   });
 });

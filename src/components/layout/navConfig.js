@@ -67,12 +67,13 @@ export const PERSONAL_ITEMS = [
 ];
 
 // Behind "תצוגת מנהל" (D-07), each for the roles that may use it today —
-// exactly the sets the old bar showed, plus the archive's upload button.
+// the sets the old bar showed, plus the archive's upload button; course
+// management is an admin's since a lecturer runs theirs from "הקורסים שלי".
 // `countsRequests`: carries the number of role requests waiting (D-08).
 export const ADMIN_ITEMS = [
   { id: "admin", labelKey: "links.admin", to: "/admin", Icon: DashboardOutlinedIcon, roles: [roles.admin] },
   { id: "users", labelKey: "links.users", to: "/users", Icon: PeopleOutlineIcon, roles: [roles.admin], countsRequests: true },
-  { id: "manageCourses", labelKey: "links.manageCourses", to: "/courses", Icon: SchoolOutlinedIcon, roles: [roles.lecturer, roles.admin] },
+  { id: "manageCourses", labelKey: "links.manageCourses", to: "/courses", Icon: SchoolOutlinedIcon, roles: [roles.admin] },
   { id: "upload", labelKey: "links.upload", action: "upload", Icon: CloudUploadOutlinedIcon, roles: [roles.lecturer, roles.admin] },
 ];
 

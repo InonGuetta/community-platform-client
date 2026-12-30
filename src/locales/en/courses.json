@@ -3,12 +3,7 @@
   "named": "Course: {{title}}",
   "newCourse": "New course",
   "editCourse": "Edit course",
-  "tabs": {
-    "mine": "My courses",
-    "all": "All courses"
-  },
   "noneDefined": "No courses have been set up yet",
-  "noneOwn": "You don't have courses of your own yet. Other lecturers' courses are under \"All courses\".",
   "inactive": "Inactive",
   "closed": "Closed",
   "loadFailed": "The courses can't be loaded right now.",
@@ -19,14 +14,12 @@
   "lessons_zero": "No lessons",
   "lessons_one": "One lesson",
   "lessons_other": "{{count}} lessons",
-  "viewOnly": "View only",
   "joinRequests_zero": "No join requests",
   "joinRequests_one": "One join request",
   "joinRequests_other": "{{count}} join requests",
   "edit": "Edit",
   "delete": "Delete",
   "page": "Course page",
-  "rosterPrivate": "The student list is visible only to the course's lecturer.",
   "close": {
     "action": "Close the course",
     "reopen": "Reopen",
@@ -86,7 +79,13 @@
     "empty": "No students are enrolled in this course.",
     "open": "Open the list",
     "close": "Close the list",
-    "clear": "Clear"
+    "clear": "Clear",
+    "addCount_one": "Add {{count}} student",
+    "addCount_other": "Add {{count}} students",
+    "added_one": "{{count}} student was added to the course.",
+    "added_other": "{{count}} students were added to the course.",
+    "skipped_one": "{{count}} was not added: already in the course or not active.",
+    "skipped_other": "{{count}} were not added: already in the course or not active."
   },
   "joinCode": {
     "closed": "The course is closed, so nobody can join it with a code. Joining works again if the course is reopened.",
@@ -168,7 +167,8 @@
     "teachingNone": "You don't teach any courses yet.",
     "teachingFailed": "The courses you teach can't be loaded right now.",
     "createdFor": "The course was created and assigned to {{lecturer}}",
-    "createdUnassigned": "The course was created without a lecturer. It is under \"Manage courses\""
+    "createdUnassigned": "The course was created without a lecturer. It is under \"Manage courses\"",
+    "others": "Other lecturers' courses ({{n}})"
   },
   "removeLesson": {
     "title": "Take out of the course",
@@ -219,5 +219,39 @@
     "none": "No courses match.",
     "oldRequest_one": "A request has waited a day",
     "oldRequest_other": "A request has waited {{count}} days"
+  },
+  "paste": {
+    "open": "Paste a list",
+    "title": "Add students from a list",
+    "list": "Names or email addresses",
+    "help": "One per line. You will see who was found before anyone is added.",
+    "tooMany": "The list has {{n}} entries; up to {{max}} can be added at a time.",
+    "check": "Check the list",
+    "back": "Back to the list",
+    "failed": "The list could not be checked",
+    "enrolled": "Already in the course",
+    "ambiguous": "Several members have this name. Use the email address instead",
+    "unknown": "Not found on the site",
+    "found_one": "{{count}} student found to add",
+    "found_other": "{{count}} students found to add",
+    "found_zero": "Nobody on the list can be added"
+  },
+  "addLessons": {
+    "open": "From the archive",
+    "title": "Add lessons from the archive",
+    "intro": "These are lessons you can add that are not in any course. Once added, only the course's students will see them.",
+    "search": "Search for a lesson",
+    "none": "There are no lessons to add.",
+    "noMatch": "No lesson matches.",
+    "loadFailed": "The lessons did not load",
+    "more": "There are more lessons. Search to find them.",
+    "add": "Add",
+    "failed": "The lessons could not be added",
+    "addCount_one": "Add {{count}} lesson",
+    "addCount_other": "Add {{count}} lessons",
+    "done_one": "{{count}} lesson was added to the course.",
+    "done_other": "{{count}} lessons were added to the course.",
+    "skipped_one": "{{count}} was not added because it is already in a course.",
+    "skipped_other": "{{count}} were not added because they are already in a course."
   }
 }

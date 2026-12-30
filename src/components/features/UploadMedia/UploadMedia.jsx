@@ -7,6 +7,7 @@ import CloudUploadIcon from "@mui/icons-material/CloudUpload";
 import DialogTitle from "../Dialogs/DialogTitle";
 import DialogContent from "../Dialogs/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
+import BatchFiles from "./BatchFiles";
 import ContentFieldsUpload from "./ContentFieldsUpload";
 import SuggestTagsDialog from "../TagPicker/SuggestTagsDialog";
 import { useUploadMedia } from "./useUploadMedia";
@@ -18,16 +19,18 @@ import { useTranslation } from "react-i18next";
 const UploadMedia = ({ open, courseId, onUploaded }) => {
   const { t } = useTranslation(["upload", "common"]);
   const {
-    progress, courses, knownCreators, knownTags, file, fields, uploading,
+    progress, courses, knownCreators, knownTags, batch, file, fields, uploading,
     justUploaded, suggestions, savingTags, typeAuto, dragging, dropProps,
     handleClose, handleDialogClose, handleFieldChange, handleFileChange, handleSubmit,
     handleSkipTags, handleSaveTags,
   } = useUploadMedia({ open, courseId, onUploaded });
+  const many = batch.rows.length > 0;
+  const sendable = many ? batch.ready : Boolean(file && fields.title.trim() && fields.mediaType);
 
   return (
     <>
     <Dialog open={open} onClose={handleDialogClose} maxWidth="sm" fullWidth>
-      <DialogTitle onClose={handleClose}>{t(courseId ? "titleLesson" : "title")}</DialogTitle>
+      <DialogTitle onClose={uploading ? undefined : handleClose}>{t(courseId ? "titleLesson" : "title")}</DialogTitle>
       <DialogContent>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <Box
@@ -52,17 +55,26 @@ const UploadMedia = ({ open, courseId, onUploaded }) => {
           >
             <CloudUploadIcon sx={{ fontSize: 40, color: "text.secondary", mb: 1 }} />
             <Typography color="text.secondary">
-              {file ? file.name : t("chooseFile")}
+              {many ? t("batch.addMore") : file ? file.name : t("chooseFile")}
             </Typography>
             <input
               id="media-file-input"
               type="file"
               hidden
+              multiple
+              disabled={uploading}
               accept="video/*,audio/*,.pdf,.txt,.doc,.docx"
               onChange={handleFileChange}
             />
           </Box>
+          {many && (
+            <>
+              <BatchFiles rows={batch.rows} progress={progress} disabled={uploading} onRename={batch.rename} onRemove={batch.remove} />
+              <Typography variant="body2" color="text.secondary">{t("batch.shared")}</Typography>
+            </>
+          )}
           <ContentFieldsUpload
+            many={many}
             values={fields}
             onChange={handleFieldChange}
             courses={courses}
@@ -71,7 +83,7 @@ const UploadMedia = ({ open, courseId, onUploaded }) => {
             typeAuto={typeAuto}
           />
 
-          {uploading && (
+          {uploading && !many && (
             <Box>
               <LinearProgress
                 variant={progress > 0 ? "determinate" : "indeterminate"}
@@ -88,9 +100,11 @@ const UploadMedia = ({ open, courseId, onUploaded }) => {
         </Box>
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleClose} variant="outlined" disabled={uploading}>{t("common:actions.cancel")}</Button>
-        <Button onClick={handleSubmit} variant="contained" disabled={uploading || !file || !fields.title.trim() || !fields.mediaType}>
-          {uploading ? t("uploadingShort") : t("upload")}
+        {uploading && many
+          ? <Button onClick={batch.stop} variant="outlined" disabled={batch.stopping}>{t(batch.stopping ? "batch.stopping" : "batch.stop")}</Button>
+          : <Button onClick={handleClose} variant="outlined" disabled={uploading}>{t("common:actions.cancel")}</Button>}
+        <Button onClick={handleSubmit} variant="contained" disabled={uploading || !sendable}>
+          {uploading ? t("uploadingShort") : many && batch.retrying ? t("batch.retry") : t("upload")}
         </Button>
       </DialogActions>
     </Dialog>

@@ -1,7 +1,7 @@
 {
   "title": "Subir contenido",
   "titleLesson": "Añadir una clase",
-  "chooseFile": "Arrastra un archivo aquí o haz clic para elegir",
+  "chooseFile": "Arrastra aquí uno o varios archivos, o haz clic para elegir",
   "uploading": "Subiendo... {{progress}} %",
   "processing": "Procesando en el servidor...",
   "uploadingShort": "Subiendo...",
@@ -19,5 +19,20 @@
   },
   "tagsSaved": "Etiquetas guardadas",
   "tagsFailed": "No se pudieron guardar las etiquetas",
-  "notAllowed": "Solo se pueden subir archivos de video, audio, PDF, TXT o Word"
+  "notAllowed": "Solo se pueden subir archivos de video, audio, PDF, TXT o Word",
+  "batch": {
+    "addMore": "Añadir archivos",
+    "shared": "Los datos siguientes se aplican a todos los archivos.",
+    "tagsHelper": "Hasta {{max}} etiquetas, para todos los archivos",
+    "files": "Archivos para subir",
+    "titleOf": "Título de {{file}}",
+    "remove": "Quitar {{file}}",
+    "done": "Subido",
+    "failed": "La subida falló",
+    "stop": "Parar después de este archivo",
+    "stopping": "Se parará después de este archivo…",
+    "retry": "Reintentar",
+    "uploaded_one": "Se subió {{count}} archivo",
+    "uploaded_other": "Se subieron {{count}} archivos"
+  }
 }

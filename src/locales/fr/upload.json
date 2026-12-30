@@ -1,5 +1,6 @@
 {
   "title": "Téléverser un média",
+  "titleLesson": "Ajouter une leçon",
   "chooseFile": "Glissez un fichier ici ou cliquez pour choisir",
   "uploading": "Téléversement... {{progress}} %",
   "processing": "Traitement sur le serveur...",

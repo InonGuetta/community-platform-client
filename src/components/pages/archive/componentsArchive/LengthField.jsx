@@ -64,7 +64,10 @@ const LengthField = ({ value = "", onChange }) => {
         onChange={(e) => { if (e.target.value !== CUSTOM) onChange(e.target.value); }}
         label={t("filter.length")}
         slotProps={{
+          // "" is a choice here — every length — so it is said, not left blank.
+          inputLabel: { shrink: true },
           select: {
+            displayEmpty: true,
             open: listOpen,
             onOpen: () => setListOpen(true),
             onClose: () => setListOpen(false),
@@ -72,7 +75,7 @@ const LengthField = ({ value = "", onChange }) => {
           },
         }}
       >
-        <MenuItem value="">{t("filter.all")}</MenuItem>
+        <MenuItem value="">{t("filter.lengthAny")}</MenuItem>
         {DURATION_OPTIONS.map((option) => (
           <MenuItem key={option.value} value={option.value}>{option.label}</MenuItem>
         ))}

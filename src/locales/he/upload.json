@@ -1,5 +1,6 @@
 {
   "title": "העלאת מדיה",
+  "titleLesson": "הוספת שיעור",
   "chooseFile": "גררו קובץ לכאן או לחצו לבחירה",
   "uploading": "מעלה... {{progress}}%",
   "processing": "מעבד בשרת...",

@@ -112,7 +112,7 @@ describe("a student", () => {
     expect(screen.queryByText("עדיין אין קורסים")).toBeNull();
     coursesApi.getMine.mockResolvedValue([course(11, "הלכה", 5)]);
     await userEvent.setup().click(screen.getByRole("button", { name: "ניסיון חוזר" }));
-    expect(await screen.findByText("הלכה")).toBeInTheDocument();
+    expect(await screen.findByText("קורס הלכה")).toBeInTheDocument();
   });
 
   it("sees which of their courses is closed, and can still open it", async () => {
@@ -136,10 +136,10 @@ describe("a lecturer", () => {
     coursesApi.getMine.mockResolvedValue([course(11, "הלכה", 5)]);
     renderAs(LECTURER);
     const teaching = await teachingSection();
-    expect(await within(teaching).findByText("גמרא")).toBeInTheDocument();
-    for (const title of ["הלכה", "מוסר", "ללא מרצה בכלל"]) expect(within(teaching).queryByText(title)).toBeNull();
+    expect(await within(teaching).findByText("קורס גמרא")).toBeInTheDocument();
+    for (const title of ["הלכה", "מוסר", "ללא מרצה בכלל"]) expect(within(teaching).queryByText(`קורס ${title}`)).toBeNull();
     expect(screen.getByRole("heading", { name: LEARNING })).toBeInTheDocument();
-    expect(screen.getByText("הלכה")).toBeInTheDocument();
+    expect(screen.getByText("קורס הלכה")).toBeInTheDocument();
   });
 
   it("has both sections and both buttons with nothing in them, whatever the admin view says", async () => {
@@ -184,7 +184,7 @@ describe("a lecturer", () => {
 
   it("opens no queue of a colleague's course by typing its address", async () => {
     renderAs(LECTURER, { path: "/my-courses?requests=11" });
-    await screen.findByText("גמרא");
+    await screen.findByText("קורס גמרא");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(coursesApi.getJoinRequests).not.toHaveBeenCalled();
   });
@@ -200,7 +200,7 @@ describe("a lecturer", () => {
     await user.click(within(dialog).getByRole("button", { name: "שמירה" }));
 
     expect(coursesApi.create).toHaveBeenCalledWith({ title: "תנ״ך", description: "" });
-    expect(await within(await teachingSection()).findByText("תנ״ך")).toBeInTheDocument();
+    expect(await within(await teachingSection()).findByText("קורס תנ״ך")).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(usersApi.getAll).not.toHaveBeenCalled();
   });
@@ -221,9 +221,11 @@ describe("an admin", () => {
   it("sees the courses they teach, not every course they may manage", async () => {
     renderAs(ADMIN);
     const teaching = await teachingSection();
-    expect(await within(teaching).findByText("מוסר")).toBeInTheDocument();
-    expect(within(teaching).queryByText("גמרא")).toBeNull();
-    expect(within(teaching).getByRole("link", { name: "אין בקשות הצטרפות" })).toBeInTheDocument();
+    expect(await within(teaching).findByText("קורס מוסר")).toBeInTheDocument();
+    expect(within(teaching).queryByText("קורס גמרא")).toBeNull();
+    // Nobody waits: said, but not as something to press.
+    expect(within(teaching).getByText("אין בקשות הצטרפות")).toBeInTheDocument();
+    expect(within(teaching).queryByRole("link", { name: "אין בקשות הצטרפות" })).toBeNull();
   });
 
   it("sees the student's page with the admin view off", async () => {
@@ -256,6 +258,6 @@ describe("an admin", () => {
 
     expect(coursesApi.create).toHaveBeenCalledWith(expect.objectContaining({ lecturerId: 5 }));
     await waitFor(() => expect(store.getState().notification.message).toBe("הקורס נוצר ושויך להרב כהן"));
-    expect(within(await teachingSection()).queryByText("עיון")).toBeNull();
+    expect(within(await teachingSection()).queryByText("קורס עיון")).toBeNull();
   });
 });

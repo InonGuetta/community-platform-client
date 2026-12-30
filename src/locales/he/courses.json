@@ -1,5 +1,6 @@
 {
   "title": "ניהול קורסים",
+  "named": "קורס {{title}}",
   "newCourse": "קורס חדש",
   "editCourse": "עריכת קורס",
   "tabs": {
@@ -27,8 +28,7 @@
   "joinRequests_other": "{{count}} בקשות הצטרפות",
   "edit": "עריכה",
   "delete": "מחיקה",
-  "pageManage": "דף הקורס: סדר השיעורים ומי שמע מה",
-  "page": "דף הקורס",
+  "page": "לדף הקורס",
   "rosterPrivate": "רשימת התלמידים גלויה רק למרצה של הקורס.",
   "close": {
     "action": "סגירת הקורס",

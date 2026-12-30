@@ -5,7 +5,7 @@ import { Link as RouterLink } from "react-router-dom";
 import BackLink from "../../../features/BackLink/BackLink";
 import StatusBadge from "../../../features/StatusBadge/StatusBadge";
 import { creatorPrefixes } from "../../../../utilities/constant";
-import { creatorPath, hasCreatorPage, creatorDisplayName } from "../../../../utilities/creatorPage";
+import { creatorPath, hasCreatorPage } from "../../../../utilities/creatorPage";
 import { lessonTitleForHeading } from "./lessonTitle";
 import { useTranslation } from "react-i18next";
 
@@ -40,7 +40,7 @@ const LessonHeader = ({ media, showStatusBadge = false, dateText = null }) => {
         ? { tone: "indigo", label: t("media:card.public") }
         : null;
 
-  const showCreator = Boolean(media.creator_name);
+  const showCreator = hasCreatorPage(media.creator_name);
 
   return (
     <Box sx={{ mb: 4 }}>
@@ -82,19 +82,15 @@ const LessonHeader = ({ media, showStatusBadge = false, dateText = null }) => {
             <span>
               {creatorPrefixes[type] || creatorPrefixes.video}:{" "}
               {/* Their other lessons are one click away (PRD ATTR-10). */}
-              {hasCreatorPage(media.creator_name) ? (
-                <Link
-                  component={RouterLink}
-                  to={creatorPath(media.creator_name)}
-                  color="inherit"
-                  underline="hover"
-                  fontWeight={600}
-                >
-                  {media.creator_name}
-                </Link>
-              ) : (
-                creatorDisplayName(media.creator_name)
-              )}
+              <Link
+                component={RouterLink}
+                to={creatorPath(media.creator_name)}
+                color="inherit"
+                underline="hover"
+                fontWeight={600}
+              >
+                {media.creator_name}
+              </Link>
             </span>
           )}
           {showCreator && dateText && <span aria-hidden>·</span>}

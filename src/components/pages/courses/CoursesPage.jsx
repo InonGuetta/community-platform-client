@@ -21,6 +21,7 @@ import MyStudents from "./componentsCourses/MyStudents";
 import JoinCodePanel from "./componentsCourses/JoinCodePanel";
 import { Link as RouterLink } from "react-router-dom";
 import { trackPath } from "../../../utilities/courseTrack";
+import { courseName } from "../../../utilities/courseName";
 import PageHeader from "../../features/PageHeader/PageHeader";
 import EmptyState from "../../features/EmptyState/EmptyState";
 import StatusBadge from "../../features/StatusBadge/StatusBadge";
@@ -145,7 +146,7 @@ const CoursesPage = () => {
                     <SchoolOutlinedIcon />
                   </Box>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexGrow: 1, flexWrap: "wrap" }}>
-                    <Typography fontWeight={800} fontSize={18} sx={{ marginInlineEnd: 1 }}><bdi>{course.title}</bdi></Typography>
+                    <Typography fontWeight={800} fontSize={18} sx={{ marginInlineEnd: 1 }}><bdi>{courseName(t, course.title)}</bdi></Typography>
                     {!course.is_active && <StatusBadge tone="neutral">{t("closed")}</StatusBadge>}
                     <StatusBadge tone="neutral">{course.lecturer_name || t("noLecturer")}</StatusBadge>
                     {/* Sent only to whoever manages the course; absent is not zero. */}
@@ -202,7 +203,7 @@ const CoursesPage = () => {
                   ? <Button size="small" variant="outlined" onClick={() => closing.ask(course)}>{t("close.action")}</Button>
                   : <Button size="small" variant="outlined" onClick={() => closing.reopen(course)}>{t("close.reopen")}</Button>)}
                 <Button component={RouterLink} to={trackPath(course.id)} size="small" variant="contained">
-                  {canManage(course) ? t("pageManage") : t("page")}
+                  {t("page")}
                 </Button>
               </Box>
               {/* Mounted only for the open course: it reads that course's queue

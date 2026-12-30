@@ -204,7 +204,9 @@ export const buildTheme = (mode, direction = "rtl", accent = null) => {
           // The scrollbar never appears or goes: a page that grows or shrinks
           // (the archive's tabs) does not shift sideways (UI_UX_FIXES 3.3).
           html: { scrollbarGutter: "stable" },
-          body: { backgroundColor: c.bg, color: c.ink },
+          // MUI pads the body by the scrollbar's width while a dialog is open. The
+          // gutter already keeps that room, so the page moved sideways by it.
+          body: { backgroundColor: c.bg, color: c.ink, paddingRight: "0 !important" },
           // Anything focusable that is not a MUI control (a plain link, a
           // div with tabIndex) gets the same ring as the controls.
           "a:focus-visible, [tabindex]:focus-visible": focusRing(c),

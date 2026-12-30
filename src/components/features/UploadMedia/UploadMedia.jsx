@@ -27,7 +27,7 @@ const UploadMedia = ({ open, courseId, onUploaded }) => {
   return (
     <>
     <Dialog open={open} onClose={handleDialogClose} maxWidth="sm" fullWidth>
-      <DialogTitle onClose={handleClose}>{t("title")}</DialogTitle>
+      <DialogTitle onClose={handleClose}>{t(courseId ? "titleLesson" : "title")}</DialogTitle>
       <DialogContent>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
           <Box

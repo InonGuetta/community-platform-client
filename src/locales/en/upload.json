@@ -1,5 +1,6 @@
 {
   "title": "Upload media",
+  "titleLesson": "Add a lesson",
   "chooseFile": "Drag a file here or click to choose",
   "uploading": "Uploading... {{progress}}%",
   "processing": "Processing on the server...",

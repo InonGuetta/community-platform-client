@@ -1,5 +1,6 @@
 {
   "title": "Gérer les cours",
+  "named": "Cours : {{title}}",
   "newCourse": "Nouveau cours",
   "editCourse": "Modifier le cours",
   "tabs": {
@@ -24,7 +25,6 @@
   "joinRequests_other": "{{count}} demandes d'inscription",
   "edit": "Modifier",
   "delete": "Supprimer",
-  "pageManage": "Page du cours : ordre des leçons et qui a écouté quoi",
   "page": "Page du cours",
   "rosterPrivate": "La liste des élèves n'est visible que par l'enseignant du cours.",
   "close": {

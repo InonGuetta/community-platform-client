@@ -1,5 +1,6 @@
 {
   "title": "Gestionar cursos",
+  "named": "Curso: {{title}}",
   "newCourse": "Curso nuevo",
   "editCourse": "Editar curso",
   "tabs": {
@@ -24,7 +25,6 @@
   "joinRequests_other": "{{count}} solicitudes de acceso",
   "edit": "Editar",
   "delete": "Eliminar",
-  "pageManage": "Página del curso: orden de las clases y quién escuchó qué",
   "page": "Página del curso",
   "rosterPrivate": "La lista de alumnos solo es visible para el profesor del curso.",
   "close": {

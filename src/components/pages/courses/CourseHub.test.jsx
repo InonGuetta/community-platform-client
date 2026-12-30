@@ -136,6 +136,8 @@ describe("a new course", () => {
     expect(steps.getAllByRole("listitem")).toHaveLength(3);
     // Nobody to write to yet.
     expect(button("הודעה לתלמידים")).toBeNull();
+    // Each offered once: the sections below wait until the steps do not.
+    for (const name of ["הוספת שיעור", "יצירת קוד"]) expect(screen.getAllByRole("button", { name })).toHaveLength(1);
 
     await user.click(steps.getByRole("button", { name: "יצירת קוד" }));
     expect(coursesApi.createJoinCode).toHaveBeenCalledWith(4);
@@ -163,7 +165,7 @@ describe("what the lecturer does here", () => {
     await user.type(dialog.getByLabelText(/שם הקורס/), " ב");
     await user.click(dialog.getByRole("button", { name: "שמירה" }));
     expect(coursesApi.update).toHaveBeenCalledWith(4, { title: "גמרא ב", description: "מסכת שבת" });
-    expect(await screen.findByRole("heading", { level: 1, name: "גמרא ב" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "קורס גמרא ב" })).toBeInTheDocument();
   });
 
   it("closes the course after a question, and can open it again", async () => {

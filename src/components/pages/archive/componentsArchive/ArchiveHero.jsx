@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { mediaTypeLabels } from "../../../../utilities/constant";
 import { isPlayableInBar } from "../../../../store/slicesAndThunks/nowPlayingSlice/nowPlayingSlice";
 import { lengthLabel } from "../../../../utilities/durationOptions";
-import { creatorDisplayName } from "../../../../utilities/creatorPage";
+import { hasCreatorPage } from "../../../../utilities/creatorPage";
 import { RADIUS, HERO, WHITE, TILE } from "../../../../theme/tokens";
 
 // The archive's banner (decision 1, step 3): the newest published lesson
@@ -38,7 +38,7 @@ const ArchiveHero = ({ item, onOpen, onPlay, resuming = false }) => {
   };
   const typeLabel = mediaTypeLabels[item.media_type] || item.media_type;
   const length = item.media_type === "text" ? null : lengthLabel(item.duration_seconds);
-  const meta = [item.creator_name && creatorDisplayName(item.creator_name), length].filter(Boolean).join(" · ");
+  const meta = [hasCreatorPage(item.creator_name) && item.creator_name, length].filter(Boolean).join(" · ");
 
   return (
     <Box

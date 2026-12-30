@@ -13,6 +13,7 @@ import {
 } from "../../../utilities/constant";
 import { useTranslation } from "react-i18next";
 import { creatorDisplayName } from "../../../utilities/creatorPage";
+import { courseName } from "../../../utilities/courseName";
 
 // `courses` may be empty — no courses defined yet, or a student somehow reaching
 // this — in which case the field is hidden rather than shown with one useless
@@ -131,7 +132,7 @@ const ContentFieldsUpload = ({ values, onChange, courses = [], knownCreators = [
       >
         <MenuItem value="">{t("fields.noCourse")}</MenuItem>
         {courses.map((c) => (
-          <MenuItem key={c.id} value={c.id}>{c.title}</MenuItem>
+          <MenuItem key={c.id} value={c.id}>{courseName(t, c.title)}</MenuItem>
         ))}
       </TextField>
     )}

@@ -184,8 +184,11 @@ const MediaViewPage = () => {
                   aspectRatio: "1 / 1",
                   // A small cover on a phone, so the player follows at once
                   // instead of below a full screen of art (UI_UX_FIXES 3.9).
-                  width: { xs: 160, md: "100%" },
-                  marginInline: { xs: "auto", md: 0 },
+                  // On a desktop the column's width, but never so tall that the
+                  // player card falls under the fold: 560 is the shell's header,
+                  // the lesson's heading and the player card together.
+                  width: { xs: 160, md: "min(100%, max(160px, calc(100vh - 560px)))" },
+                  marginInline: "auto",
                   borderRadius: `${RADIUS.cover}px`,
                   overflow: "hidden",
                   boxShadow: SHADOW.cover,

@@ -1,5 +1,6 @@
 {
   "title": "Subir contenido",
+  "titleLesson": "Añadir una clase",
   "chooseFile": "Arrastra un archivo aquí o haz clic para elegir",
   "uploading": "Subiendo... {{progress}} %",
   "processing": "Procesando en el servidor...",

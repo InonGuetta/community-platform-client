@@ -76,6 +76,8 @@ export const useCourseManagement = ({ courseId, allowed, manages, lessons, reloa
   const hasCode = Boolean(course?.join_code);
   const canAddLesson = course?.is_active !== false;
   const addLesson = () => dispatch(openUpload());
+  // Shown until there is something to teach and somebody to teach it to.
+  const showSteps = Boolean(course) && (lessons.length === 0 || !hasStudents);
 
   return {
     course,
@@ -83,14 +85,17 @@ export const useCourseManagement = ({ courseId, allowed, manages, lessons, reloa
     failed: needsRow && !course && status === statuses.failed,
     retry: () => dispatch(fetchAllCourses()),
 
-    // Shown until there is something to teach and somebody to teach it to.
-    steps: course && (lessons.length === 0 || !hasStudents)
+    steps: showSteps
       ? [
         { key: "lesson", done: lessons.length > 0, onStart: canAddLesson ? addLesson : null },
         { key: "student", done: hasStudents, onStart: () => document.getElementById(STUDENTS_ID)?.scrollIntoView({ behavior: "smooth" }) },
         { key: "code", done: hasCode, onStart: canAddLesson ? () => dispatch(createJoinCode(courseId)) : null },
       ]
       : null,
+
+    // While the first steps offer to create the code, its panel would only offer
+    // it again. Not so with requests still waiting from a code since removed.
+    showJoinCode: !(showSteps && canAddLesson && !hasCode && !(Number(course?.pending_join_count) > 0)),
 
     hasStudents,
     canAddLesson,

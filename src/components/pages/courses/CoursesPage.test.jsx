@@ -71,11 +71,11 @@ const renderPage = (user = ME) => {
 it("shows a lecturer only their own courses until they switch", async () => {
   const user = userEvent.setup();
   renderPage();
-  expect(await screen.findByText("גמרא")).toBeTruthy();
-  expect(screen.queryByText("הלכה")).toBeNull();
+  expect(await screen.findByText("קורס גמרא")).toBeTruthy();
+  expect(screen.queryByText("קורס הלכה")).toBeNull();
 
   await user.click(screen.getByRole("button", { name: "כל הקורסים" }));
-  expect(screen.getByText("הלכה")).toBeTruthy();
+  expect(screen.getByText("קורס הלכה")).toBeTruthy();
   expect(screen.getByText("צפייה בלבד")).toBeTruthy();
 });
 
@@ -83,23 +83,23 @@ it("shows a lecturer only their own courses until they switch", async () => {
 it("does not ask for the roster of a colleague's course", async () => {
   const user = userEvent.setup();
   renderPage();
-  await screen.findByText("גמרא");
+  await screen.findByText("קורס גמרא");
   await user.click(screen.getByRole("button", { name: "כל הקורסים" }));
-  await user.click(screen.getByText("הלכה"));
+  await user.click(screen.getByText("קורס הלכה"));
   expect(await screen.findByText("רשימת התלמידים גלויה רק למרצה של הקורס.")).toBeTruthy();
   expect(coursesApi.getStudents).not.toHaveBeenCalled();
 });
 
 it("offers an admin no switch — every course is theirs to manage", async () => {
   renderPage({ id: 1, display_name: "מנהל", role: "admin" });
-  expect(await screen.findByText("הלכה")).toBeTruthy();
+  expect(await screen.findByText("קורס הלכה")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "הקורסים שלי" })).toBeNull();
 });
 
 it("asks before removing a student, and removes only on confirmation", async () => {
   const user = userEvent.setup();
   renderPage();
-  await user.click(await screen.findByText("גמרא"));
+  await user.click(await screen.findByText("קורס גמרא"));
   const chip = (await screen.findByText("משה")).closest(".MuiChip-root");
   await user.click(within(chip).getByTestId("CancelIcon"));
 
@@ -121,7 +121,7 @@ it("asks before removing a student, and removes only on confirmation", async () 
 it("offers a CSV export of a roster that has students", async () => {
   const user = userEvent.setup();
   renderPage();
-  await user.click(await screen.findByText("גמרא"));
+  await user.click(await screen.findByText("קורס גמרא"));
   await screen.findByText("משה");
   expect(screen.getByRole("button", { name: /ייצוא ל.CSV/ })).toBeTruthy();
 });
@@ -129,7 +129,7 @@ it("offers a CSV export of a roster that has students", async () => {
 const ADMIN = { id: 1, display_name: "מנהל", role: "admin" };
 const apiError = (code, status) => Object.assign(new Error(code), { response: { status, data: { code, message: code } } });
 const askDelete = async (user) => {
-  await screen.findByText("גמרא");
+  await screen.findByText("קורס גמרא");
   await user.click(screen.getAllByRole("button", { name: "מחיקה" })[0]);
   return screen.findByRole("dialog");
 };
@@ -192,7 +192,7 @@ it("asks before closing a course, and reopens a closed one", async () => {
   coursesApi.update.mockImplementation(async (id, { isActive }) => ({ ...COURSES[0], is_active: isActive }));
   const store = renderPage();
   const user = userEvent.setup();
-  await user.click(await screen.findByText("גמרא"));
+  await user.click(await screen.findByText("קורס גמרא"));
   await user.click(await screen.findByRole("button", { name: "סגירת הקורס" }));
   expect(coursesApi.update).not.toHaveBeenCalled();
   const dialog = screen.getByRole("dialog");
@@ -213,7 +213,7 @@ it("says the list could not be read, and reads it again", async () => {
   expect(await screen.findByText("לא ניתן לטעון את הקורסים כרגע.")).toBeInTheDocument();
   expect(screen.queryByText("עדיין לא הוגדרו קורסים")).toBeNull();
   await userEvent.setup().click(screen.getByRole("button", { name: "ניסיון חוזר" }));
-  expect(await screen.findByText("גמרא")).toBeInTheDocument();
+  expect(await screen.findByText("קורס גמרא")).toBeInTheDocument();
 });
 
 it("shows no student count for a colleague's course, which the server withholds", async () => {
@@ -221,9 +221,9 @@ it("shows no student count for a colleague's course, which the server withholds"
   coursesApi.getAll.mockResolvedValue([COURSES[0], colleagues]);
   const user = userEvent.setup();
   renderPage();
-  await screen.findByText("גמרא");
+  await screen.findByText("קורס גמרא");
   await user.click(screen.getByRole("button", { name: "כל הקורסים" }));
-  expect(screen.getByText("הלכה")).toBeInTheDocument();
+  expect(screen.getByText("קורס הלכה")).toBeInTheDocument();
   expect(screen.getByText("תלמיד אחד")).toBeInTheDocument();
   expect(screen.queryByText("0 תלמידים")).toBeNull();
 });
@@ -235,7 +235,7 @@ describe("opening a course", () => {
   it("starts from an empty form each time", async () => {
     const user = userEvent.setup();
     renderPage();
-    await screen.findByText("גמרא");
+    await screen.findByText("קורס גמרא");
     await user.click(newCourse());
     await user.type(within(screen.getByRole("dialog")).getByLabelText(/שם הקורס/), "טיוטה");
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "ביטול" }));
@@ -248,7 +248,7 @@ describe("opening a course", () => {
     const user = userEvent.setup();
     coursesApi.create.mockResolvedValue({ id: 12, title: "חדש", lecturer_id: 1 });
     renderPage(ADMIN);
-    await screen.findByText("גמרא");
+    await screen.findByText("קורס גמרא");
     await user.click(newCourse());
     const dialog = within(screen.getByRole("dialog"));
     expect(dialog.getByLabelText("מרצה אחראי")).toHaveTextContent("מנהל");
@@ -268,17 +268,17 @@ describe("finding a course", () => {
   it("by its name or its lecturer's, and by what is waiting in it", async () => {
     const user = userEvent.setup();
     renderPage();
-    await screen.findByText("גמרא");
+    await screen.findByText("קורס גמרא");
     const search = screen.getByRole("textbox", { name: "חיפוש קורס או מרצה" });
     await user.type(search, "כהן");
-    expect(screen.queryByText("גמרא")).toBeNull();
-    expect(screen.getByText("הלכה")).toBeInTheDocument();
+    expect(screen.queryByText("קורס גמרא")).toBeNull();
+    expect(screen.getByText("קורס הלכה")).toBeInTheDocument();
     await user.clear(search);
 
     await user.click(screen.getByRole("button", { name: "עם בקשות" }));
-    expect(screen.queryByText("הלכה")).toBeNull();
+    expect(screen.queryByText("קורס הלכה")).toBeNull();
     await user.click(screen.getByRole("button", { name: "סגורים" }));
-    expect(screen.queryByText("גמרא")).toBeNull();
+    expect(screen.queryByText("קורס גמרא")).toBeNull();
     await user.type(search, "אין כזה");
     expect(screen.getByText("אין קורסים שמתאימים לחיפוש.")).toBeInTheDocument();
   });
@@ -290,7 +290,7 @@ describe("finding a course", () => {
 
   it("keeps the edit and delete buttons out of the header button", async () => {
     renderPage();
-    await screen.findByText("גמרא");
+    await screen.findByText("קורס גמרא");
     expect(document.querySelectorAll(".MuiAccordionSummary-root button")).toHaveLength(0);
     expect(screen.getAllByRole("button", { name: "עריכה" })).toHaveLength(2);
   });

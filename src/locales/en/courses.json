@@ -1,5 +1,6 @@
 {
   "title": "Manage courses",
+  "named": "Course: {{title}}",
   "newCourse": "New course",
   "editCourse": "Edit course",
   "tabs": {
@@ -24,7 +25,6 @@
   "joinRequests_other": "{{count}} join requests",
   "edit": "Edit",
   "delete": "Delete",
-  "pageManage": "Course page: lesson order and who listened to what",
   "page": "Course page",
   "rosterPrivate": "The student list is visible only to the course's lecturer.",
   "close": {

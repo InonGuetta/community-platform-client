@@ -37,6 +37,7 @@ import UploadMedia from "../../features/UploadMedia/UploadMedia";
 import { useDragReorder, dropIndicatorSx } from "../../../utilities/useDragReorder";
 import { lessonStatus, progressText, progressPercent } from "../../../utilities/courseTrack";
 import { formatTime } from "../../../utilities/formatTime";
+import { courseName } from "../../../utilities/courseName";
 import { useTranslation, Trans } from "react-i18next";
 
 // A course as a track (PRD CRS-1, CRS-2): its lessons in the lecturer's order,
@@ -157,7 +158,7 @@ const CourseTrackPage = () => {
       ) : (
         <>
           <PageHeader
-            title={c.course.title}
+            title={courseName(t, c.course.title)}
             subtitle={c.course.lecturer_name || (manages ? t("noLecturer") : undefined)}
             actions={manages && manage.course && <ManageActions course={manage.course} manage={manage} />}
           />
@@ -191,7 +192,8 @@ const CourseTrackPage = () => {
           {manages && (
             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2, flexWrap: "wrap", mb: 1.5 }}>
               <SectionTitle>{t("track.lessons")}</SectionTitle>
-              {manage.canAddLesson && (
+              {/* While the first steps above offer it, not a second time. */}
+              {manage.canAddLesson && (c.lessons.length > 0 || !manage.steps) && (
                 <Button size="small" variant="contained" startIcon={<AddIcon />} onClick={manage.addLesson}>{t("track.addLesson")}</Button>
               )}
             </Box>
@@ -222,7 +224,7 @@ const CourseTrackPage = () => {
               {manage.failed && <LoadFailed message={t("track.studentsFailed")} onRetry={manage.retry} />}
               {manage.course && (
                 <>
-                  <JoinCodePanel course={manage.course} />
+                  {manage.showJoinCode && <JoinCodePanel course={manage.course} />}
                   <CourseStudents course={manage.course} />
                 </>
               )}

@@ -32,7 +32,7 @@ const controlSx = (active) => ({
 const VideoRoom = ({ roomToken, isHost, onEnd, sessionId = null }) => {
   const { t } = useTranslation("sessions");
   const {
-    streams, connected, mediaError, roomError, endSession, leave,
+    streams, connected, mediaError, roomError, networkWeak, serverLost, endSession, leave,
     micOn, cameraOn, hasMic, hasCamera, sharing, toggleMic, toggleCamera, shareScreen,
     messages, sendMessage,
     recording, mySocketId, recorderStatus, pendingParts, recordNotice,
@@ -105,6 +105,9 @@ const VideoRoom = ({ roomToken, isHost, onEnd, sessionId = null }) => {
       )}
 
       {mediaError && <Alert severity="warning" sx={{ m: 1 }}>{mediaError}</Alert>}
+      {serverLost
+        ? <Alert severity="warning" sx={{ m: 1 }}>{t("room.serverLost")}</Alert>
+        : networkWeak && <Alert severity="info" sx={{ m: 1 }}>{t("room.weakNetwork")}</Alert>}
       {recordNotice && (
         <Alert
           severity={recordNotice.severity}
@@ -140,7 +143,8 @@ const VideoRoom = ({ roomToken, isHost, onEnd, sessionId = null }) => {
           them. Disabled rather than hidden when there is no local media: the
           buttons explain why the room is quiet, which their absence would not. */}
       <Box sx={{ display: "flex", justifyContent: "center", gap: 1, p: 1, bgcolor: ROOM.bar }}>
-        {/* Disabled on the DEVICE, not merely on the connection.
+        {/* Disabled on the DEVICE, and never on the connection: while the socket
+            is reconnecting the others may still hear us, so muting must work.
             A user who joined without a microphone — refused, missing, or busy;
             all supported paths, see mediaErrors.js — was shown a live-looking,
             enabled mic button that did nothing when pressed. The icon went on
@@ -150,7 +154,7 @@ const VideoRoom = ({ roomToken, isHost, onEnd, sessionId = null }) => {
           <span>
             <IconButton
               onClick={toggleMic}
-              disabled={!connected || !hasMic}
+              disabled={!hasMic}
               sx={controlSx(hasMic && micOn)}
               aria-label={!hasMic ? t("room.noMic") : micOn ? t("room.mute") : t("room.unmute")}
             >
@@ -163,7 +167,7 @@ const VideoRoom = ({ roomToken, isHost, onEnd, sessionId = null }) => {
           <span>
             <IconButton
               onClick={toggleCamera}
-              disabled={!connected || !hasCamera}
+              disabled={!hasCamera}
               sx={controlSx(hasCamera && cameraOn)}
               aria-label={!hasCamera ? t("room.noCamera") : cameraOn ? t("room.cameraOff") : t("room.cameraOn")}
             >

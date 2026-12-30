@@ -35,6 +35,10 @@
     "actionFailed": "La acción falló"
   },
   "room": {
+    "reconnecting": "Conexión perdida, reconectando…",
+    "videoPaused": "Vídeo en pausa",
+    "weakNetwork": "Tu conexión es débil. El vídeo se ha reducido o pausado para que el sonido siga claro.",
+    "serverLost": "Sin conexión con el servidor de vídeo. Reintentando…",
     "participants_one": "Un participante",
     "participants_other": "{{count}} participantes",
     "connecting": "Conectando…",
@@ -63,6 +67,8 @@
     "send": "Enviar"
   },
   "media": {
+    "audioOnly": "La cámara no está disponible. Te has unido solo con sonido.",
+    "videoOnly": "El micrófono no está disponible. Te has unido solo con vídeo y nadie te oirá.",
     "NotAllowedError": "Se bloqueó el acceso a la cámara y al micrófono. Puedes seguir solo como espectador, o permitir el acceso en el navegador y actualizar.",
     "NotFoundError": "No se encontró cámara ni micrófono. Te uniste solo para ver y escuchar.",
     "NotReadableError": "Otra aplicación está usando la cámara o el micrófono. Ciérrala y actualiza, o sigue solo como espectador.",

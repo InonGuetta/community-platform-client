@@ -35,6 +35,10 @@
     "actionFailed": "The action failed"
   },
   "room": {
+    "reconnecting": "Connection lost, reconnecting…",
+    "videoPaused": "Video paused",
+    "weakNetwork": "Your connection is weak. Video was reduced or paused so the sound stays clear.",
+    "serverLost": "No connection to the video server. Trying again…",
     "participants_one": "One participant",
     "participants_other": "{{count}} participants",
     "connecting": "Connecting…",
@@ -63,6 +67,8 @@
     "send": "Send"
   },
   "media": {
+    "audioOnly": "The camera is not available. You joined with sound only.",
+    "videoOnly": "The microphone is not available. You joined with video only, and nobody will hear you.",
     "NotAllowedError": "Access to the camera and microphone was blocked. You can continue watching only, or allow the permission in your browser and refresh.",
     "NotFoundError": "No camera or microphone was found. You joined to watch and listen only.",
     "NotReadableError": "The camera or microphone is in use by another application. Close it and refresh, or continue watching only.",

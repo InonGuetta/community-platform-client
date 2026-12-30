@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
 import { io } from "socket.io-client";
 import { createPeerMesh } from "./peerMesh";
+import { createSfuRoom } from "./sfuRoom";
+import { SAMPLE_MS } from "./mediaQuality";
+import { openDevices } from "./mediaCapture";
 import { describeMediaError, mediaDevicesUnavailable } from "./mediaErrors";
 import { toggleTrackKind, hasTrackKind } from "./mediaToggles";
 import { SOCKET_EVENTS, SOCKET_LIFECYCLE } from "../../../utilities/socketEvents";
@@ -32,6 +35,9 @@ const ICE_SERVERS = (() => {
   }
 })();
 
+// Between asking for a new admission after the media server was lost.
+const MEDIA_RETRY_MS = 3000;
+
 // What the room is told when nothing is being recorded (the server's
 // recordingStatePayload(null)).
 export const NOT_RECORDING = { active: false, recordingId: null, hostSocketId: null, consented: [], declined: [] };
@@ -40,6 +46,8 @@ export const NOT_RECORDING = { active: false, recordingId: null, hostSocketId: n
 // or not this user's. The uploader stops on them rather than retrying forever.
 const isFinalUploadError = (err) => [403, 404, 409].includes(err?.response?.status);
 
+const reportMediaFailure = (what) => (err) => logger.error(`[VideoRoom] ${what} failed:`, err?.message);
+
 export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
   // Who this is — the chat marks their own messages by it.
   const user = useSelector(selectUser);
@@ -47,6 +55,9 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
   const [connected, setConnected] = useState(false);
   const [mediaError, setMediaError] = useState(null);
   const [roomError, setRoomError] = useState(null);
+  // Our own line cannot carry our video everywhere, or at all.
+  const [networkWeak, setNetworkWeak] = useState(false);
+  const [serverLost, setServerLost] = useState(false);
   // Mirrors of the tracks' own `enabled` flags. The track is the truth; these
   // exist because React cannot re-render on a property of a MediaStreamTrack.
   const [micOn, setMicOn] = useState(true);
@@ -70,7 +81,10 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
   const recorderRef = useRef(null); // { sessionId, recordingId, mix, uploader, recorder }
 
   const socketRef = useRef(null);
+  // The room's media: a mesh, until the server admits us to a media server
+  // (MEDIA_ACCESS) — then sfuRef holds that, and the mesh stays empty.
   const meshRef = useRef(null);
+  const sfuRef = useRef(null);
   const localStreamRef = useRef(null);
   // The camera track, kept aside while a screen is being shared so that stopping
   // the share can put it back. Without it, ending a share leaves every peer
@@ -104,15 +118,25 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
     setHasCamera(false);
     setMediaError(null);
     setRoomError(null);
+    setNetworkWeak(false);
+    setServerLost(false);
     setRecording(NOT_RECORDING);
 
     let cancelled = false;
     const socket = io("/", { path: "/socket.io", autoConnect: false });
     socketRef.current = socket;
 
-    const upsertStream = (id, stream, label) =>
-      setStreams((prev) => (prev.some((s) => s.id === id) ? prev : [...prev, { id, stream, label }]));
+    const patchStream = (id, patch) =>
+      setStreams((prev) => prev.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+    const upsertStream = (id, patch) =>
+      setStreams((prev) => (prev.some((s) => s.id === id)
+        ? prev.map((s) => (s.id === id ? { ...s, ...patch } : s))
+        : [...prev, { id, ...patch }]));
     const dropStream = (id) => setStreams((prev) => prev.filter((s) => s.id !== id));
+    const dropRemoteStreams = () => setStreams((prev) => prev.filter((s) => s.id === "local"));
+
+    // socket id → display name, as the server says it.
+    const names = new Map();
 
     const mesh = createPeerMesh({
       createConnection: () => new RTCPeerConnection({ iceServers: ICE_SERVERS }),
@@ -124,7 +148,9 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
         logger.debug(`[socket] → ${event}`, payload?.to ?? "");
         socket.emit(event, payload);
       },
-      onStream: (peerId, stream) => upsertStream(peerId, stream, peerId),
+      onStream: (peerId, stream) => upsertStream(peerId, { stream, label: names.get(peerId) ?? null }),
+      onPeerState: patchStream,
+      onWeak: setNetworkWeak,
       onPeerLost: (peerId) => {
         dropStream(peerId);
         meshRef.current?.removePeer(peerId);
@@ -136,6 +162,56 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
       log: (message) => logger.debug(`[mesh] ${message}`),
     });
     meshRef.current = mesh;
+    // Nothing to do while the media goes through a server: the mesh is empty.
+    const sampling = setInterval(() => { if (mesh.peerCount() > 0) mesh.sampleQuality(); }, SAMPLE_MS);
+
+    // The media server, when this deployment has one. No falling back to the
+    // mesh if it cannot be reached: the others are on the server, and a room
+    // split in two halves that cannot hear each other is worse than a notice.
+    let mediaRetry = null;
+    const askAgain = () => {
+      if (cancelled) return;
+      setServerLost(true);
+      clearTimeout(mediaRetry);
+      // Joining a room we are already in is answered with a new admission. While
+      // the socket is down there is nobody to ask; its return joins anyway.
+      mediaRetry = setTimeout(() => {
+        if (socket.connected) socket.emit(SOCKET_EVENTS.JOIN_ROOM, { roomToken });
+      }, MEDIA_RETRY_MS);
+    };
+    const closeSfu = () => {
+      clearTimeout(mediaRetry);
+      const open = sfuRef.current;
+      sfuRef.current = null;
+      open?.close().catch(() => {});
+    };
+    const enterSfu = async ({ url, token }) => {
+      // Still there: the socket came back, the media never left.
+      if (sfuRef.current?.isOpen()) return;
+      let sfu = null;
+      try {
+        const livekit = await import("livekit-client");
+        if (cancelled || sfuRef.current?.isOpen()) return;
+        dropRemoteStreams();
+        sfu = createSfuRoom({
+          livekit,
+          onPeer: upsertStream,
+          onPeerLost: dropStream,
+          onWeak: setNetworkWeak,
+          onLost: () => { dropRemoteStreams(); askAgain(); },
+          log: (message) => logger.debug(`[sfu] ${message}`),
+        });
+        sfuRef.current = sfu;
+        await sfu.connect({ url, token, stream: localStreamRef.current, screen: screenTrackRef.current });
+        if (!cancelled && sfuRef.current === sfu) setServerLost(false);
+      } catch (err) {
+        // Closed by us while it was connecting: not a failure.
+        if (cancelled || (sfu && sfuRef.current !== sfu)) return;
+        logger.error("[VideoRoom] the media server could not be reached:", err?.message);
+        closeSfu();
+        askAgain();
+      }
+    };
 
     // Signalling failures are reported rather than thrown: an unhandled
     // rejection here would leave the room half-built with nothing on screen.
@@ -154,12 +230,25 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
     // automatic reconnect alike. It used to be emitted once, inside the camera
     // callback, so a brief network drop left the user silently outside the room
     // while their screen still looked perfectly normal.
+    //
+    // `recovered` means the server restored this very connection: same id, same
+    // room, and nobody was told we were away. The media, which does not go over
+    // the socket, was never touched. Otherwise we come back as someone new, and
+    // everyone opens a fresh connection to us — so the old ones go first.
+    let previousId;
     socket.on(SOCKET_LIFECYCLE.CONNECT, () => {
+      if (!socket.recovered) {
+        mesh.closeAll();
+        closeSfu();
+        dropRemoteStreams();
+      }
       logger.info(`[socket] connected as ${socket.id}`);
       setMySocketId(socket.id);
       setRoomError(null);
       setConnected(true);
-      socket.emit(SOCKET_EVENTS.JOIN_ROOM, { roomToken });
+      // previousId: the server takes the tile of who we were away at once.
+      socket.emit(SOCKET_EVENTS.JOIN_ROOM, { roomToken, previousId });
+      previousId = socket.id;
     });
 
     // A handshake refused by the server (no cookie, expired token) fires this
@@ -172,23 +261,43 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
     socket.on(SOCKET_LIFECYCLE.DISCONNECT, (reason) => {
       logger.info(`[socket] disconnected (${reason})`);
       setConnected(false);
-      // Tear the mesh down, because rejoining cannot reuse it. Reconnecting
-      // gives us a NEW socket id, so every remaining member treats us as a
-      // newcomer and opens a fresh connection — but their own ids are unchanged,
-      // so when their offer arrives ensurePeer() would hand back the dead
-      // connection from before the drop and the media would never come back.
-      // Clearing here lets the rejoin rebuild the mesh, and takes the frozen
-      // tiles with it. The local preview stays: that stream is still live.
-      mesh.closeAll();
-      setStreams((prev) => prev.filter((s) => s.id === "local"));
+      // The media is left alone: it does not go over the socket, and people
+      // usually still hear each other through a drop this short. What becomes
+      // of it is decided when the socket is back (CONNECT, above) — except when
+      // the server itself put us out, which nothing will reconnect.
+      if (reason === "io server disconnect") {
+        mesh.closeAll();
+        closeSfu();
+        dropRemoteStreams();
+      }
     });
 
-    on(SOCKET_EVENTS.USER_JOINED, ({ socketId }) => mesh.offerTo(socketId).catch(guard("offer")));
-    on(SOCKET_EVENTS.OFFER, ({ from, offer }) => mesh.acceptOffer(from, offer).catch(guard("answer")));
+    // Closing the tab or reloading it says so. The server would otherwise wait
+    // for a connection that is not coming back, and the room would see a frozen
+    // tile meanwhile.
+    const onPageHide = () => socket.disconnect();
+    window.addEventListener("pagehide", onPageHide);
+
+    // How this room's media travels. The server says it before anything else.
+    let throughServer = false;
+    on(SOCKET_EVENTS.MEDIA_ACCESS, (access) => {
+      throughServer = access?.mode === "sfu";
+      if (throughServer) enterSfu(access);
+    });
+
+    on(SOCKET_EVENTS.USER_JOINED, ({ socketId, displayName }) => {
+      names.set(socketId, displayName);
+      if (!throughServer) mesh.offerTo(socketId).catch(guard("offer"));
+    });
+    on(SOCKET_EVENTS.OFFER, ({ from, displayName, offer }) => {
+      names.set(from, displayName);
+      mesh.acceptOffer(from, offer).catch(guard("answer"));
+    });
     on(SOCKET_EVENTS.ANSWER, ({ from, answer }) => mesh.acceptAnswer(from, answer).catch(guard("accept answer")));
     on(SOCKET_EVENTS.ICE_CANDIDATE, ({ from, candidate }) => mesh.addCandidate(from, candidate).catch(guard("candidate")));
 
     on(SOCKET_EVENTS.USER_LEFT, ({ socketId }) => {
+      names.delete(socketId);
       dropStream(socketId);
       mesh.removePeer(socketId);
     });
@@ -228,35 +337,39 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
       if (mediaDevicesUnavailable()) {
         if (!cancelled) setMediaError(describeMediaError(null, { secureContext: window.isSecureContext }));
       } else {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-          if (cancelled) {
-            stream.getTracks().forEach((track) => track.stop());
-            return;
-          }
+        const { stream, missing, error } = await openDevices(navigator.mediaDevices);
+        if (cancelled) {
+          stream?.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        // Neither is not fatal: the room is still joined, just without anything
+        // to send. For a lecture platform, listening is a way to attend. One of
+        // the two is joined with, and the notice says which is missing.
+        if (error) setMediaError(describeMediaError(error, { secureContext: window.isSecureContext }));
+        else if (missing) setMediaError(i18n.t(missing === "video" ? "sessions:media.audioOnly" : "sessions:media.videoOnly"));
+        if (stream) {
           localStreamRef.current = stream;
           cameraTrackRef.current = stream.getVideoTracks()[0] ?? null;
-          // Read from the stream that actually arrived, not from what was asked
-          // for: getUserMedia can return audio-only when a camera is missing or
-          // refused, and the controls have to describe what is really there.
+          // Read from the stream that actually arrived: the controls describe
+          // what is really there.
           setHasMic(hasTrackKind(stream, "audio"));
           setHasCamera(hasTrackKind(stream, "video"));
-          mesh.setLocalStream(stream);
-          upsertStream("local", stream, i18n.t("sessions:room.me"));
-        } catch (err) {
-          // Deliberately not fatal: the room is still joined, just without
-          // anything to send. For a lecture platform, watching without a camera
-          // is a legitimate way to attend, and it beats the previous behaviour
-          // of failing silently and showing an empty screen.
-          if (!cancelled) setMediaError(describeMediaError(err, { secureContext: window.isSecureContext }));
         }
       }
+      if (cancelled) return;
+      // An empty stream when there is no device: it still names us to the others,
+      // who then see a person with no camera rather than nobody.
+      const local = localStreamRef.current ?? new MediaStream();
+      mesh.setLocalStream(local);
+      upsertStream("local", { stream: local, label: i18n.t("sessions:room.me"), videoOff: !hasTrackKind(local, "video") });
       if (!cancelled) socket.connect();
     };
     start();
 
     return () => {
       cancelled = true;
+      clearInterval(sampling);
+      window.removeEventListener("pagehide", onPageHide);
       // Leaving while recording: what is recorded so far is still sent and
       // the recording closed — best effort, since this page is going away.
       // Anything that does not make it is joined by the server when the
@@ -270,6 +383,7 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
           .catch((err) => logger.warn("[VideoRoom] recording left unfinished:", err?.message));
       }
       mesh.closeAll();
+      closeSfu();
       localStreamRef.current?.getTracks().forEach((track) => track.stop());
       // Stopped separately: a screen capture is not part of localStream, and
       // leaving it running keeps the browser's "sharing your screen" banner up
@@ -297,19 +411,24 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
   // user who had no microphone at all.
   const toggleMic = useCallback(() => {
     const next = toggleTrackKind(localStreamRef.current, "audio");
-    if (next !== null) setMicOn(next);
+    if (next === null) return;
+    setMicOn(next);
+    sfuRef.current?.setMuted("audio", !next).catch(reportMediaFailure("mute"));
   }, []);
 
   const toggleCamera = useCallback(() => {
     const next = toggleTrackKind(localStreamRef.current, "video");
-    if (next !== null) setCameraOn(next);
+    if (next === null) return;
+    setCameraOn(next);
+    sfuRef.current?.setMuted("video", !next).catch(reportMediaFailure("camera"));
   }, []);
 
   // The local tile shows whatever is being SENT, so it follows the share. Declared
   // before the two callbacks that use it — a const is not hoisted, and reaching
   // it from above is a runtime error rather than a lint nicety.
-  const upsertLocalPreview = useCallback((stream) => {
-    setStreams((prev) => prev.map((s) => (s.id === "local" ? { ...s, stream } : s)));
+  const upsertLocalPreview = useCallback((stream, { screen = false } = {}) => {
+    setStreams((prev) => prev.map((s) => (s.id === "local"
+      ? { ...s, stream, screen, videoOff: !hasTrackKind(stream, "video") } : s)));
   }, []);
 
   const stopSharing = useCallback(async () => {
@@ -318,11 +437,9 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
     // Back to the camera on every peer. If there was never a camera — the user
     // joined with none — this replaces with null, which is a valid sender state
     // meaning "sending nothing".
-    await meshRef.current?.replaceVideoTrack(cameraTrackRef.current ?? null);
-    if (cameraTrackRef.current && localStreamRef.current) {
-      upsertLocalPreview(localStreamRef.current);
-    }
     setSharing(false);
+    upsertLocalPreview(localStreamRef.current ?? new MediaStream());
+    await (sfuRef.current ?? meshRef.current)?.replaceVideoTrack(cameraTrackRef.current ?? null);
   }, [upsertLocalPreview]);
 
   const shareScreen = useCallback(async () => {
@@ -332,8 +449,10 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
       return;
     }
     try {
-      const display = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      const display = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { max: 15 } } });
       const track = display.getVideoTracks()[0];
+      // A page of text: keep it sharp, and let the frames go first.
+      track.contentHint = "detail";
       screenTrackRef.current = track;
 
       // The browser's own "stop sharing" control lives outside this page, so the
@@ -342,8 +461,8 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
       // last frame.
       track.addEventListener("ended", () => { stopSharing(); });
 
-      await meshRef.current?.replaceVideoTrack(track);
-      upsertLocalPreview(display);
+      await (sfuRef.current ?? meshRef.current)?.replaceVideoTrack(track, { screen: true });
+      upsertLocalPreview(display, { screen: true });
       setSharing(true);
     } catch (err) {
       // Cancelling the picker is a NotAllowedError, and it is not a failure —
@@ -461,7 +580,7 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
   const leave = useCallback(() => onEndRef.current?.(), []);
 
   return {
-    streams, connected, mediaError, roomError, endSession, leave,
+    streams, connected, mediaError, roomError, networkWeak, serverLost, endSession, leave,
     micOn, cameraOn, hasMic, hasCamera, sharing, toggleMic, toggleCamera, shareScreen,
     messages, sendMessage,
     recording, mySocketId, recorderStatus, pendingParts, recordNotice,

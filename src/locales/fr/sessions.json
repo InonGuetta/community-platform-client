@@ -35,6 +35,10 @@
     "actionFailed": "L'action a échoué"
   },
   "room": {
+    "reconnecting": "Connexion perdue, reconnexion…",
+    "videoPaused": "Vidéo suspendue",
+    "weakNetwork": "Votre connexion est faible. La vidéo a été réduite ou suspendue pour que le son reste clair.",
+    "serverLost": "Pas de connexion au serveur vidéo. Nouvelle tentative…",
     "participants_one": "Un participant",
     "participants_other": "{{count}} participants",
     "connecting": "Connexion…",
@@ -63,6 +67,8 @@
     "send": "Envoyer"
   },
   "media": {
+    "audioOnly": "La caméra n'est pas disponible. Vous participez avec le son uniquement.",
+    "videoOnly": "Le micro n'est pas disponible. Vous participez avec la vidéo uniquement, et personne ne vous entendra.",
     "NotAllowedError": "L'accès à la caméra et au micro a été bloqué. Vous pouvez continuer en simple spectateur, ou autoriser l'accès dans le navigateur et actualiser.",
     "NotFoundError": "Aucune caméra ni aucun micro n'a été trouvé. Vous avez rejoint pour regarder et écouter seulement.",
     "NotReadableError": "La caméra ou le micro est utilisé par une autre application. Fermez-la et actualisez, ou continuez en simple spectateur.",

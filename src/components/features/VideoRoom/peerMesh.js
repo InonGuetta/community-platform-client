@@ -1,3 +1,5 @@
+import { AUDIO_ENCODING, LEVELS, createGovernor, readStats, videoEncoding } from "./mediaQuality";
+
 // The peer-to-peer bookkeeping for a room, deliberately free of React and of
 // the browser's WebRTC globals: the connection factory and the signalling
 // transport are both injected. That is what makes the parts of this feature
@@ -17,8 +19,27 @@
 // line each would bury the four events that matter. The buffered ones are
 // reported as a count when they are replayed, and individually only when one is
 // rejected — which is rare and worth seeing.
-export const createPeerMesh = ({ createConnection, emit, onStream, onPeerLost, log = () => {} }) => {
-  // socketId -> { pc, pending: RTCIceCandidate[], remoteReady: boolean }
+//
+// Two things it does on its own once people are connected. It fits what is sent
+// to the room and to the line (mediaQuality.js — less video as the room grows,
+// and none at all before a voice breaks up). And it repairs a connection that
+// was lost, for as long as the room says that person is still in it.
+
+// How long after a connection drops it is negotiated again, and again after
+// that; the last repeats. The first wait is for ICE, which often recovers alone.
+const RETRY_MS = [3_000, 4_000, 8_000, 15_000, 30_000];
+
+export const createPeerMesh = ({
+  createConnection, emit, onStream, onPeerLost,
+  // (peerId, { reconnecting?, videoPaused? }) — what their tile should say
+  onPeerState = () => {},
+  // Whether our own line is too weak to send video to somebody
+  onWeak = () => {},
+  log = () => {},
+}) => {
+  // socketId -> { pc, pending: RTCIceCandidate[], remoteReady: boolean,
+  //               offerer: boolean, retries: number, retryTimer, governor,
+  //               tuning: Promise, framesReceived, still }
   const peers = new Map();
   let localStream = null;
   // The video actually being SENT, when it differs from the stream's own camera
@@ -26,13 +47,16 @@ export const createPeerMesh = ({ createConnection, emit, onStream, onPeerLost, l
   // camera, as the stream has it". Kept here so a peer that arrives in the middle
   // of a share is given the screen, not the presenter's face.
   let outgoingVideo;
+  let sharingScreen = false;
+  let weak = false;
 
   const setLocalStream = (stream) => {
     localStream = stream;
     outgoingVideo = undefined;
+    sharingScreen = false;
   };
 
-  const attachLocalMedia = (pc) => {
+  const attachLocalMedia = (pc, offering) => {
     if (localStream) {
       const tracks = localStream.getTracks();
       for (const track of tracks) {
@@ -44,6 +68,16 @@ export const createPeerMesh = ({ createConnection, emit, onStream, onPeerLost, l
           continue;
         }
         pc.addTrack(track, localStream);
+      }
+      // With no camera, or no microphone, a place for one all the same: without
+      // it an offer has no such section, so the others' video could not arrive —
+      // and there would be nothing to put a shared screen on. Only in an offer;
+      // an answer fills the places the offer made (openSendingPlaces).
+      if (offering) {
+        for (const kind of ["audio", "video"]) {
+          if (tracks.some((track) => track.kind === kind)) continue;
+          pc.addTransceiver(kind, { direction: "sendrecv", streams: [localStream] });
+        }
       }
       log(`attached ${tracks.length} local track(s)${outgoingVideo !== undefined ? " (video overridden)" : ""}`);
       return;
@@ -61,14 +95,17 @@ export const createPeerMesh = ({ createConnection, emit, onStream, onPeerLost, l
   // built a fresh RTCPeerConnection whenever an offer arrived, dropping the old
   // one into the map unclosed — a leaked connection holding a leaked camera
   // track for as long as the page lived.
-  const ensurePeer = (peerId) => {
+  const ensurePeer = (peerId, { offering = false } = {}) => {
     const existing = peers.get(peerId);
     if (existing) return existing;
 
     log(`${peerId}: new connection`);
     const pc = createConnection();
-    const entry = { pc, pending: [], remoteReady: false };
-    attachLocalMedia(pc);
+    const entry = {
+      pc, pending: [], remoteReady: false, offerer: offering, retries: 0, retryTimer: null,
+      governor: createGovernor(), tuning: Promise.resolve(), framesReceived: 0, still: 0,
+    };
+    attachLocalMedia(pc, offering);
 
     pc.ontrack = (event) => {
       // A track can arrive with no stream attached to it. ParticipantGrid skips
@@ -94,16 +131,117 @@ export const createPeerMesh = ({ createConnection, emit, onStream, onPeerLost, l
       // call that is about to go quiet, and it was previously the one thing this
       // handler deliberately ignored — so it left no trace at all.
       log(`${peerId}: connection state → ${pc.connectionState}`);
-      // "disconnected" is routinely transient while ICE re-checks, so only a
-      // terminal state removes the tile. The map lookup guards against our own
-      // close() re-entering here.
-      if (["failed", "closed"].includes(pc.connectionState) && peers.has(peerId)) {
+      // Our own close() re-enters here after the peer was forgotten.
+      if (peers.get(peerId) !== entry) return;
+      if (pc.connectionState === "connected") {
+        clearTimeout(entry.retryTimer);
+        entry.retryTimer = null;
+        entry.retries = 0;
+        onPeerState(peerId, { reconnecting: false });
+        tune(peerId, entry);
+      } else if (["disconnected", "failed"].includes(pc.connectionState)) {
+        // The tile stays: whether they are in the room is the server's to say
+        // (USER_LEFT), and until it does the connection is worth repairing.
+        onPeerState(peerId, { reconnecting: true });
+        scheduleRetry(peerId, entry);
+      } else if (pc.connectionState === "closed") {
         onPeerLost(peerId);
       }
     };
 
     peers.set(peerId, entry);
+    tuneAll();
     return entry;
+  };
+
+  // Negotiate the path again on the connection that exists. Only the side that
+  // made the first offer does, or both would offer at once and neither be
+  // answered; the other side answers it like any offer.
+  const scheduleRetry = (peerId, entry) => {
+    if (!entry.offerer || entry.retryTimer) return;
+    const wait = RETRY_MS[Math.min(entry.retries, RETRY_MS.length - 1)];
+    entry.retryTimer = setTimeout(async () => {
+      entry.retryTimer = null;
+      if (peers.get(peerId) !== entry || entry.pc.connectionState === "connected") return;
+      entry.retries += 1;
+      log(`${peerId}: reconnecting, attempt ${entry.retries}`);
+      try {
+        const offer = await entry.pc.createOffer({ iceRestart: true });
+        await entry.pc.setLocalDescription(offer);
+        emit("offer", { to: peerId, offer });
+      } catch (err) {
+        log(`${peerId}: ⚠ could not renegotiate — ${err?.message ?? err}`);
+      }
+      if (peers.get(peerId) === entry) scheduleRetry(peerId, entry);
+    }, wait);
+  };
+
+  const forget = (peerId, entry) => {
+    clearTimeout(entry.retryTimer);
+    // Delete first: close() fires onconnectionstatechange, and the map lookup
+    // there is what stops it looping back into removal.
+    peers.delete(peerId);
+    entry.pc.close();
+  };
+
+  const encode = async (sender, encoding) => {
+    const params = sender?.getParameters?.();
+    if (!params?.encodings?.length) return; // not negotiated yet
+    Object.assign(params.encodings[0], encoding);
+    await sender.setParameters(params);
+  };
+
+  // One at a time per connection: parameters read before another change was
+  // applied are refused.
+  const tune = (peerId, entry) => {
+    entry.tuning = entry.tuning.then(async () => {
+      if (peers.get(peerId) !== entry) return;
+      try {
+        await encode(findSender(entry.pc, "audio"), AUDIO_ENCODING);
+        await encode(findSender(entry.pc, "video"), videoEncoding({
+          peers: peers.size, level: entry.governor.level(), screen: sharingScreen,
+        }));
+      } catch (err) {
+        log(`${peerId}: ⚠ could not set the encoding — ${err?.message ?? err}`);
+      }
+    });
+    return entry.tuning;
+  };
+
+  const tuneAll = () => Promise.all([...peers].map(([peerId, entry]) => tune(peerId, entry)));
+
+  const setWeak = () => {
+    const now = [...peers.values()].some((entry) => entry.governor.level() === LEVELS.OFF);
+    if (now !== weak) onWeak(weak = now);
+  };
+
+  // Their video, when nothing of it arrived in three samples running. Never a
+  // frame: they have no camera. Some, and then none: it was stopped — most often
+  // to save their voice — and a frozen face should not pretend otherwise.
+  const noticeStill = (peerId, entry, frames) => {
+    const wasStill = entry.still >= 3;
+    entry.still = frames > entry.framesReceived ? 0 : entry.still + 1;
+    entry.framesReceived = frames;
+    const isStill = entry.still >= 3;
+    if (isStill !== wasStill) {
+      onPeerState(peerId, { videoOff: isStill && frames === 0, videoPaused: isStill && frames > 0 });
+    }
+  };
+
+  const samplePeer = async (peerId, entry) => {
+    if (entry.pc.connectionState !== "connected") return;
+    try {
+      const sample = readStats(await entry.pc.getStats());
+      if (peers.get(peerId) !== entry) return;
+      noticeStill(peerId, entry, sample.framesReceived ?? 0);
+      const before = entry.governor.level();
+      const level = entry.governor.sample(sample);
+      if (level === before) return;
+      log(`${peerId}: video level ${before} → ${level}`);
+      await tune(peerId, entry);
+    } catch (err) {
+      log(`${peerId}: ⚠ could not read the connection's state — ${err?.message ?? err}`);
+    }
   };
 
   // Candidates start flowing the moment a description is set, so they routinely
@@ -139,19 +277,35 @@ export const createPeerMesh = ({ createConnection, emit, onStream, onPeerLost, l
     await flushPending(peerId, entry);
   };
 
-  // The sender that carries our video to one peer.
+  // The sender that carries our video (or audio) to one peer.
   //
   // Found through the transceiver rather than by `sender.track.kind`: after a
   // replaceTrack(null) the sender's track IS null, so that lookup stopped finding
   // it and the camera could never be put back. The transceiver's receiver keeps
   // a track of the right kind whatever is being sent. Receive-only transceivers
   // (we joined with no camera) send nothing, so they are not candidates.
-  const findVideoSender = (pc) => {
+  const findSender = (pc, kind) => {
     const transceiver = pc.getTransceivers?.().find((t) =>
       t.direction !== "recvonly" && t.direction !== "inactive" &&
-      (t.sender?.track?.kind === "video" || t.receiver?.track?.kind === "video"));
+      (t.sender?.track?.kind === kind || t.receiver?.track?.kind === kind));
     if (transceiver) return transceiver.sender;
-    return pc.getSenders?.().find((s) => s.track?.kind === "video") ?? null;
+    return pc.getSenders?.().find((s) => s.track?.kind === kind) ?? null;
+  };
+
+  // Answering: a place in the offer that we have no track for is answered
+  // "receive only", and could never carry anything of ours. Opened for sending,
+  // so someone with no camera can still share their screen.
+  const openSendingPlaces = (pc) => {
+    if (!localStream) return;
+    for (const transceiver of pc.getTransceivers?.() ?? []) {
+      if (transceiver.direction !== "recvonly") continue;
+      transceiver.direction = "sendrecv";
+      transceiver.sender.setStreams?.(localStream);
+      if (outgoingVideo && transceiver.receiver?.track?.kind === "video") {
+        transceiver.sender.replaceTrack(outgoingVideo)
+          .catch((err) => log(`⚠ could not send the shared screen — ${err?.message ?? err}`));
+      }
+    }
   };
 
   // Swap the video every peer is receiving, without renegotiating.
@@ -165,11 +319,12 @@ export const createPeerMesh = ({ createConnection, emit, onStream, onPeerLost, l
   // Returns the count so the caller can tell "nobody is connected yet" (in which
   // case the new track is remembered in outgoingVideo and attached to the next
   // peer that arrives) from "this did nothing".
-  const replaceVideoTrack = async (track) => {
+  const replaceVideoTrack = async (track, { screen = false } = {}) => {
     outgoingVideo = track;
+    sharingScreen = screen;
     let replaced = 0;
     for (const [peerId, entry] of peers) {
-      const sender = findVideoSender(entry.pc);
+      const sender = findSender(entry.pc, "video");
       // A peer with no video sender is one we joined with no camera at all — its
       // transceiver is recvonly, and there is nothing to replace.
       if (!sender) continue;
@@ -181,6 +336,7 @@ export const createPeerMesh = ({ createConnection, emit, onStream, onPeerLost, l
       }
     }
     log(`replaced the outgoing video track on ${replaced} peer(s)`);
+    await tuneAll();
     return replaced;
   };
 
@@ -191,7 +347,7 @@ export const createPeerMesh = ({ createConnection, emit, onStream, onPeerLost, l
     // We are an existing member and someone new arrived: we make the offer.
     // Only existing members are notified, so both sides never offer at once.
     offerTo: async (peerId) => {
-      const entry = ensurePeer(peerId);
+      const entry = ensurePeer(peerId, { offering: true });
       const offer = await entry.pc.createOffer();
       await entry.pc.setLocalDescription(offer);
       log(`${peerId}: offering`);
@@ -201,6 +357,7 @@ export const createPeerMesh = ({ createConnection, emit, onStream, onPeerLost, l
     acceptOffer: async (peerId, offer) => {
       const entry = ensurePeer(peerId);
       await acceptRemoteDescription(peerId, entry, offer);
+      openSendingPlaces(entry.pc);
       const answer = await entry.pc.createAnswer();
       await entry.pc.setLocalDescription(answer);
       emit("answer", { to: peerId, answer });
@@ -239,18 +396,21 @@ export const createPeerMesh = ({ createConnection, emit, onStream, onPeerLost, l
       const entry = peers.get(peerId);
       if (!entry) return;
       log(`${peerId}: removed`);
-      // Delete first: close() fires onconnectionstatechange, and the map lookup
-      // there is what stops it looping back into removal.
-      peers.delete(peerId);
-      entry.pc.close();
+      forget(peerId, entry);
+      setWeak();
+      tuneAll();
     },
 
     closeAll: () => {
       if (peers.size > 0) log(`closing all ${peers.size} peer(s)`);
-      for (const [peerId, entry] of [...peers]) {
-        peers.delete(peerId);
-        entry.pc.close();
-      }
+      for (const [peerId, entry] of [...peers]) forget(peerId, entry);
+      setWeak();
+    },
+
+    /** Look at every connection once and fit what it is sent. Called every second or two. */
+    sampleQuality: async () => {
+      await Promise.all([...peers].map(([peerId, entry]) => samplePeer(peerId, entry)));
+      setWeak();
     },
 
     peerCount: () => peers.size,

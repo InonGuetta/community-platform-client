@@ -1,4 +1,4 @@
-import { describe, test, expect } from "vitest";
+import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import { createPeerMesh } from "./peerMesh";
 
 // WebRTC cannot run here — there is no browser, no camera and no second peer.
@@ -36,15 +36,19 @@ const build = ({ withCamera = true } = {}) => {
   const received = [];
   const lost = [];
   const logged = [];
+  const states = [];
+  const weak = [];
   const mesh = createPeerMesh({
     createConnection: () => new FakePeerConnection(),
     emit: (event, payload) => emitted.push({ event, payload }),
     onStream: (id, stream) => received.push({ id, stream }),
     onPeerLost: (id) => lost.push(id),
+    onPeerState: (id, state) => states.push([id, state]),
+    onWeak: (value) => weak.push(value),
     log: (message) => logged.push(message),
   });
   if (withCamera) mesh.setLocalStream({ getTracks: () => [{ kind: "video" }, { kind: "audio" }] });
-  return { mesh, emitted, received, lost, logged, pcs: FakePeerConnection.instances };
+  return { mesh, emitted, received, lost, logged, states, weak, pcs: FakePeerConnection.instances };
 };
 
 // Did any line mention both the peer and the thing that happened to it?
@@ -179,12 +183,16 @@ describe("connection state", () => {
     expect(lost).toEqual([]);
   });
 
-  test("'failed' reports the peer as lost", async () => {
-    const { mesh, lost, pcs } = build();
+  // Whether they are in the room is the server's to say (USER_LEFT). It used to
+  // be decided here, and one network hiccup removed somebody for good.
+  test("'failed' keeps the peer, and says it is reconnecting", async () => {
+    const { mesh, lost, states, pcs } = build();
     await mesh.offerTo("p9");
     pcs[0].connectionState = "failed";
     pcs[0].onconnectionstatechange();
-    expect(lost).toEqual(["p9"]);
+    expect(lost).toEqual([]);
+    expect(states).toEqual([["p9", { reconnecting: true }]]);
+    mesh.closeAll();
   });
 });
 
@@ -315,5 +323,140 @@ describe("screen sharing", () => {
     mesh.setLocalStream({ getTracks: () => [camera] });
     await mesh.offerTo("peerB");
     expect(pcs[0].tracks).toEqual([camera]);
+  });
+});
+
+describe("repairing a lost connection", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  const lose = (pc, state = "disconnected") => { pc.connectionState = state; pc.onconnectionstatechange(); };
+  const offers = (emitted) => emitted.filter((e) => e.event === "offer").length;
+
+  test("the side that offered offers again, until it is back", async () => {
+    const { mesh, emitted, pcs } = build();
+    await mesh.offerTo("p");
+    const asked = vi.spyOn(pcs[0], "createOffer");
+    lose(pcs[0]);
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(asked).toHaveBeenCalledWith({ iceRestart: true });
+    expect(offers(emitted)).toBe(2);
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(offers(emitted)).toBe(3);
+
+    lose(pcs[0], "connected");
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(offers(emitted)).toBe(3);
+    expect(pcs).toHaveLength(1);
+  });
+
+  test("the side that answered waits: two offers at once would answer neither", async () => {
+    const { mesh, emitted, pcs } = build();
+    await mesh.acceptOffer("p", { type: "offer" });
+    lose(pcs[0], "failed");
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(offers(emitted)).toBe(0);
+  });
+
+  test("someone who left is not called again", async () => {
+    const { mesh, emitted, pcs } = build();
+    await mesh.offerTo("p");
+    lose(pcs[0]);
+    mesh.removePeer("p");
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(offers(emitted)).toBe(1);
+  });
+});
+
+describe("fitting what is sent", () => {
+  // A connected peer whose senders take parameters and whose stats are given.
+  const connect = (pc) => {
+    const sender = (kind) => ({
+      track: { kind }, encodings: [{}],
+      getParameters() { return { encodings: this.encodings.map((e) => ({ ...e })) }; },
+      async setParameters(p) { this.encodings = p.encodings; },
+    });
+    const audio = sender("audio");
+    const video = sender("video");
+    pc.getTransceivers = () => [audio, video].map((s) => ({ direction: "sendrecv", sender: s, receiver: { track: s.track } }));
+    pc.stats = { loss: 0, kbps: 2000, frames: 0 };
+    pc.getStats = async () => new Map([
+      ["l", { type: "remote-inbound-rtp", fractionLost: pc.stats.loss }],
+      ["p", { type: "candidate-pair", nominated: true, availableOutgoingBitrate: pc.stats.kbps * 1000 }],
+      ["v", { type: "inbound-rtp", kind: "video", framesReceived: pc.stats.frames }],
+    ]);
+    pc.connectionState = "connected";
+    pc.onconnectionstatechange();
+    return { audio: () => audio.encodings[0], video: () => video.encodings[0] };
+  };
+  const settle = () => new Promise((resolve) => { setTimeout(resolve, 0); });
+
+  test("the voice is ahead of the video, and the video shrinks as people come in", async () => {
+    const { mesh, pcs } = build();
+    await mesh.offerTo("a");
+    const a = connect(pcs[0]);
+    await settle();
+    expect(a.audio().priority).toBe("high");
+    expect(a.video().priority).toBe("low");
+    const alone = a.video().maxBitrate;
+    for (const id of ["b", "c", "d", "e"]) await mesh.offerTo(id);
+    await settle();
+    expect(a.video().maxBitrate).toBeLessThan(alone);
+    mesh.closeAll();
+  });
+
+  test("a collapsed line stops the video to that one person, never the voice", async () => {
+    const { mesh, weak, pcs } = build();
+    await mesh.offerTo("a");
+    await mesh.offerTo("b");
+    const [a, b] = pcs.map(connect);
+    await mesh.sampleQuality();
+    pcs[0].stats.kbps = 60;
+    await mesh.sampleQuality();
+    expect(a.video().active).toBe(false);
+    expect(a.audio().active).not.toBe(false);
+    expect(b.video().active).toBe(true);
+    expect(weak).toEqual([true]);
+    mesh.removePeer("a");
+    expect(weak).toEqual([true, false]);
+    mesh.closeAll();
+  });
+
+  test("their video is said to be paused when it stops, and absent when it never came", async () => {
+    const { mesh, states, pcs } = build();
+    await mesh.offerTo("camera");
+    await mesh.offerTo("none");
+    pcs.forEach(connect);
+    states.length = 0;
+    pcs[0].stats.frames = 100;
+    for (let i = 0; i < 4; i++) await mesh.sampleQuality();
+    expect(states).toContainEqual(["camera", { videoOff: false, videoPaused: true }]);
+    expect(states).toContainEqual(["none", { videoOff: true, videoPaused: false }]);
+    pcs[0].stats.frames = 130;
+    await mesh.sampleQuality();
+    expect(states.at(-1)).toEqual(["camera", { videoOff: false, videoPaused: false }]);
+    mesh.closeAll();
+  });
+});
+
+describe("someone with a microphone and no camera", () => {
+  const voiceOnly = { getTracks: () => [{ kind: "audio" }] };
+
+  test("offers a place for video too, or nobody's would reach them", async () => {
+    const { mesh, pcs } = build({ withCamera: false });
+    mesh.setLocalStream(voiceOnly);
+    await mesh.offerTo("p");
+    expect(pcs[0].transceivers).toEqual([{ kind: "video", direction: "sendrecv", streams: [voiceOnly] }]);
+  });
+
+  test("answering, opens the offer's place for video so a screen can be shared", async () => {
+    const { mesh, pcs } = build({ withCamera: false });
+    mesh.setLocalStream(voiceOnly);
+    await mesh.addCandidate("p", {}); // creates the connection, before the offer
+    const video = { direction: "recvonly", receiver: { track: { kind: "video" } }, sender: { setStreams: vi.fn() } };
+    pcs[0].getTransceivers = () => [video];
+    await mesh.acceptOffer("p", { type: "offer" });
+    expect(video.direction).toBe("sendrecv");
+    expect(video.sender.setStreams).toHaveBeenCalledWith(voiceOnly);
   });
 });

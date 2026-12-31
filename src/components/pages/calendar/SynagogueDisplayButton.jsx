@@ -1,3 +1,4 @@
+import SynagogueOutlinedIcon from "@mui/icons-material/SynagogueOutlined";
 import TvRoundedIcon from "@mui/icons-material/TvRounded";
 import Button from "@mui/material/Button";
 import ListItemIcon from "@mui/material/ListItemIcon";
@@ -28,7 +29,7 @@ const SynagogueDisplayButton = ({ onChoose }) => {
     <>
       <Button
         variant="outlined"
-        startIcon={<TvRoundedIcon />}
+        startIcon={<SynagogueOutlinedIcon />}
         onClick={(e) => setAnchor(e.currentTarget)}
         aria-haspopup="menu"
         aria-expanded={Boolean(anchor)}

@@ -8,6 +8,9 @@ const AUDIO = { echoCancellation: true, noiseSuppression: true, autoGainControl:
 // "ideal", never "exact": a camera that cannot do it gives what it has.
 const VIDEO = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 24, max: 30 } };
 
+/** A listener's microphone, for their turn to speak in a lecture (PRD LIVE-9). */
+export const openMicrophone = async (devices) => (await devices.getUserMedia({ audio: AUDIO })).getAudioTracks()[0];
+
 /**
  * @param {MediaDevices} devices
  * @returns {Promise<{ stream: MediaStream | null, missing: "video" | "audio" | null, error: any }>}

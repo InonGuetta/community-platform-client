@@ -6,6 +6,7 @@ import VideoRoom from "../../features/VideoRoom/VideoRoom";
 import { useSessionRoomController } from "./useSessionRoomController";
 import { useTranslation } from "react-i18next";
 import { viewportBelowHeader } from "../../layout/shellGeometry";
+import { sessionTypes } from "../../../utilities/constant";
 
 // The room, reached by session ID rather than by room token.
 //
@@ -59,6 +60,7 @@ const SessionRoom = () => {
         roomToken={entry.roomToken}
         sessionId={entry.session?.id ?? null}
         isHost={isHost}
+        lecture={entry.session?.session_type === sessionTypes.webinar}
         onEnd={handleEnd}
       />
     </Box>

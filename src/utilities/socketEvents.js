@@ -22,6 +22,10 @@ export const SOCKET_EVENTS = {
   RECORDING_STOPPED: "recording-stopped",
   RECORDING_CONSENT: "recording-consent",
 
+  // A lecture's raised hands and the floor (PRD LIVE-9) — see the server's copy.
+  RAISE_HAND: "raise-hand",
+  GIVE_FLOOR: "give-floor",
+
   // Server → client
   USER_JOINED: "user-joined",
   USER_LEFT: "user-left",
@@ -32,6 +36,7 @@ export const SOCKET_EVENTS = {
   JOIN_ERROR: "join-error",
   SESSION_ERROR: "session-error",
   RECORDING_STATE: "recording-state",
+  STAGE_STATE: "stage-state",
 
   // WebRTC signalling, relayed in both directions
   OFFER: "offer",

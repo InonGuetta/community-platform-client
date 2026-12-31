@@ -1,4 +1,6 @@
-import { AUDIO_ENCODING, LEVELS, createGovernor, readStats, videoEncoding } from "./mediaQuality";
+import {
+  AUDIO_ENCODING, LEVELS, createGovernor, createUploadBudget, isStruggling, lectureEncoding, readStats, videoEncoding,
+} from "./mediaQuality";
 
 // The peer-to-peer bookkeeping for a room, deliberately free of React and of
 // the browser's WebRTC globals: the connection factory and the signalling
@@ -36,6 +38,12 @@ export const createPeerMesh = ({
   // Whether our own line is too weak to send video to somebody
   onWeak = () => {},
   log = () => {},
+  // One sends and the others listen (PRD LIVE-9), rather than all to all
+  lecture = false,
+  // (peerId, channel) — in a lecture, a data channel for the page being shared
+  onChannel = () => {},
+  // The codecs to offer for video, when not every one the browser has
+  videoCodecs = null,
 }) => {
   // socketId -> { pc, pending: RTCIceCandidate[], remoteReady: boolean,
   //               offerer: boolean, retries: number, retryTimer, governor,
@@ -48,17 +56,27 @@ export const createPeerMesh = ({
   // of a share is given the screen, not the presenter's face.
   let outgoingVideo;
   let sharingScreen = false;
+  // What each person is sent as our voice, when it is not the stream's own
+  // microphone: (peerId) => track, or null for the microphone after all.
+  let voiceTo = null;
   let weak = false;
+  const budget = lecture ? createUploadBudget() : null;
 
   const setLocalStream = (stream) => {
     localStream = stream;
     outgoingVideo = undefined;
     sharingScreen = false;
+    voiceTo = null;
   };
 
-  const attachLocalMedia = (pc, offering) => {
+  const voiceFor = (peerId) =>
+    voiceTo?.(peerId) ?? localStream?.getTracks().find((track) => track.kind === "audio") ?? null;
+
+  const attachLocalMedia = (peerId, pc, offering) => {
     if (localStream) {
-      const tracks = localStream.getTracks();
+      const voice = voiceFor(peerId);
+      const tracks = localStream.getTracks().filter((track) => track.kind !== "audio");
+      if (voice) tracks.unshift(voice);
       for (const track of tracks) {
         if (track.kind === "video" && outgoingVideo !== undefined) {
           // A sender with no track still needs a SENDING transceiver, or a later
@@ -103,9 +121,17 @@ export const createPeerMesh = ({
     const pc = createConnection();
     const entry = {
       pc, pending: [], remoteReady: false, offerer: offering, retries: 0, retryTimer: null,
-      governor: createGovernor(), tuning: Promise.resolve(), framesReceived: 0, still: 0,
+      governor: createGovernor(), tuning: Promise.resolve(), tuned: null, struggling: false, framesReceived: 0, still: 0,
     };
-    attachLocalMedia(pc, offering);
+    attachLocalMedia(peerId, pc, offering);
+    if (offering && videoCodecs) {
+      for (const transceiver of pc.getTransceivers?.() ?? []) {
+        if (transceiver.receiver?.track?.kind === "video") transceiver.setCodecPreferences?.(videoCodecs);
+      }
+    }
+    // There from the first offer: opened later, it would need another one.
+    if (lecture && offering) onChannel(peerId, pc.createDataChannel("page"));
+    else if (lecture) pc.ondatachannel = ({ channel }) => onChannel(peerId, channel);
 
     pc.ontrack = (event) => {
       // A track can arrive with no stream attached to it. ParticipantGrid skips
@@ -137,7 +163,7 @@ export const createPeerMesh = ({
         clearTimeout(entry.retryTimer);
         entry.retryTimer = null;
         entry.retries = 0;
-        onPeerState(peerId, { reconnecting: false });
+        onPeerState(peerId, { connected: true, reconnecting: false });
         tune(peerId, entry);
       } else if (["disconnected", "failed"].includes(pc.connectionState)) {
         // The tile stays: whether they are in the room is the server's to say
@@ -186,21 +212,25 @@ export const createPeerMesh = ({
 
   const encode = async (sender, encoding) => {
     const params = sender?.getParameters?.();
-    if (!params?.encodings?.length) return; // not negotiated yet
+    if (!params?.encodings?.length) return false; // not negotiated yet
     Object.assign(params.encodings[0], encoding);
     await sender.setParameters(params);
+    return true;
   };
 
   // One at a time per connection: parameters read before another change was
-  // applied are refused.
+  // applied are refused. Nothing is set twice — in a lecture everyone's share
+  // is worked out again whenever one person comes or goes.
   const tune = (peerId, entry) => {
     entry.tuning = entry.tuning.then(async () => {
       if (peers.get(peerId) !== entry) return;
+      const room = { peers: peers.size, level: entry.governor.level(), screen: sharingScreen };
+      const video = budget ? lectureEncoding({ ...room, total: budget.total() }) : videoEncoding(room);
+      const wanted = JSON.stringify(video);
+      if (entry.tuned === wanted) return;
       try {
-        await encode(findSender(entry.pc, "audio"), AUDIO_ENCODING);
-        await encode(findSender(entry.pc, "video"), videoEncoding({
-          peers: peers.size, level: entry.governor.level(), screen: sharingScreen,
-        }));
+        const voiceSet = await encode(findSender(entry.pc, "audio"), AUDIO_ENCODING);
+        if (await encode(findSender(entry.pc, "video"), video) && voiceSet) entry.tuned = wanted;
       } catch (err) {
         log(`${peerId}: ⚠ could not set the encoding — ${err?.message ?? err}`);
       }
@@ -210,8 +240,11 @@ export const createPeerMesh = ({
 
   const tuneAll = () => Promise.all([...peers].map(([peerId, entry]) => tune(peerId, entry)));
 
+  // One listener whose picture had to stop is that listener's line. To say it
+  // is the lecturer's own takes several.
   const setWeak = () => {
-    const now = [...peers.values()].some((entry) => entry.governor.level() === LEVELS.OFF);
+    const off = [...peers.values()].filter((entry) => entry.governor.level() === LEVELS.OFF).length;
+    const now = outgoingVideo !== null && off > (lecture ? peers.size * 0.2 : 0);
     if (now !== weak) onWeak(weak = now);
   };
 
@@ -234,8 +267,10 @@ export const createPeerMesh = ({
       const sample = readStats(await entry.pc.getStats());
       if (peers.get(peerId) !== entry) return;
       noticeStill(peerId, entry, sample.framesReceived ?? 0);
+      if (outgoingVideo === null) return; // no picture to fit to the line
       const before = entry.governor.level();
       const level = entry.governor.sample(sample);
+      if (budget) entry.struggling = isStruggling(sample, { level, share: budget.total() / peers.size });
       if (level === before) return;
       log(`${peerId}: video level ${before} → ${level}`);
       await tune(peerId, entry);
@@ -308,6 +343,23 @@ export const createPeerMesh = ({
     }
   };
 
+  // The voice each person is sent, changed on the connections there are — the
+  // way replaceVideoTrack changes the picture. With no argument: the stream's
+  // own microphone, which may have been added to it or taken out just now.
+  const sendVoice = async (pick = null) => {
+    voiceTo = pick;
+    await Promise.all([...peers].map(async ([peerId, entry]) => {
+      const sender = findSender(entry.pc, "audio");
+      const voice = voiceFor(peerId);
+      if (!sender || sender.track === voice) return;
+      try {
+        await sender.replaceTrack(voice);
+      } catch (err) {
+        log(`${peerId}: ⚠ could not change the voice — ${err?.message ?? err}`);
+      }
+    }));
+  };
+
   // Swap the video every peer is receiving, without renegotiating.
   //
   // RTCRtpSender.replaceTrack is what makes screen sharing a button rather than a
@@ -320,6 +372,9 @@ export const createPeerMesh = ({
   // case the new track is remembered in outgoingVideo and attached to the next
   // peer that arrives) from "this did nothing".
   const replaceVideoTrack = async (track, { screen = false } = {}) => {
+    // The lines were not measured while no picture was sent, and what was known
+    // of them before is no longer true.
+    if (outgoingVideo === null && track) for (const entry of peers.values()) entry.governor = createGovernor();
     outgoingVideo = track;
     sharingScreen = screen;
     let replaced = 0;
@@ -343,6 +398,7 @@ export const createPeerMesh = ({
   return {
     setLocalStream,
     replaceVideoTrack,
+    sendVoice,
 
     // We are an existing member and someone new arrived: we make the offer.
     // Only existing members are notified, so both sides never offer at once.
@@ -411,6 +467,14 @@ export const createPeerMesh = ({
     sampleQuality: async () => {
       await Promise.all([...peers].map(([peerId, entry]) => samplePeer(peerId, entry)));
       setWeak();
+      if (!budget || outgoingVideo === null) return;
+      const before = budget.total();
+      const connected = [...peers.values()].filter((entry) => entry.pc.connectionState === "connected");
+      const struggling = connected.filter((entry) => entry.struggling).length;
+      const total = budget.sample({ peers: connected.length, struggling });
+      if (total === before) return;
+      log(`video to everyone ${before} → ${total} (${struggling} of ${connected.length} struggling)`);
+      await tuneAll();
     },
 
     peerCount: () => peers.size,

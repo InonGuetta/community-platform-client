@@ -13,6 +13,8 @@ const AUDIO_PRESET = { maxBitrate: 32_000, priority: "high" };
 const CAMERA_ENCODING = { maxBitrate: 1_500_000, maxFramerate: 24, priority: "low" };
 const SCREEN_ENCODING = { maxBitrate: 2_500_000, maxFramerate: 10, priority: "low" };
 
+const PERMISSION_WAIT_MS = 8000;
+
 /**
  * @param {object} args
  * @param {any} args.livekit       the livekit-client module
@@ -37,6 +39,7 @@ export const createSfuRoom = ({ livekit, onPeer, onPeerLost, onWeak, onLost, log
 
   let closed = false;
   let screenTrack = null;
+  let voiceTrack = null;
   // identity → { track, stream }: the voice as a stream of its own, for the
   // recorder. Rebuilt only when the track changes — a new stream there means a
   // new source in the mix.
@@ -57,9 +60,13 @@ export const createSfuRoom = ({ livekit, onPeer, onPeerLost, onWeak, onLost, log
     const screen = participant.getTrackPublication(Source.ScreenShare);
     const camera = participant.getTrackPublication(Source.Camera);
     const shown = screen?.track ? screen : camera;
+    // adaptiveStream stops only what a tile has drawn: a camera that was never
+    // drawn, because a page is shown in its place, would go on arriving whole.
+    if (camera && camera.isDesired === Boolean(screen?.track)) camera.setSubscribed(!screen?.track);
     const video = shown?.track && !shown.isMuted ? shown.track : null;
     onPeer(participant.identity, {
       label: participant.name || null,
+      connected: true,
       stream: voiceOf(participant.identity, audio),
       audioTrack: audio,
       videoTrack: video,
@@ -76,7 +83,8 @@ export const createSfuRoom = ({ livekit, onPeer, onPeerLost, onWeak, onLost, log
       if (!closed) onPeerLost(participant.identity);
     })
     .on(RoomEvent.TrackSubscribed, (_track, _publication, participant) => report(participant))
-    .on(RoomEvent.TrackUnsubscribed, (_track, _publication, participant) => report(participant))
+    // Not TrackUnsubscribed: that one comes while the track is still in its place.
+    .on(RoomEvent.TrackUnpublished, (_publication, participant) => report(participant))
     .on(RoomEvent.TrackMuted, (_publication, participant) => report(participant))
     .on(RoomEvent.TrackUnmuted, (_publication, participant) => report(participant))
     .on(RoomEvent.TrackStreamStateChanged, (_publication, _state, participant) => report(participant))
@@ -105,6 +113,20 @@ export const createSfuRoom = ({ livekit, onPeer, onPeerLost, onWeak, onLost, log
 
   const publishScreen = (track) => publish(track, Source.ScreenShare);
 
+  // Our server lets a listener speak before it tells the room so; this is for
+  // the news of it arriving here by the other road, the media server's.
+  const allowedToSpeak = () => new Promise((resolve) => {
+    if (room.localParticipant.permissions?.canPublish) return resolve(true);
+    const answer = (allowed) => {
+      clearTimeout(giveUp);
+      room.off(RoomEvent.ParticipantPermissionsChanged, onChange);
+      resolve(allowed);
+    };
+    const onChange = () => { if (room.localParticipant.permissions?.canPublish) answer(true); };
+    const giveUp = setTimeout(() => answer(false), PERMISSION_WAIT_MS);
+    room.on(RoomEvent.ParticipantPermissionsChanged, onChange);
+  });
+
   return {
     /** Connect, then send what there is — the voice first. */
     connect: async ({ url, token, stream, screen = null }) => {
@@ -112,7 +134,10 @@ export const createSfuRoom = ({ livekit, onPeer, onPeerLost, onWeak, onLost, log
       if (closed) return;
       log(`connected with ${room.remoteParticipants.size} other(s)`);
       for (const participant of room.remoteParticipants.values()) report(participant);
-      for (const track of stream?.getAudioTracks() ?? []) await publish(track, Source.Microphone);
+      for (const track of stream?.getAudioTracks() ?? []) {
+        voiceTrack = track;
+        await publish(track, Source.Microphone);
+      }
       if (screen) {
         screenTrack = screen;
         await publishScreen(screen);
@@ -124,6 +149,18 @@ export const createSfuRoom = ({ livekit, onPeer, onPeerLost, onWeak, onLost, log
     setMuted: async (kind, muted) => {
       const publication = room.localParticipant.getTrackPublication(kind === "audio" ? Source.Microphone : Source.Camera);
       await (muted ? publication?.mute() : publication?.unmute());
+    },
+
+    /** The microphone of a listener given the floor; null when their turn is over. */
+    setVoice: async (track) => {
+      const old = voiceTrack;
+      voiceTrack = track;
+      if (old) await room.localParticipant.unpublishTrack(old);
+      if (!track) return;
+      const allowed = await allowedToSpeak();
+      if (voiceTrack !== track) return; // their turn ended meanwhile
+      if (!allowed) throw new Error("not allowed to publish");
+      await publish(track, Source.Microphone);
     },
 
     /** Same call as the mesh's. The camera stays published beside the screen. */

@@ -7,6 +7,10 @@ import { SAMPLE_MS } from "./mediaQuality";
 import { openDevices } from "./mediaCapture";
 import { describeMediaError, mediaDevicesUnavailable } from "./mediaErrors";
 import { toggleTrackKind, hasTrackKind } from "./mediaToggles";
+import { NO_STAGE, peopleToCall, placeOf, voicesToPassOn } from "./lecture";
+import { createVoiceRelay } from "./voiceRelay";
+import { createPageSender, showPages, watchPage } from "./sharedPage";
+import { useSpeakingTurn } from "./useSpeakingTurn";
 import { SOCKET_EVENTS, SOCKET_LIFECYCLE } from "../../../utilities/socketEvents";
 import { logger } from "../../../utilities/logger";
 import { selectUser } from "../../../store/selectors/authSelectors";
@@ -35,6 +39,12 @@ const ICE_SERVERS = (() => {
   }
 })();
 
+// Without the packets that repeat the picture in case some are lost. To fifty
+// people they were a quarter of the lecturer's upload, and a lost packet is
+// asked for again in a tenth of a second.
+const lectureVideoCodecs = () =>
+  RTCRtpReceiver.getCapabilities?.("video")?.codecs.filter((codec) => !/\/(red|ulpfec|flexfec)/i.test(codec.mimeType)) ?? null;
+
 // Between asking for a new admission after the media server was lost.
 const MEDIA_RETRY_MS = 3000;
 
@@ -48,7 +58,17 @@ const isFinalUploadError = (err) => [403, 404, 409].includes(err?.response?.stat
 
 const reportMediaFailure = (what) => (err) => logger.error(`[VideoRoom] ${what} failed:`, err?.message);
 
-export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
+/**
+ * @param {object} args
+ * @param {string} args.roomToken
+ * @param {() => void} args.onEnd
+ * @param {number | null} [args.sessionId]
+ * @param {boolean} [args.lecture]  only the host is seen and heard (PRD LIVE-9)
+ * @param {boolean} [args.isHost]
+ */
+export const useVideoRoom = ({ roomToken, onEnd, sessionId = null, lecture = false, isHost = false }) => {
+  // Someone who came to a lecture to listen: they join with nothing to send.
+  const listening = lecture && !isHost;
   // Who this is — the chat marks their own messages by it.
   const user = useSelector(selectUser);
   const [streams, setStreams] = useState([]);
@@ -70,6 +90,10 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
   const [hasCamera, setHasCamera] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [messages, setMessages] = useState([]);
+  // A lecture's stage, as the server says it, and everyone in the room:
+  // listeners are not connected to each other, so no stream speaks for them.
+  const [stage, setStage] = useState(NO_STAGE);
+  const [people, setPeople] = useState([]); // [{ id, name }]
   // Recording (PRD REC-1). `recording` is what the server says about the room
   // — who is recorded, who declined; the rest is this browser's own recorder,
   // which only the host has.
@@ -91,6 +115,10 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
   // receiving a track that has ended — a frozen last frame rather than a face.
   const cameraTrackRef = useRef(null);
   const screenTrackRef = useRef(null);
+  // A lecturer's only: passing the speakers' voices on, and sharing a page.
+  const relayRef = useRef(null);
+  const pagesRef = useRef(null);
+  const stopWatchingRef = useRef(null);
 
   // Held in a ref and read at call time, so the room's lifecycle does not
   // depend on the parent memoising this. It used to sit in the effect's
@@ -121,6 +149,8 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
     setNetworkWeak(false);
     setServerLost(false);
     setRecording(NOT_RECORDING);
+    setStage(NO_STAGE);
+    setPeople([]);
 
     let cancelled = false;
     const socket = io("/", { path: "/socket.io", autoConnect: false });
@@ -135,10 +165,23 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
     const dropStream = (id) => setStreams((prev) => prev.filter((s) => s.id !== id));
     const dropRemoteStreams = () => setStreams((prev) => prev.filter((s) => s.id === "local"));
 
-    // socket id → display name, as the server says it.
+    // socket id → display name, as the server says it. In a lecture this is
+    // everyone in the room.
     const names = new Map();
+    let hosts = [];
+    // How this room's media travels. The server says it before anything else.
+    let throughServer = false;
 
+    const pages = lecture && !listening ? createPageSender() : null;
+    pagesRef.current = pages;
     const mesh = createPeerMesh({
+      lecture,
+      onChannel: (peerId, channel) => {
+        pages?.add(channel);
+        // Only a lecturer's page is anybody's to draw.
+        if (hosts.includes(peerId)) showPages(channel, (page) => patchStream(peerId, { page }), reportMediaFailure("shared page"));
+      },
+      videoCodecs: lecture ? lectureVideoCodecs() : null,
       createConnection: () => new RTCPeerConnection({ iceServers: ICE_SERVERS }),
       emit: (event, payload) => {
         // Names and peer ids only, never the SDP or the candidate itself: they
@@ -241,6 +284,9 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
         mesh.closeAll();
         closeSfu();
         dropRemoteStreams();
+        names.clear();
+        hosts = [];
+        setStage(NO_STAGE);
       }
       logger.info(`[socket] connected as ${socket.id}`);
       setMySocketId(socket.id);
@@ -278,16 +324,36 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
     const onPageHide = () => socket.disconnect();
     window.addEventListener("pagehide", onPageHide);
 
-    // How this room's media travels. The server says it before anything else.
-    let throughServer = false;
     on(SOCKET_EVENTS.MEDIA_ACCESS, (access) => {
       throughServer = access?.mode === "sfu";
       if (throughServer) enterSfu(access);
     });
 
+    // A lecture: whoever is new, or the lecturer who has just come, is told who
+    // is there; the rest hear of each arrival. Either way the lecturer calls
+    // whoever they are not connected to yet.
+    const updatePeople = () => {
+      if (!lecture) return;
+      setPeople([...names].map(([id, name]) => ({ id, name })));
+      if (throughServer) return;
+      for (const id of peopleToCall({ me: socket.id, hosts, people: [...names.keys()] })) {
+        if (!mesh.hasPeer(id)) mesh.offerTo(id).catch(guard("offer"));
+      }
+    };
+    on(SOCKET_EVENTS.STAGE_STATE, ({ people: there, ...state }) => {
+      if (there) {
+        names.clear();
+        for (const { socketId, displayName } of there) names.set(socketId, displayName);
+      }
+      hosts = state.hosts;
+      setStage(state);
+      updatePeople();
+    });
+
     on(SOCKET_EVENTS.USER_JOINED, ({ socketId, displayName }) => {
       names.set(socketId, displayName);
-      if (!throughServer) mesh.offerTo(socketId).catch(guard("offer"));
+      if (lecture) updatePeople();
+      else if (!throughServer) mesh.offerTo(socketId).catch(guard("offer"));
     });
     on(SOCKET_EVENTS.OFFER, ({ from, displayName, offer }) => {
       names.set(from, displayName);
@@ -300,6 +366,7 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
       names.delete(socketId);
       dropStream(socketId);
       mesh.removePeer(socketId);
+      updatePeople();
     });
 
     // The sender's own message comes back from the server too, so everyone —
@@ -334,7 +401,9 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
     // Media first, then connect: an offer must not arrive before we know
     // whether there are local tracks to attach to the connection.
     const start = async () => {
-      if (mediaDevicesUnavailable()) {
+      if (listening) {
+        // Nobody is asked for a camera and a microphone they came without.
+      } else if (mediaDevicesUnavailable()) {
         if (!cancelled) setMediaError(describeMediaError(null, { secureContext: window.isSecureContext }));
       } else {
         const { stream, missing, error } = await openDevices(navigator.mediaDevices);
@@ -360,8 +429,11 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
       // An empty stream when there is no device: it still names us to the others,
       // who then see a person with no camera rather than nobody.
       const local = localStreamRef.current ?? new MediaStream();
+      localStreamRef.current = local;
       mesh.setLocalStream(local);
-      upsertStream("local", { stream: local, label: i18n.t("sessions:room.me"), videoOff: !hasTrackKind(local, "video") });
+      // No picture of theirs, ever: nothing to fit to their line, or to say is too weak for it.
+      if (listening) mesh.replaceVideoTrack(null);
+      if (!listening) upsertStream("local", { stream: local, label: i18n.t("sessions:room.me"), videoOff: !hasTrackKind(local, "video") });
       if (!cancelled) socket.connect();
     };
     start();
@@ -384,6 +456,11 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
       }
       mesh.closeAll();
       closeSfu();
+      relayRef.current?.close();
+      relayRef.current = null;
+      stopWatchingRef.current?.();
+      stopWatchingRef.current = null;
+      pagesRef.current = null;
       localStreamRef.current?.getTracks().forEach((track) => track.stop());
       // Stopped separately: a screen capture is not part of localStream, and
       // leaving it running keeps the browser's "sharing your screen" banner up
@@ -397,7 +474,41 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
       socket.removeAllListeners();
       socket.disconnect();
     };
-  }, [roomToken]);
+  }, [roomToken, lecture, listening]);
+
+  // ── A lecture (PRD LIVE-9) ────────────────────────────────────────────────
+
+  const place = placeOf(stage, mySocketId);
+
+  // With no media server, whoever has the floor is heard only by the lecturer
+  // who gave it, whose browser passes the voice on to the others.
+  useEffect(() => {
+    if (!lecture || !isHost || !meshRef.current || sfuRef.current) return;
+    const speaking = voicesToPassOn(stage, mySocketId);
+    const voices = streams.filter((s) => s.stream && speaking.includes(s.id)).map(({ id, stream }) => ({ id, stream }));
+    if (voices.length === 0 && !relayRef.current) return;
+    relayRef.current ??= createVoiceRelay();
+    const relay = relayRef.current;
+    relay.sync(localStreamRef.current, voices);
+    // The same lecturer's other device hears the speakers for itself.
+    meshRef.current.sendVoice(voices.length === 0 ? null : (id) => (stage.hosts.includes(id) ? null : relay.trackFor(id)));
+  }, [lecture, isHost, stage, streams, mySocketId]);
+
+  const sendVoice = useCallback(
+    (track) => (sfuRef.current ? sfuRef.current.setVoice(track) : meshRef.current?.sendVoice()),
+    [],
+  );
+  const onMicrophone = useCallback((open) => {
+    setHasMic(open);
+    setMicOn(true);
+  }, []);
+  const turn = useSpeakingTurn({
+    place, socketRef, localStreamRef, sendVoice, onMicrophone, onProblem: setMediaError,
+  });
+
+  const giveFloor = useCallback((socketId, allowed) => {
+    socketRef.current?.emit(SOCKET_EVENTS.GIVE_FLOOR, { socketId, allowed });
+  }, []);
 
   // ── In-room controls ──────────────────────────────────────────────────────
   //
@@ -434,6 +545,9 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
   const stopSharing = useCallback(async () => {
     screenTrackRef.current?.stop();
     screenTrackRef.current = null;
+    stopWatchingRef.current?.();
+    stopWatchingRef.current = null;
+    pagesRef.current?.clear();
     // Back to the camera on every peer. If there was never a camera — the user
     // joined with none — this replaces with null, which is a valid sender state
     // meaning "sending nothing".
@@ -461,7 +575,15 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
       // last frame.
       track.addEventListener("ended", () => { stopSharing(); });
 
-      await (sfuRef.current ?? meshRef.current)?.replaceVideoTrack(track, { screen: true });
+      if (pagesRef.current && !sfuRef.current) {
+        // To everyone in a lecture over this one line: as pictures, with the
+        // camera at rest meanwhile.
+        await meshRef.current?.replaceVideoTrack(null);
+        const { audience, show } = pagesRef.current;
+        stopWatchingRef.current = watchPage({ track, audience, onChange: show, onProblem: reportMediaFailure("shared page") });
+      } else {
+        await (sfuRef.current ?? meshRef.current)?.replaceVideoTrack(track, { screen: true });
+      }
       upsertLocalPreview(display, { screen: true });
       setSharing(true);
     } catch (err) {
@@ -484,12 +606,14 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
 
   // The mix follows the room: the host's own microphone, and every peer the
   // server lists as having said yes — nobody else, and nobody before they do.
+  // In a lecture, only while they have the floor.
   useEffect(() => {
     const rec = recorderRef.current;
     if (!rec) return;
-    const peers = streams.filter((s) => s.id !== "local" && recording.consented.includes(s.id));
+    const heard = (id) => !lecture || ["host", "speaker"].includes(placeOf(stage, id));
+    const peers = streams.filter((s) => s.id !== "local" && recording.consented.includes(s.id) && heard(s.id));
     rec.mix.sync([{ id: "local", stream: localStreamRef.current }, ...peers.map((s) => ({ id: s.id, stream: s.stream }))]);
-  }, [streams, recording]);
+  }, [streams, recording, lecture, stage]);
 
   // Closing the tab mid-recording loses whatever has not been sent yet, so the
   // browser is asked to warn first.
@@ -585,6 +709,7 @@ export const useVideoRoom = ({ roomToken, onEnd, sessionId = null }) => {
     messages, sendMessage,
     recording, mySocketId, recorderStatus, pendingParts, recordNotice,
     startRecording, stopRecording, answerRecording, dismissRecordNotice,
+    listening, stage, people, place, turn, giveFloor,
     user,
   };
 };

@@ -49,7 +49,17 @@ const earliestScheduledAt = () => toLocalInput(new Date(Math.ceil((Date.now() + 
 // server holds the same bounds (sessionCapacity in lib/validate.js).
 const MIN_PARTICIPANTS = 2;
 const MAX_PARTICIPANTS = 500;
-const DEFAULT_PARTICIPANTS = 10;
+// What each type starts with. A lecture: the lecturer and fifty, which is what
+// one was measured with (PRD LIVE-9).
+const DEFAULT_PARTICIPANTS = { [sessionTypes.oneOnOne]: MIN_PARTICIPANTS, [sessionTypes.group]: 10, [sessionTypes.webinar]: 51 };
+
+// A number the host chose is theirs, and stays when the type changes — except
+// for a one-on-one, which has only the one.
+const withType = (form, sessionType) => {
+  const chosen = form.maxParticipants !== DEFAULT_PARTICIPANTS[form.sessionType];
+  const maxParticipants = chosen && sessionType !== sessionTypes.oneOnOne ? form.maxParticipants : DEFAULT_PARTICIPANTS[sessionType];
+  return { ...form, sessionType, maxParticipants };
+};
 
 // A session's card: its title, its badges, and what can be done with it.
 // What goes to the server: the choice "now / later" is the dialog's own.
@@ -59,8 +69,8 @@ const createPayload = ({ when, courseId, ...rest }) => ({ ...rest, courseId: cou
 
 const EMPTY_FORM = {
   title: "",
-  sessionType: "group",
-  maxParticipants: DEFAULT_PARTICIPANTS,
+  sessionType: sessionTypes.group,
+  maxParticipants: DEFAULT_PARTICIPANTS[sessionTypes.group],
   // "now" starts it at once (no time is sent); "later" shows the date field
   // and sends what is in it (UI_UX_FIXES 4.1).
   when: "now",
@@ -205,8 +215,15 @@ const SessionsPage = () => {
         <DialogContent>
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
             <TextField label={t("create.name")} placeholder={t("create.namePlaceholder", { name: t("untitled") })} value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} fullWidth />
-            <TextField label={t("create.type")} value={form.sessionType} onChange={(e) => setForm((p) => ({ ...p, sessionType: e.target.value, maxParticipants: e.target.value === sessionTypes.oneOnOne ? MIN_PARTICIPANTS : p.sessionType === sessionTypes.oneOnOne ? DEFAULT_PARTICIPANTS : p.maxParticipants }))} select fullWidth>
-              {Object.values(sessionTypes).map((t) => <MenuItem key={t} value={t}>{sessionTypeLabels[t] || t}</MenuItem>)}
+            <TextField
+              label={t("create.type")}
+              value={form.sessionType}
+              onChange={(e) => setForm((p) => withType(p, e.target.value))}
+              select
+              fullWidth
+              helperText={t(`create.typeHelp.${form.sessionType}`)}
+            >
+              {Object.values(sessionTypes).map((type) => <MenuItem key={type} value={type}>{sessionTypeLabels[type] || type}</MenuItem>)}
             </TextField>
             <NumberField
               label={t("create.maxParticipants")}
@@ -214,7 +231,7 @@ const SessionsPage = () => {
               onChange={(n) => setForm((p) => ({ ...p, maxParticipants: n }))}
               min={MIN_PARTICIPANTS}
               max={MAX_PARTICIPANTS}
-              defaultValue={DEFAULT_PARTICIPANTS}
+              defaultValue={DEFAULT_PARTICIPANTS[form.sessionType]}
               disabled={form.sessionType === sessionTypes.oneOnOne}
               fullWidth
             />

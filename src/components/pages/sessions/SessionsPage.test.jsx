@@ -68,3 +68,25 @@ it("asks nothing of a host with no course", async () => {
   await waitFor(() => expect(dialog.getByRole("button", { name: "יצירה והתחלה" })).toBeEnabled());
   expect(dialog.queryByLabelText(/מי יקבל התראה/)).toBeNull();
 });
+
+// PRD LIVE-9: the type decides who is seen and heard, so the dialog says so.
+it("explains the type, and starts it with a number that suits it", async () => {
+  const user = userEvent.setup();
+  const dialog = await openDialog(user, []);
+  const choose = async (type) => {
+    await user.click(dialog.getByLabelText("סוג"));
+    await user.click(await screen.findByRole("option", { name: type }));
+  };
+  const number = dialog.getByLabelText(/מספר משתתפים/);
+  expect(number).toHaveValue(10);
+  await choose("וובינר");
+  expect(dialog.getByText(/מי שרוצה לדבר מרים יד/)).toBeInTheDocument();
+  expect(number).toHaveValue(51);
+  await user.clear(number);
+  await user.type(number, "30");
+  await user.tab();
+  await choose("קבוצה");
+  expect(number).toHaveValue(30); // the host's own number
+  await user.click(dialog.getByRole("button", { name: "יצירה והתחלה" }));
+  await waitFor(() => expect(sessionsApi.create).toHaveBeenCalledWith(expect.objectContaining({ sessionType: "group", maxParticipants: 30 })));
+});

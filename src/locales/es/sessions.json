@@ -26,7 +26,12 @@
     "now": "Ahora",
     "later": "Más adelante",
     "choose": "Elige",
-    "allStudents": "Todos mis alumnos"
+    "allStudents": "Todos mis alumnos",
+    "typeHelp": {
+      "1on1": "Una conversación entre dos personas.",
+      "group": "Todos ven y oyen a todos. Adecuado para un grupo pequeño.",
+      "webinar": "Solo se ve y se oye al profesor, y quien quiera hablar levanta la mano. Adecuado para una clase con muchos participantes."
+    }
   },
   "notices": {
     "cannotJoin": "No es posible unirse a la sesión",
@@ -57,7 +62,35 @@
     "chat": "Chat",
     "me": "Yo",
     "noScreenShare": "Este navegador no admite compartir pantalla.",
-    "cannotShare": "No se puede compartir la pantalla."
+    "cannotShare": "No se puede compartir la pantalla.",
+    "enableSound": "Activar el sonido"
+  },
+  "lecture": {
+    "waiting": "Esperando al profesor",
+    "waitingText": "La clase aparecerá aquí cuando llegue el profesor.",
+    "cannotReach": "No hemos podido conectar con el profesor. Ocurre en algunas redes, por ejemplo con datos móviles o en una red filtrada. Seguimos intentándolo, y también puedes cambiar de red.",
+    "raiseHand": "Levantar la mano",
+    "lowerHand": "Bajar la mano",
+    "floorTitle": "Tienes la palabra",
+    "floorText": "Cuando abras el micrófono, todos te oirán.",
+    "openMic": "Abrir el micrófono",
+    "notNow": "Ahora no",
+    "finish": "He terminado de hablar",
+    "hand": "Mano levantada: {{name}}",
+    "moreHands_one": "y una más",
+    "moreHands_other": "y {{count}} más",
+    "allow": "Dar la palabra",
+    "endTurn": "Terminar su turno",
+    "sharedPage": "La página que comparte el profesor",
+    "floorFull": "No hay sitio para otra persona. Termina antes el turno de alguien.",
+    "people": "Participantes",
+    "lecturer": "Profesor",
+    "handUp": "Mano levantada",
+    "hasFloor": "Tiene la palabra",
+    "unreachable": "Sin conexión",
+    "micBlocked": "El acceso al micrófono está bloqueado. Para hablar, permítelo en el navegador.",
+    "micMissing": "No se encontró ningún micrófono.",
+    "micFailed": "No se puede abrir el micrófono."
   },
   "chat": {
     "title": "Chat",

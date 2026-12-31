@@ -9,8 +9,8 @@ afterAll(() => vi.unstubAllGlobals());
 
 const names = (list) => Object.fromEntries(list.map((name) => [name, name]));
 const RoomEvent = names([
-  "ParticipantConnected", "ParticipantDisconnected", "TrackSubscribed", "TrackUnsubscribed", "TrackMuted", "TrackUnmuted",
-  "TrackStreamStateChanged", "ConnectionQualityChanged", "Reconnecting", "Reconnected", "Disconnected",
+  "ParticipantConnected", "ParticipantDisconnected", "TrackSubscribed", "TrackUnpublished", "TrackMuted", "TrackUnmuted",
+  "TrackStreamStateChanged", "ConnectionQualityChanged", "Reconnecting", "Reconnected", "Disconnected", "ParticipantPermissionsChanged",
 ]);
 const DisconnectReason = names(["ROOM_DELETED", "PARTICIPANT_REMOVED", "DUPLICATE_IDENTITY", "SIGNAL_CLOSE"]);
 
@@ -39,6 +39,7 @@ const build = (others = []) => {
       };
     }
     on(event, handler) { this.handlers[event] = handler; return this; }
+    off(event) { delete this.handlers[event]; }
     async connect() {}
     async disconnect(stopTracks) { sent.push(["disconnect", stopTracks]); this.handlers.Disconnected("CLIENT"); }
   }
@@ -53,7 +54,11 @@ const build = (others = []) => {
     onWeak: (weak) => told.weak.push(weak),
     onLost: () => { told.needed += 1; },
   });
-  return { sfu, sent, told, fire: (event, ...args) => room.handlers[event](...args) };
+  const allow = () => {
+    room.localParticipant.permissions = { canPublish: true };
+    room.handlers.ParticipantPermissionsChanged?.();
+  };
+  return { sfu, sent, told, allow, fire: (event, ...args) => room.handlers[event](...args) };
 };
 
 const mic = { id: "mic", enabled: true };
@@ -93,6 +98,20 @@ describe("what we send", () => {
 });
 
 describe("what the room shows", () => {
+  // Nothing draws it, so the library would go on receiving the largest size.
+  test("the camera behind a shared page is not received, until the page is gone", () => {
+    const { fire, told } = build();
+    const asked = [];
+    const hidden = publication("v", { isDesired: true, setSubscribed(wanted) { this.isDesired = wanted; asked.push(wanted); } });
+    const person = participant("p", { Camera: hidden, ScreenShare: publication("s") });
+    fire("TrackSubscribed", {}, {}, person);
+    fire("TrackMuted", {}, person);
+    delete person.publications.ScreenShare;
+    fire("TrackUnpublished", {}, person);
+    expect(told.peers.at(-1)[1]).toMatchObject({ screen: false, videoTrack: hidden.track });
+    expect(asked).toEqual([false, true]);
+  });
+
   test("people already there, by the id their consent to recording is given under", async () => {
     const { sfu, told } = build([participant("socket-1", { Microphone: publication("a"), Camera: publication("v") })]);
     await sfu.connect({ url: "u", token: "t", stream: null });
@@ -128,6 +147,38 @@ describe("what the room shows", () => {
     person.publications.Microphone = publication("b");
     fire("TrackSubscribed", {}, {}, person);
     expect(told.peers[2][1].stream).not.toBe(told.peers[0][1].stream);
+  });
+});
+
+// PRD LIVE-9: a listener is admitted with no right to send anything.
+describe("speaking in a lecture", () => {
+  const voice = { id: "voice", enabled: true };
+
+  test("the voice goes up once the media server knows of the turn, and down when it ends", async () => {
+    const { sfu, sent, allow } = build();
+    const speaking = sfu.setVoice(voice);
+    await Promise.resolve();
+    expect(sent).toEqual([]);
+    allow();
+    await speaking;
+    await sfu.setVoice(null);
+    expect(sent).toEqual([["Microphone", "voice"], ["unpublish", "voice"]]);
+  });
+
+  test("a turn that ended before that sends nothing, and is no failure", async () => {
+    const { sfu, sent, allow } = build();
+    const speaking = sfu.setVoice(voice);
+    await sfu.setVoice(null);
+    allow();
+    await speaking;
+    expect(sent).toEqual([["unpublish", "voice"]]);
+  });
+
+  test("a voice sent with a new admission is taken down like any other", async () => {
+    const { sfu, sent } = build();
+    await sfu.connect({ url: "u", token: "t", stream: { getAudioTracks: () => [voice], getVideoTracks: () => [] } });
+    await sfu.setVoice(null);
+    expect(sent).toEqual([["Microphone", "voice"], ["unpublish", "voice"]]);
   });
 });
 

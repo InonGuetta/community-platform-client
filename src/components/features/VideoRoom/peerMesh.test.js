@@ -19,6 +19,7 @@ class FakePeerConnection {
   }
   addTrack(track) { this.tracks.push(track); }
   addTransceiver(kind, opts) { this.transceivers.push({ kind, ...opts }); }
+  createDataChannel(label) { return { label, made: this.localDescription ? "late" : "before the offer" }; }
   async createOffer() { return { type: "offer", sdp: "offer-sdp" }; }
   async createAnswer() { return { type: "answer", sdp: "answer-sdp" }; }
   async setLocalDescription(d) { this.localDescription = d; }
@@ -30,7 +31,7 @@ class FakePeerConnection {
   close() { this.closed = true; this.connectionState = "closed"; this.onconnectionstatechange?.(); }
 }
 
-const build = ({ withCamera = true } = {}) => {
+const build = ({ withCamera = true, ...options } = {}) => {
   FakePeerConnection.instances = [];
   const emitted = [];
   const received = [];
@@ -46,6 +47,7 @@ const build = ({ withCamera = true } = {}) => {
     onPeerState: (id, state) => states.push([id, state]),
     onWeak: (value) => weak.push(value),
     log: (message) => logged.push(message),
+    ...options,
   });
   if (withCamera) mesh.setLocalStream({ getTracks: () => [{ kind: "video" }, { kind: "audio" }] });
   return { mesh, emitted, received, lost, logged, states, weak, pcs: FakePeerConnection.instances };
@@ -372,13 +374,14 @@ describe("fitting what is sent", () => {
   // A connected peer whose senders take parameters and whose stats are given.
   const connect = (pc) => {
     const sender = (kind) => ({
-      track: { kind }, encodings: [{}],
+      kind, track: { kind }, encodings: [{}],
+      async replaceTrack(track) { this.track = track; },
       getParameters() { return { encodings: this.encodings.map((e) => ({ ...e })) }; },
       async setParameters(p) { this.encodings = p.encodings; },
     });
     const audio = sender("audio");
     const video = sender("video");
-    pc.getTransceivers = () => [audio, video].map((s) => ({ direction: "sendrecv", sender: s, receiver: { track: s.track } }));
+    pc.getTransceivers = () => [audio, video].map((s) => ({ direction: "sendrecv", sender: s, receiver: { track: { kind: s.kind } } }));
     pc.stats = { loss: 0, kbps: 2000, frames: 0 };
     pc.getStats = async () => new Map([
       ["l", { type: "remote-inbound-rtp", fractionLost: pc.stats.loss }],
@@ -437,6 +440,37 @@ describe("fitting what is sent", () => {
     expect(states.at(-1)).toEqual(["camera", { videoOff: false, videoPaused: false }]);
     mesh.closeAll();
   });
+
+  test("a lecturer's line that many struggle on sends everyone less", async () => {
+    const { mesh, pcs } = build({ lecture: true });
+    for (const id of "abcdefghij") await mesh.offerTo(id);
+    const all = pcs.map(connect);
+    await settle();
+    const before = all[0].video().maxBitrate;
+    for (const pc of pcs.slice(5)) pc.stats.loss = 0.1;
+    await mesh.sampleQuality();
+    await settle();
+    expect(all[0].video().maxBitrate).toBeLessThan(before);
+    mesh.closeAll();
+  });
+
+  // A page a lecturer shares goes as pictures (sharedPage.js), and a line with
+  // no video on it looks like a bad one.
+  test("with no picture to send the lines are not judged, and the camera comes back to all", async () => {
+    const { mesh, weak, pcs } = build({ lecture: true });
+    await mesh.offerTo("a");
+    const a = connect(pcs[0]);
+    await mesh.sampleQuality();
+    pcs[0].stats.kbps = 60;
+    await mesh.sampleQuality();
+    expect(a.video().active).toBe(false);
+    await mesh.replaceVideoTrack(null);
+    await mesh.sampleQuality();
+    expect(weak).toEqual([true, false]);
+    await mesh.replaceVideoTrack({ kind: "video" });
+    expect(a.video().active).toBe(true);
+    mesh.closeAll();
+  });
 });
 
 describe("someone with a microphone and no camera", () => {
@@ -458,5 +492,74 @@ describe("someone with a microphone and no camera", () => {
     await mesh.acceptOffer("p", { type: "offer" });
     expect(video.direction).toBe("sendrecv");
     expect(video.sender.setStreams).toHaveBeenCalledWith(voiceOnly);
+  });
+});
+
+// PRD LIVE-9. The lecturer is connected to everyone, and nobody else to anyone.
+describe("a lecture", () => {
+  const microphone = { kind: "audio", id: "microphone" };
+  const withVoiceSender = (pc) => {
+    const sender = { track: microphone, async replaceTrack(track) { this.track = track; } };
+    pc.getTransceivers = () => [{ direction: "sendrecv", sender, receiver: { track: { kind: "audio" } } }];
+    return sender;
+  };
+  const lecturer = async (...ids) => {
+    const room = build({ withCamera: false, lecture: true });
+    room.mesh.setLocalStream({ getTracks: () => [microphone] });
+    for (const id of ids) await room.mesh.offerTo(id);
+    return room;
+  };
+
+  test("each person can be sent another voice, also one who comes in the middle", async () => {
+    const { mesh, pcs } = await lecturer("speaker", "listener");
+    const [speaker, listener] = pcs.map(withVoiceSender);
+    const mix = { kind: "audio", id: "mix" };
+    await mesh.sendVoice((id) => (id === "speaker" ? null : mix));
+    expect([speaker.track, listener.track]).toEqual([microphone, mix]);
+    await mesh.offerTo("late");
+    expect(pcs[2].tracks).toEqual([mix]);
+    await mesh.sendVoice();
+    expect(listener.track).toBe(microphone);
+  });
+
+  test("a listener's own microphone goes out when it is added to their stream", async () => {
+    const { mesh, pcs } = build({ withCamera: false, lecture: true });
+    const tracks = [];
+    mesh.setLocalStream({ getTracks: () => tracks });
+    await mesh.acceptOffer("lecturer", { type: "offer" });
+    const sender = withVoiceSender(pcs[0]);
+    sender.track = null;
+    tracks.push(microphone);
+    await mesh.sendVoice();
+    expect(sender.track).toBe(microphone);
+    tracks.pop();
+    await mesh.sendVoice();
+    expect(sender.track).toBe(null);
+  });
+
+  test("the page has a channel from the first offer, and the listener is given the one that arrives", async () => {
+    const onChannel = vi.fn();
+    const { mesh, pcs } = build({ lecture: true, onChannel });
+    await mesh.offerTo("listener");
+    expect(onChannel).toHaveBeenLastCalledWith("listener", { label: "page", made: "before the offer" });
+    await mesh.acceptOffer("lecturer", { type: "offer" });
+    pcs[1].ondatachannel({ channel: "theirs" });
+    expect(onChannel).toHaveBeenLastCalledWith("lecturer", "theirs");
+  });
+
+  test("a meeting has no such channel", async () => {
+    const onChannel = vi.fn();
+    const { mesh } = build({ onChannel });
+    await mesh.offerTo("p");
+    expect(onChannel).not.toHaveBeenCalled();
+  });
+
+  test("the video is offered only in the codecs asked for", async () => {
+    const asked = [];
+    const place = (kind) => ({ receiver: { track: { kind } }, setCodecPreferences: (codecs) => asked.push([kind, codecs]) });
+    class Pc extends FakePeerConnection { getTransceivers() { return [place("audio"), place("video")]; } }
+    const { mesh } = build({ lecture: true, videoCodecs: ["plain"], createConnection: () => new Pc() });
+    await mesh.offerTo("p");
+    expect(asked).toEqual([["video", ["plain"]]]);
   });
 });

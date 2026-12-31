@@ -48,15 +48,91 @@ export const videoEncoding = ({ peers, level = LEVELS.FULL, screen = false }) =>
   };
 };
 
+// ── A lecture with no media server (PRD LIVE-9) ─────────────────────────────
+//
+// One person sends to everybody and nobody sends back, so the copies share the
+// lecturer's line and nothing else. How much it carries is not known: a room
+// starts at what an ordinary home line can, and the picture grows as long as
+// the voice stays whole.
+
+// By what one copy may weigh, bits a second.
+const LECTURE_STEPS = [
+  { from: 900_000, scaleResolutionDownBy: 1, maxFramerate: 24 },
+  { from: 400_000, scaleResolutionDownBy: 2, maxFramerate: 24 },
+  { from: 220_000, scaleResolutionDownBy: 2, maxFramerate: 15 },
+  { from: 120_000, scaleResolutionDownBy: 3, maxFramerate: 15 },
+  { from: 70_000, scaleResolutionDownBy: 4, maxFramerate: 10 },
+  { from: 0, scaleResolutionDownBy: 4, maxFramerate: 6 },
+];
+const MAX_SHARE = 1_500_000;
+const MIN_SHARE = 50_000;
+
+/**
+ * The encoding of a lecturer's camera to one listener. `total`: for all of them
+ * together. A page they share is not video at all (sharedPage.js).
+ */
+export const lectureEncoding = ({ peers, total, level = LEVELS.FULL }) => {
+  if (level === LEVELS.OFF) return { active: false };
+  const share = Math.min(MAX_SHARE, total / Math.max(1, peers));
+  const weight = Math.round(Math.max(MIN_SHARE, level === LEVELS.LOW ? share / 3 : share));
+  const { scaleResolutionDownBy, maxFramerate } = LECTURE_STEPS.find((step) => weight >= step.from);
+  return { active: true, priority: "low", maxBitrate: weight, scaleResolutionDownBy, maxFramerate };
+};
+
+const TOTAL_START = 4_000_000;
+const TOTAL_MIN = 1_500_000;
+const TOTAL_MAX = 10_000_000;
+// More of the connections than this in trouble at once is the lecturer's line,
+// or their computer. Fewer is somebody's own.
+const CROWD = 0.2;
+const CALM = 0.06;
+const CALM_SAMPLES_TO_RISE = 5;
+
+/**
+ * What the lecturer's line is asked to carry in video, over all the connections
+ * together. It falls as soon as many of them struggle at once and rises slowly
+ * while they do not — more slowly each time a rise did not hold.
+ */
+export const createUploadBudget = () => {
+  let total = TOTAL_START;
+  let calm = 0;
+  let toRise = CALM_SAMPLES_TO_RISE;
+  let rose = false;
+  return {
+    total: () => total,
+    /** @param {{ peers: number, struggling: number }} seen  over all the connections, once per look */
+    sample({ peers, struggling }) {
+      if (peers === 0) return total;
+      if (struggling / peers > CROWD) {
+        if (rose) toRise = Math.min(MAX_SAMPLES_TO_RISE, toRise * 2);
+        rose = false;
+        calm = 0;
+        total = Math.max(TOTAL_MIN, Math.round(total * 0.7));
+      } else if (struggling / peers > CALM) {
+        calm = 0;
+      } else {
+        calm += 1;
+        if (calm >= toRise && total < Math.min(TOTAL_MAX, peers * MAX_SHARE)) {
+          total = Math.min(TOTAL_MAX, Math.round(total * 1.25));
+          calm = 0;
+          rose = true;
+        }
+      }
+      return total;
+    },
+  };
+};
+
 /**
  * What a connection's getStats() says about it:
  *   loss           the worst share of our packets the other side reports lost, 0–1
  *   availableKbps  what the browser estimates it can send
  *   framesReceived of their video, so far
+ *   strained       our own computer cannot encode what it is asked to
  * null for whatever is not known yet.
  */
 export const readStats = (report) => {
-  const sample = { loss: null, availableKbps: null, framesReceived: null };
+  const sample = { loss: null, availableKbps: null, framesReceived: null, strained: false };
   report.forEach((stat) => {
     if (stat.type === "remote-inbound-rtp" && typeof stat.fractionLost === "number") {
       sample.loss = Math.max(sample.loss ?? 0, stat.fractionLost);
@@ -64,10 +140,20 @@ export const readStats = (report) => {
       sample.availableKbps = stat.availableOutgoingBitrate / 1000;
     } else if (stat.type === "inbound-rtp" && stat.kind === "video" && typeof stat.framesReceived === "number") {
       sample.framesReceived = (sample.framesReceived ?? 0) + stat.framesReceived;
+    } else if (stat.type === "outbound-rtp" && stat.qualityLimitationReason === "cpu") {
+      sample.strained = true;
     }
   });
   return sample;
 };
+
+// What a voice takes of a connection, with the packets around it.
+const VOICE_WEIGHT = 46_000;
+
+/** Whether one connection of a lecture is not getting what it is meant to. */
+export const isStruggling = ({ loss, availableKbps, strained }, { level, share }) =>
+  strained || level !== LEVELS.FULL || (loss ?? 0) > BAD_LOSS ||
+  (availableKbps !== null && availableKbps * 1000 < share + VOICE_WEIGHT);
 
 /** How often the connections are looked at. The counts below are in samples. */
 export const SAMPLE_MS = 1500;

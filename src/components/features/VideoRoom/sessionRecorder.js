@@ -33,10 +33,11 @@ export const pickRecordingType = (MediaRecorderCtor = globalThis.MediaRecorder) 
 };
 
 /**
- * @param {{ AudioContextCtor?: any }} [deps]
+ * @param {{ AudioContextCtor?: any, context?: any }} [deps]  `context`: one
+ *   that several mixes share, closed by whoever made it (voiceRelay.js)
  */
-export const createAudioMix = ({ AudioContextCtor = globalThis.AudioContext } = {}) => {
-  const context = new AudioContextCtor();
+export const createAudioMix = ({ AudioContextCtor = globalThis.AudioContext, context: shared } = {}) => {
+  const context = shared ?? new AudioContextCtor();
   const destination = context.createMediaStreamDestination();
   const sources = new Map(); // id → { stream, node }
 
@@ -73,7 +74,7 @@ export const createAudioMix = ({ AudioContextCtor = globalThis.AudioContext } = 
     ids: () => [...sources.keys()],
     close() {
       for (const id of [...sources.keys()]) remove(id);
-      context.close?.();
+      if (!shared) context.close?.();
     },
   };
 };

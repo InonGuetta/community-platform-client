@@ -17,6 +17,13 @@ const KNOWN_ERRORS = ["NotAllowedError", "NotFoundError", "NotReadableError", "O
 export const mediaDevicesUnavailable = (navigatorRef = globalThis.navigator) =>
   !navigatorRef?.mediaDevices?.getUserMedia;
 
+// The same, for someone in a lecture who wants to speak: only the microphone
+// was asked for, and they go on listening either way.
+const MICROPHONE_ERRORS = { NotAllowedError: "micBlocked", NotFoundError: "micMissing" };
+
+export const describeMicrophoneError = (error) =>
+  i18n.t(`sessions:lecture.${MICROPHONE_ERRORS[error?.name] ?? "micFailed"}`);
+
 export const describeMediaError = (error, { secureContext = true } = {}) => {
   if (!secureContext) return i18n.t("sessions:media.insecure");
   return i18n.t(KNOWN_ERRORS.includes(error?.name) ? `sessions:media.${error.name}` : "sessions:media.fallback");

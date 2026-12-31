@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { openDevices } from "./mediaCapture";
+import { openDevices, openMicrophone } from "./mediaCapture";
 
 // A browser that has only these devices: a request naming any other fails whole.
 const browser = (has, error = "NotFoundError") => ({
@@ -26,4 +26,12 @@ test("neither: the first failure is the one told", async () => {
   const { stream, error } = await openDevices(browser([], "NotAllowedError"));
   expect(stream).toBe(null);
   expect(error.name).toBe("NotAllowedError");
+});
+
+test("a listener's turn to speak asks for the microphone alone", async () => {
+  const track = { kind: "audio" };
+  let asked;
+  const devices = { getUserMedia: async (constraints) => { asked = Object.keys(constraints); return { getAudioTracks: () => [track] }; } };
+  expect(await openMicrophone(devices)).toBe(track);
+  expect(asked).toEqual(["audio"]);
 });

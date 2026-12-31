@@ -19,8 +19,8 @@ vi.mock("../../../api/sessionsApi", () => ({ sessionsApi }));
 // VideoRoom opens a socket and asks for a camera. Its own behaviour belongs to
 // its own tests; here it only has to prove it was handed the right token.
 vi.mock("../../features/VideoRoom/VideoRoom", () => ({
-  default: ({ roomToken, isHost }) => (
-    <div data-testid="video-room" data-token={roomToken} data-host={String(isHost)} />
+  default: ({ roomToken, isHost, lecture }) => (
+    <div data-testid="video-room" data-token={roomToken} data-host={String(isHost)} data-lecture={String(lecture)} />
   ),
 }));
 
@@ -152,4 +152,11 @@ describe("host controls", () => {
     const room = await screen.findByTestId("video-room");
     expect(room.getAttribute("data-host")).toBe("true");
   });
+});
+
+// PRD LIVE-9. Only this type: a small meeting stays all to all.
+test.each([["webinar", "true"], ["group", "false"], ["1on1", "false"]])("a session of type %s is a lecture: %s", async (type, lecture) => {
+  sessionsApi.join.mockResolvedValue(joined({ session_type: type }));
+  renderRoom();
+  expect((await screen.findByTestId("video-room")).getAttribute("data-lecture")).toBe(lecture);
 });

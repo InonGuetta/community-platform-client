@@ -26,7 +26,12 @@
     "now": "Maintenant",
     "later": "Plus tard",
     "choose": "À choisir",
-    "allStudents": "Tous mes élèves"
+    "allStudents": "Tous mes élèves",
+    "typeHelp": {
+      "1on1": "Une conversation entre deux personnes.",
+      "group": "Tout le monde se voit et s'entend. Convient à un petit groupe.",
+      "webinar": "Seul l'enseignant est vu et entendu, et qui veut parler lève la main. Convient à un cours avec de nombreux participants."
+    }
   },
   "notices": {
     "cannotJoin": "Impossible de rejoindre la séance",
@@ -57,7 +62,35 @@
     "chat": "Chat",
     "me": "Moi",
     "noScreenShare": "Ce navigateur ne prend pas en charge le partage d'écran.",
-    "cannotShare": "L'écran ne peut pas être partagé."
+    "cannotShare": "L'écran ne peut pas être partagé.",
+    "enableSound": "Activer le son"
+  },
+  "lecture": {
+    "waiting": "En attente de l'enseignant",
+    "waitingText": "Le cours apparaîtra ici à l'arrivée de l'enseignant.",
+    "cannotReach": "Impossible de se connecter à l'enseignant. Cela arrive sur certains réseaux, par exemple en données mobiles ou sur un réseau filtré. Nous continuons d'essayer, et vous pouvez aussi changer de réseau.",
+    "raiseHand": "Lever la main",
+    "lowerHand": "Baisser la main",
+    "floorTitle": "Vous avez la parole",
+    "floorText": "Une fois le micro ouvert, tout le monde vous entendra.",
+    "openMic": "Ouvrir le micro",
+    "notNow": "Pas maintenant",
+    "finish": "J'ai fini de parler",
+    "hand": "Main levée : {{name}}",
+    "moreHands_one": "et une autre",
+    "moreHands_other": "et {{count}} autres",
+    "allow": "Donner la parole",
+    "endTurn": "Retirer la parole",
+    "sharedPage": "La page partagée par l'enseignant",
+    "floorFull": "Il n'y a pas de place pour une autre personne. Retirez d'abord la parole à quelqu'un.",
+    "people": "Participants",
+    "lecturer": "Enseignant",
+    "handUp": "Main levée",
+    "hasFloor": "A la parole",
+    "unreachable": "Pas de connexion",
+    "micBlocked": "L'accès au micro est bloqué. Pour parler, autorisez-le dans le navigateur.",
+    "micMissing": "Aucun micro n'a été trouvé.",
+    "micFailed": "Impossible d'ouvrir le micro."
   },
   "chat": {
     "title": "Chat",

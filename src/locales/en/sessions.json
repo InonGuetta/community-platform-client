@@ -26,7 +26,12 @@
     "now": "Now",
     "later": "Later",
     "choose": "Choose",
-    "allStudents": "All my students"
+    "allStudents": "All my students",
+    "typeHelp": {
+      "1on1": "A conversation between two people.",
+      "group": "Everyone sees and hears everyone. Suits a small group.",
+      "webinar": "Only the lecturer is seen and heard, and whoever wants to speak raises a hand. Suits a lecture with many participants."
+    }
   },
   "notices": {
     "cannotJoin": "The session cannot be joined",
@@ -57,7 +62,35 @@
     "chat": "Chat",
     "me": "Me",
     "noScreenShare": "This browser does not support screen sharing.",
-    "cannotShare": "The screen cannot be shared."
+    "cannotShare": "The screen cannot be shared.",
+    "enableSound": "Turn on the sound"
+  },
+  "lecture": {
+    "waiting": "Waiting for the lecturer",
+    "waitingText": "The lecture will appear here when the lecturer arrives.",
+    "cannotReach": "We could not connect to the lecturer. This happens on some networks, such as mobile data or a filtered network. We are still trying, and you can also switch to another network.",
+    "raiseHand": "Raise hand",
+    "lowerHand": "Lower hand",
+    "floorTitle": "You have the floor",
+    "floorText": "Once you open the microphone, everyone will hear you.",
+    "openMic": "Open the microphone",
+    "notNow": "Not now",
+    "finish": "I am done speaking",
+    "hand": "Hand raised: {{name}}",
+    "moreHands_one": "and one more",
+    "moreHands_other": "and {{count}} more",
+    "allow": "Give the floor",
+    "endTurn": "End their turn",
+    "sharedPage": "The page the lecturer is sharing",
+    "floorFull": "There is no room for another speaker. End someone else's turn first.",
+    "people": "Participants",
+    "lecturer": "Lecturer",
+    "handUp": "Hand raised",
+    "hasFloor": "Has the floor",
+    "unreachable": "No connection",
+    "micBlocked": "Access to the microphone is blocked. To speak, allow it in your browser.",
+    "micMissing": "No microphone was found.",
+    "micFailed": "The microphone could not be opened."
   },
   "chat": {
     "title": "Chat",

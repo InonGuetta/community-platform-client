@@ -1,5 +1,5 @@
 import { test, expect, describe } from "vitest";
-import { describeMediaError, mediaDevicesUnavailable } from "./mediaErrors";
+import { describeMediaError, describeMicrophoneError, mediaDevicesUnavailable } from "./mediaErrors";
 
 const HEBREW = /[֐-׿]/;
 
@@ -24,6 +24,15 @@ describe("each failure says something the user can act on", () => {
     expect(typeof describeMediaError(null, { secureContext: true })).toBe("string");
   });
 });
+
+// Someone in a lecture who wants to speak: nothing is said of a camera.
+test.each([["NotAllowedError", /נחסמה/], ["NotFoundError", /לא נמצא/], ["NotReadableError", /לא ניתן/], [undefined, /לא ניתן/]])(
+  "a microphone that does not open (%s) says so",
+  (name, expected) => {
+    expect(describeMicrophoneError({ name })).toMatch(expected);
+    expect(describeMicrophoneError({ name })).not.toMatch(/מצלמה/);
+  },
+);
 
 // getUserMedia needs a secure context, so plain HTTP on a LAN address can never
 // work. Without naming it, the browser's error reads as a permission problem

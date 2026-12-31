@@ -11,6 +11,7 @@ import { hebrewDateLabel } from "../../../utilities/hebrewCalendar";
 import { formatZman, isAbroad } from "../../../utilities/zmanim";
 import { FONT_SYNAGOGUE, FONT_SYNAGOGUE_TITLE, RADIUS } from "../../../theme/tokens";
 import { zmanNote } from "./calendarText";
+import { useOverflows } from "./useOverflows";
 import { useWallTimes } from "./useWallTimes";
 
 // Large enough for two columns to be read from across a room; by its height too,
@@ -76,30 +77,32 @@ const Board = ({ label, count, children }) => (
   </Box>
 );
 
-// The rolling display, and a small screen's only one: one column that rolls up by
-// itself, round and round. The list
-// is drawn twice, one under the other, and moves by exactly one of them, so the
-// end runs into the beginning; each is at least as tall as the window, so no
-// time is seen twice. A finger or a mouse button held on it stops it. Where the
+// The rolling display, and a small screen's only one: always one column. When it
+// is taller than the room it has it rolls up by itself, round and round: the
+// list is drawn twice, one under the other, and moves by exactly one of them, so
+// the end runs into the beginning. When it all fits it is spread over the height
+// and stands still. A finger or a mouse button held on it stops it. Where the
 // system asks for less motion it is an ordinary list, scrolled by hand.
 const Ticker = ({ label, count, children }) => {
   const still = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const { frame, content, overflows } = useOverflows();
+  const rolls = overflows && !still;
   const list = {
     ...LIST, boxSizing: "border-box", minHeight: "100cqh", pb: 1,
     display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 1,
   };
   return (
-    <Box sx={{ flex: 1, minHeight: 0, containerType: "size", overflowY: still ? "auto" : "hidden" }}>
+    <Box ref={frame} sx={{ flex: 1, minHeight: 0, containerType: "size", overflowY: still ? "auto" : "hidden" }}>
       <Box
-        sx={still ? undefined : {
+        sx={!rolls ? undefined : {
           userSelect: "none",
           animation: `zmanim-roll ${count * SECONDS_A_ROW}s linear infinite`,
           "@keyframes zmanim-roll": { to: { transform: "translateY(-50%)" } },
           "&:active": { animationPlayState: "paused" },
         }}
       >
-        <Box component="ul" aria-label={label} sx={list}>{children}</Box>
-        {!still && <Box component="ul" aria-hidden sx={list}>{children}</Box>}
+        <Box ref={content} component="ul" aria-label={label} sx={list}>{children}</Box>
+        {rolls && <Box component="ul" aria-hidden sx={list}>{children}</Box>}
       </Box>
     </Box>
   );

@@ -245,7 +245,7 @@ describe("the synagogue display", () => {
     delete document.documentElement.requestFullscreen;
   });
 
-  const open = async (user, choice = "תצוגת בית כנסת רגילה") => {
+  const open = async (user, choice = "תצוגת בית כנסת רגיל") => {
     await user.click(screen.getByRole("button", { name: "תצוגת בית כנסת" }));
     await user.click(await screen.findByRole("menuitem", { name: choice }));
     return screen.getByRole("dialog", { name: /^זמני היום/ });
@@ -289,11 +289,17 @@ describe("the synagogue display", () => {
 
   // Drawn twice when it rolls, so its end runs into its beginning; read out once.
   it.each([
-    ["a small screen rolls", 400, "תצוגת בית כנסת רגילה", 2],
-    ["a large one stands still", 1920, "תצוגת בית כנסת רגילה", 1],
-    ["a large one rolls when that is asked for", 1920, "תצוגת בית כנסת נגללת", 2],
-  ])("%s", async (_, px, choice, drawn) => {
+    ["a small screen rolls", 400, "תצוגת בית כנסת רגיל", 900, 2],
+    ["a large one stands still", 1920, "תצוגת בית כנסת רגיל", 900, 1],
+    ["a large one rolls when that is asked for", 1920, "תצוגת בית כנסת נגלל", 900, 2],
+    ["a rolling one stands still when it all fits", 1920, "תצוגת בית כנסת נגלל", 500, 1],
+  ])("%s", async (_, px, choice, listHeight, drawn) => {
     offerFullscreen(false);
+    // jsdom lays nothing out: a room of 500 pixels, and a list as tall as said.
+    const heights = [
+      vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(500),
+      vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(listHeight),
+    ];
     const before = window.matchMedia;
     window.matchMedia = (query) => ({ matches: px >= Number(/min-width:\s*(\d+)/.exec(query)?.[1] ?? Infinity), addEventListener() {}, removeEventListener() {} });
     try {
@@ -301,7 +307,10 @@ describe("the synagogue display", () => {
       const dialog = await open(userEvent.setup(), choice);
       expect(dialog.querySelectorAll("ul")).toHaveLength(drawn);
       expect(within(dialog).getAllByRole("list")).toHaveLength(1);
-    } finally { window.matchMedia = before; }
+    } finally {
+      window.matchMedia = before;
+      heights.forEach((h) => h.mockRestore());
+    }
   });
 
   it("closes when the browser's own Esc ends the full screen", async () => {

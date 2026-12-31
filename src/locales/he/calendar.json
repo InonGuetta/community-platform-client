@@ -263,8 +263,8 @@
   "zmanim": {
     "title": "זמני היום",
     "display": "תצוגת בית כנסת",
-    "displayRegular": "תצוגת בית כנסת רגילה",
-    "displayRolling": "תצוגת בית כנסת נגללת",
+    "displayRegular": "תצוגת בית כנסת רגיל",
+    "displayRolling": "תצוגת בית כנסת נגלל",
     "exitDisplay": "יציאה מהתצוגה",
     "nearest": "הזמן הקרוב",
     "nearest_tomorrow": "הזמן הקרוב, מחר",

@@ -245,8 +245,9 @@ describe("the synagogue display", () => {
     delete document.documentElement.requestFullscreen;
   });
 
-  const open = async (user) => {
+  const open = async (user, choice = "תצוגת בית כנסת רגילה") => {
     await user.click(screen.getByRole("button", { name: "תצוגת בית כנסת" }));
+    await user.click(await screen.findByRole("menuitem", { name: choice }));
     return screen.getByRole("dialog", { name: /^זמני היום/ });
   };
   const closed = () => waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -286,22 +287,20 @@ describe("the synagogue display", () => {
     expect(within(within(dialog).getByRole("list", { name: "זמני היום" })).getByText("חצות היום")).toBeInTheDocument();
   });
 
-  it("a small screen rolls one list round, a large one stands still", async () => {
+  // Drawn twice when it rolls, so its end runs into its beginning; read out once.
+  it.each([
+    ["a small screen rolls", 400, "תצוגת בית כנסת רגילה", 2],
+    ["a large one stands still", 1920, "תצוגת בית כנסת רגילה", 1],
+    ["a large one rolls when that is asked for", 1920, "תצוגת בית כנסת נגללת", 2],
+  ])("%s", async (_, px, choice, drawn) => {
     offerFullscreen(false);
-    const user = userEvent.setup();
-    const width = (px) => { window.matchMedia = (query) => ({ matches: px >= Number(/min-width:\s*(\d+)/.exec(query)?.[1] ?? Infinity), addEventListener() {}, removeEventListener() {} }); };
     const before = window.matchMedia;
+    window.matchMedia = (query) => ({ matches: px >= Number(/min-width:\s*(\d+)/.exec(query)?.[1] ?? Infinity), addEventListener() {}, removeEventListener() {} });
     try {
-      width(400);
       renderPage();
-      const small = await open(user);
-      // Drawn twice so its end runs into its beginning, and read out once.
-      expect(small.querySelectorAll("ul")).toHaveLength(2);
-      expect(within(small).getAllByRole("list")).toHaveLength(1);
-      await user.keyboard("{Escape}");
-      await closed();
-      width(1920);
-      expect((await open(user)).querySelectorAll("ul")).toHaveLength(1);
+      const dialog = await open(userEvent.setup(), choice);
+      expect(dialog.querySelectorAll("ul")).toHaveLength(drawn);
+      expect(within(dialog).getAllByRole("list")).toHaveLength(1);
     } finally { window.matchMedia = before; }
   });
 

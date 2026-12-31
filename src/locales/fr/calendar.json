@@ -263,6 +263,8 @@
   "zmanim": {
     "title": "Horaires du jour",
     "display": "Affichage synagogue",
+    "displayRegular": "Affichage synagogue normal",
+    "displayRolling": "Affichage synagogue défilant",
     "exitDisplay": "Quitter l'affichage",
     "nearest": "Prochain horaire",
     "nearest_tomorrow": "Prochain horaire, demain",

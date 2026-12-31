@@ -38,28 +38,30 @@ const Clock = ({ z, city, sx }) => (
   </Typography>
 );
 
-const Row = ({ z, note, city, large }) => {
+const Row = ({ z, note, city, large, rolling }) => {
   const size = sizesFor(large);
+  // A list that rolls has all the height it wants, so its type is larger.
+  const [name, how, hour] = rolling ? [5.6, 2.8, 8.5] : [3.5, 1.8, 5.4];
   const { t } = useTranslation("calendar");
   return (
     <Box
       component="li"
       sx={{
         display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2,
-        px: large ? "1.2vw" : 1.5, py: large ? 0 : 1, minHeight: 0,
+        px: large ? "1.2vw" : 1.5, py: large ? (rolling ? "1.2vh" : 0) : 1, minHeight: 0,
         borderRadius: `${RADIUS.cover}px`, border: 1, borderColor: "divider", bgcolor: "background.paper",
       }}
     >
       <Box sx={{ minWidth: 0 }}>
-        <Typography sx={{ ...TEXT, fontSize: size(21, 3.5), fontWeight: 700, lineHeight: 1.15 }}>{t(`zmanim.names.${z.id}`)}</Typography>
-        {note && <Typography sx={{ ...TEXT, fontSize: size(15, 1.8), fontWeight: 500, color: "text.secondary", lineHeight: 1.2 }}>{note}</Typography>}
+        <Typography sx={{ ...TEXT, fontSize: size(21, name), fontWeight: 700, lineHeight: 1.15 }}>{t(`zmanim.names.${z.id}`)}</Typography>
+        {note && <Typography sx={{ ...TEXT, fontSize: size(15, how), fontWeight: 500, color: "text.secondary", lineHeight: 1.2 }}>{note}</Typography>}
       </Box>
-      <Clock z={z} city={city} sx={{ fontSize: size(28, 5.4) }} />
+      <Clock z={z} city={city} sx={{ fontSize: size(28, hour) }} />
     </Box>
   );
 };
 
-// A large screen: two columns that share the height left, so nothing scrolls.
+// The regular display on a large screen: two columns that share the height left, so nothing scrolls.
 const Board = ({ label, count, children }) => (
   <Box
     component="ul"
@@ -74,7 +76,8 @@ const Board = ({ label, count, children }) => (
   </Box>
 );
 
-// A small screen: one column that rolls up by itself, round and round. The list
+// The rolling display, and a small screen's only one: one column that rolls up by
+// itself, round and round. The list
 // is drawn twice, one under the other, and moves by exactly one of them, so the
 // end runs into the beginning; each is at least as tall as the window, so no
 // time is seen twice. A finger or a mouse button held on it stops it. Where the
@@ -102,7 +105,7 @@ const Ticker = ({ label, count, children }) => {
   );
 };
 
-const Wall = ({ city, method, onClose }) => {
+const Wall = ({ city, method, rolling, onClose }) => {
   "use no memo"; // dates are worded by Intl in i18next's language while rendering: compiled, they would keep the old one
   const { t } = useTranslation("calendar");
   const large = useMediaQuery(LARGE);
@@ -111,7 +114,7 @@ const Wall = ({ city, method, onClose }) => {
   const reckoning = { method, abroad: isAbroad(city) };
   const rest = isTomorrow ? zmanim : zmanim.filter((z) => z.id !== next.id);
   const nextNote = zmanNote(t, next, reckoning);
-  const List = large ? Board : Ticker;
+  const List = large && !rolling ? Board : Ticker;
 
   return (
     <Box sx={{ height: "100%", display: "flex", flexDirection: "column", gap: large ? "1.8vh" : 1.5, p: large ? "2.4vh 3vw" : 2, bgcolor: "background.default" }}>
@@ -151,18 +154,18 @@ const Wall = ({ city, method, onClose }) => {
       </Box>
 
       <List label={t("zmanim.title")} count={rest.length}>
-        {rest.map((z) => <Row key={z.id} z={z} note={zmanNote(t, z, reckoning)} city={city} large={large} />)}
+        {rest.map((z) => <Row key={z.id} z={z} note={zmanNote(t, z, reckoning)} city={city} large={large} rolling={rolling} />)}
       </List>
     </Box>
   );
 };
 
 // Today's times alone, over the whole screen, to be read from across a room.
-const SynagogueDisplay = ({ open, onClose, city, method }) => (
+const SynagogueDisplay = ({ open, onClose, city, method, rolling }) => (
   <Dialog fullScreen open={open} onClose={onClose} slotProps={{ paper: { sx: { borderRadius: 0 } } }} aria-labelledby="synagogue-display-title">
     {/* The room the page keeps for its scrollbar would show as a strip at the side. */}
     <GlobalStyles styles={{ html: { scrollbarGutter: "auto" } }} />
-    <Wall city={city} method={method} onClose={onClose} />
+    <Wall city={city} method={method} rolling={rolling} onClose={onClose} />
   </Dialog>
 );
 

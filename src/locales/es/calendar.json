@@ -263,6 +263,8 @@
   "zmanim": {
     "title": "Horarios del día",
     "display": "Vista de sinagoga",
+    "displayRegular": "Vista de sinagoga normal",
+    "displayRolling": "Vista de sinagoga con desplazamiento",
     "exitDisplay": "Salir de la vista",
     "nearest": "Próximo horario",
     "nearest_tomorrow": "Próximo horario, mañana",

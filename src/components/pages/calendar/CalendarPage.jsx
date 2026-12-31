@@ -1,6 +1,4 @@
-import TvRoundedIcon from "@mui/icons-material/TvRounded";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
@@ -15,6 +13,7 @@ import DayPanel from "./DayPanel";
 import MonthBoard from "./MonthBoard";
 import ShabbatCard from "./ShabbatCard";
 import SynagogueDisplay from "./SynagogueDisplay";
+import SynagogueDisplayButton from "./SynagogueDisplayButton";
 import { useCalendarPageController } from "./useCalendarPageController";
 
 // The Jewish calendar (the owner, 2026-12-20): Hebrew and Gregorian dates side
@@ -50,13 +49,11 @@ const CalendarPage = () => {
                 <MenuItem key={id} value={id}>{t(`methods.${id}`)}</MenuItem>
               ))}
             </TextField>
-            <Button variant="outlined" startIcon={<TvRoundedIcon />} onClick={c.synagogue.show} sx={{ minHeight: 48 }}>
-              {t("zmanim.display")}
-            </Button>
+            <SynagogueDisplayButton onChoose={c.synagogue.show} />
           </Box>
         }
       />
-      <SynagogueDisplay open={c.synagogue.open} onClose={c.synagogue.hide} city={c.city} method={c.method} />
+      <SynagogueDisplay open={c.synagogue.open} rolling={c.synagogue.rolling} onClose={c.synagogue.hide} city={c.city} method={c.method} />
       <ShabbatCard shabbat={c.shabbat} city={c.city} method={c.method} />
       {/* The month and, in the same card, the day's study; the day's times are a
           column of their own beside them, and on a phone come after them. */}

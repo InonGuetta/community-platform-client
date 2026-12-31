@@ -263,6 +263,8 @@
   "zmanim": {
     "title": "Times of the day",
     "display": "Synagogue display",
+    "displayRegular": "Regular synagogue display",
+    "displayRolling": "Scrolling synagogue display",
     "exitDisplay": "Exit display",
     "nearest": "Coming up",
     "nearest_tomorrow": "Coming up tomorrow",
